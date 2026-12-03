@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Adventure UB – Escute, leia, digite e fale</title>
+<meta name="description" content="Trilhas de inglês A1 e A2 com áudio em vários sotaques, ditado, gravação de voz e acompanhamento de evolução.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Tela de entrada -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <div class="brand">English <span>Adventure</span> UB</div>
+    <p class="gate-lead">Aprenda inglês frase por frase: ouça em 5 sotaques, leia o texto completo, digite, grave sua voz e acompanhe a evolução.</p>
+    <button class="google" id="btn-google" type="button">
+      <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.7 7l7.3 5.7c4.3-4 6.8-9.9 6.8-17.2z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.9 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      Entrar com Google
+    </button>
+    <p class="gate-note" id="gate-note"></p>
+    <button class="linklike" id="btn-guest" type="button">Continuar sem entrar (progresso só neste aparelho)</button>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="brand">English <span>Adventure</span> UB</div>
+    <nav class="tabs" role="tablist" aria-label="Seções">
+      <button role="tab" aria-selected="true" data-v="study">Estudar</button>
+      <button role="tab" aria-selected="false" data-v="prog">Minha evolução</button>
+      <button role="tab" aria-selected="false" data-v="recs">Gravações</button>
+    </nav>
+    <div class="who">
+      <div class="sync local" id="sync" role="status"><i></i><span>Visitante</span></div>
+      <img id="avatar" class="avatar" alt="" hidden width="32" height="32" referrerpolicy="no-referrer">
+      <button class="ghost small" id="btn-out" type="button" hidden>Sair</button>
+      <button class="ghost small" id="btn-in" type="button" hidden>Entrar com Google</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- TRILHAS À ESQUERDA -->
+    <aside class="side" aria-label="Trilhas">
+      <details class="side-fold" open>
+        <summary>Minhas trilhas</summary>
+        <section class="general" id="general" aria-label="Trilha geral"></section>
+        <div id="tracklist"></div>
+      </details>
+    </aside>
+
+    <div class="content">
+      <!-- ESTUDAR -->
+      <section class="view" id="v-study">
+        <div class="card">
+          <div class="ctx">
+            <div>
+              <div class="t"><span id="tr-title"></span><span class="lvl" id="tr-lvl"></span></div>
+              <div class="p" id="tr-desc"></div>
+            </div>
+            <div class="p" id="pos"></div>
+          </div>
+          <div class="steps" id="steps" role="group" aria-label="Frases da trilha"></div>
+
+          <div class="ctrl">
+            <div>
+              <span class="lab">Sotaque</span>
+              <div class="seg" id="accents" role="group" aria-label="Sotaque"></div>
+            </div>
+            <div>
+              <span class="lab">Velocidade</span>
+              <div class="seg" id="speeds" role="group" aria-label="Velocidade"></div>
+            </div>
+          </div>
+          <div class="voice" id="voice" aria-live="polite"></div>
+
+          <div class="stage" id="stage">
+            <button class="play" id="play" type="button" aria-label="Ouvir a frase"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+            <button class="ghost" id="cmp" type="button">Comparar os 5 sotaques</button>
+          </div>
+
+          <!-- Texto completo da frase -->
+          <div class="textblock" id="textblock">
+            <div class="sentence" id="sentence" aria-label="Frase em inglês"></div>
+            <div class="trans" id="trans"></div>
+            <div class="wordinfo" id="wordinfo" aria-live="polite">Toque em uma palavra para ouvir e ver o significado.</div>
+            <div class="vocab" id="vocab"></div>
+          </div>
+          <div class="hiddennote" id="hiddennote" hidden>Texto escondido. Ouça a frase e digite o que entendeu.</div>
+          <label class="toggle"><input type="checkbox" id="hide"> <span>Modo desafio: esconder o texto em inglês</span></label>
+
+          <div class="strip" id="strip" aria-label="Palavras da frase" hidden></div>
+
+          <label class="sr" for="inp">Digite a frase em inglês</label>
+          <textarea id="inp" rows="3" placeholder="Digite a frase em inglês…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <div class="actions">
+            <button class="primary" id="check" type="button">Verificar</button>
+            <button class="ghost" id="hint" type="button">Dica</button>
+            <button class="ghost" id="skip" type="button">Pular</button>
+            <button class="primary" id="next" type="button" hidden>Próxima frase</button>
+          </div>
+          <div class="kbd">Enter verifica · Ctrl+Enter repete o áudio</div>
+          <div class="result" id="result" hidden aria-live="polite"></div>
+
+          <div class="sec">
+            <h2>Praticar pronúncia</h2>
+            <p class="note">Grave sua voz para guardar no banco e ouvir depois. O botão “Falar e avaliar” usa o reconhecimento de voz do navegador para ver quais palavras foram entendidas.</p>
+            <div class="row">
+              <button class="rec-btn" id="rec" type="button"><span id="rec-ico">●</span> <span id="rec-lab">Gravar minha voz</span></button>
+              <button class="ghost" id="dict" type="button" hidden>Falar e avaliar</button>
+            </div>
+            <div class="note" id="rec-note" aria-live="polite"></div>
+            <div id="preview" hidden>
+              <audio id="prev-audio" controls></audio>
+              <div class="actions">
+                <button class="primary" id="rec-save" type="button">Salvar gravação</button>
+                <button class="ghost" id="rec-drop" type="button">Descartar</button>
+              </div>
+            </div>
+            <div id="pron" hidden>
+              <span class="lab">O que o reconhecimento de voz entendeu</span>
+              <div class="strip sm" id="pron-strip"></div>
+              <div class="note" id="pron-note"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EVOLUÇÃO -->
+      <section class="view" id="v-prog" hidden>
+        <div class="tiles" id="stats"></div>
+        <div class="two">
+          <div class="panel"><h2>Tentativas nos últimos 14 dias</h2><div id="chart-days"></div></div>
+          <div class="panel"><h2>Precisão nas últimas 30 tentativas</h2><div id="chart-acc"></div></div>
+        </div>
+        <div class="two">
+          <div class="panel"><h2>Precisão por sotaque</h2><div id="by-accent"></div></div>
+          <div class="panel"><h2>Palavras aprendidas por nível</h2><div id="by-level"></div></div>
+        </div>
+        <div class="two">
+          <div class="panel"><h2>Palavras para revisar</h2><div class="chips" id="missed"></div><p class="note">Toque numa palavra para ouvi-la no sotaque escolhido.</p></div>
+          <div class="panel"><h2>Últimas tentativas</h2><ul class="list" id="recent"></ul></div>
+        </div>
+      </section>
+
+      <!-- GRAVAÇÕES -->
+      <section class="view" id="v-recs" hidden>
+        <div class="panel">
+          <h2>Minhas gravações</h2>
+          <div id="reclist"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

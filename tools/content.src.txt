@@ -1,0 +1,382 @@
+## a1-greetings|A1|Primeiros contatos|Cumprimentos, apresentações e frases de sobrevivência
+Hello! My name is Ana. | Olá! Meu nome é Ana. | hello=olá; name=nome
+Good morning, how are you? | Bom dia, como você está? | morning=manhã; how=como
+I am fine, thank you. And you? | Estou bem, obrigada. E você? | fine=bem; thank you=obrigado
+Nice to meet you. | Prazer em conhecer você. | nice=agradável; meet=conhecer
+Where are you from? | De onde você é? | where=onde; from=de
+I am from Brazil. | Eu sou do Brasil. | Brazil=Brasil
+I live in São Paulo, but I am not Italian. | Eu moro em São Paulo, mas não sou italiano. | live=morar; but=mas
+Do you speak English? | Você fala inglês? | speak=falar; English=inglês
+Yes, a little. Please speak slowly. | Sim, um pouco. Por favor, fale devagar. | little=pouco; slowly=devagar
+Sorry, I don't understand. | Desculpe, eu não entendo. | sorry=desculpe; understand=entender
+Can you repeat that, please? | Você pode repetir isso, por favor? | repeat=repetir
+What does this word mean? | O que essa palavra significa? | word=palavra; mean=significar
+Excuse me, where is the bathroom? | Com licença, onde fica o banheiro? | excuse me=com licença; bathroom=banheiro
+Goodbye! See you tomorrow. | Tchau! Até amanhã. | goodbye=tchau; tomorrow=amanhã
+Good night and sweet dreams. | Boa noite e bons sonhos. | night=noite; dreams=sonhos
+Welcome to our school. | Bem-vindo à nossa escola. | welcome=bem-vindo; school=escola
+This is my friend, and this is my teacher. | Este é meu amigo, e esta é minha professora. | friend=amigo; teacher=professor(a)
+Yes, no, maybe, never and always are useful words. | Sim, não, talvez, nunca e sempre são palavras úteis. | maybe=talvez; never=nunca; always=sempre
+## a1-people|A1|Eu, família e amigos|Falar sobre você, sua família e as pessoas ao seu redor
+I have a big family. | Eu tenho uma família grande. | have=ter; family=família
+My mother and my father are teachers. | Minha mãe e meu pai são professores. | mother=mãe; father=pai
+I have two brothers and one sister. | Eu tenho dois irmãos e uma irmã. | brother=irmão; sister=irmã
+My grandmother is old, but she is very happy. | Minha avó é velha, mas ela é muito feliz. | grandmother=avó; happy=feliz
+My grandfather is tall and strong. | Meu avô é alto e forte. | tall=alto; strong=forte
+His son is young and funny. | O filho dele é jovem e engraçado. | son=filho; funny=engraçado
+Her daughter is shy, kind and smart. | A filha dela é tímida, gentil e inteligente. | shy=tímida; smart=inteligente
+My uncle and my aunt live near us. | Meu tio e minha tia moram perto de nós. | uncle=tio; aunt=tia; near=perto
+My cousin is a doctor, and his wife is a nurse. | Meu primo é médico, e a esposa dele é enfermeira. | cousin=primo; wife=esposa
+We are neighbors and good friends. | Somos vizinhos e bons amigos. | neighbors=vizinhos; good=bom
+He is my boss, and she is my colleague. | Ele é meu chefe, e ela é minha colega. | boss=chefe; colleague=colega
+The baby is sleeping, so please be quiet. | O bebê está dormindo, então, por favor, fique quieto. | baby=bebê; quiet=quieto
+The boy plays with the girl in the garden. | O menino brinca com a menina no jardim. | boy=menino; girl=menina
+A man and a woman are talking with some children. | Um homem e uma mulher estão conversando com algumas crianças. | man=homem; woman=mulher; children=crianças
+What is your phone number and your email? | Qual é o seu número de telefone e o seu e-mail? | number=número; phone=telefone
+How old are you? I am twenty years old. | Quantos anos você tem? Eu tenho vinte anos. | old=anos/velho; twenty=vinte
+I am single, but my brother is married. | Eu sou solteiro, mas meu irmão é casado. | single=solteiro; married=casado
+Everyone in my family likes music. | Todos na minha família gostam de música. | everyone=todos; likes=gosta
+## a1-numbers|A1|Números, dias e horas|Contar, falar as horas, dias da semana e meses
+One, two, three, four and five. | Um, dois, três, quatro e cinco. | one=um; two=dois; three=três
+Six, seven, eight, nine and ten. | Seis, sete, oito, nove e dez. | six=seis; seven=sete; ten=dez
+Eleven, twelve, thirteen, fourteen and fifteen. | Onze, doze, treze, catorze e quinze. | eleven=onze; twelve=doze
+Sixteen, seventeen, eighteen and nineteen. | Dezesseis, dezessete, dezoito e dezenove. | sixteen=dezesseis
+Thirty, forty, fifty, sixty and seventy. | Trinta, quarenta, cinquenta, sessenta e setenta. | thirty=trinta; forty=quarenta
+Eighty, ninety and one hundred. | Oitenta, noventa e cem. | hundred=cem
+One thousand people live in this small town. | Mil pessoas moram nesta cidade pequena. | thousand=mil; people=pessoas; small=pequeno
+Monday, Tuesday, Wednesday and Thursday are weekdays. | Segunda, terça, quarta e quinta são dias de semana. | weekdays=dias úteis
+Friday is busy, but Saturday and Sunday are free. | A sexta é movimentada, mas o sábado e o domingo são livres. | busy=ocupado; free=livre
+January, February, March and April are the first months. | Janeiro, fevereiro, março e abril são os primeiros meses. | months=meses; first=primeiro
+May, June, July and August are warm. | Maio, junho, julho e agosto são quentes. | warm=morno/quente
+September, October, November and December come last. | Setembro, outubro, novembro e dezembro vêm por último. | come=vir; last=último
+What time is it? It is half past three. | Que horas são? São três e meia. | time=hora; half=metade
+The class starts at nine o'clock and ends at noon. | A aula começa às nove horas e termina ao meio-dia. | starts=começa; ends=termina; noon=meio-dia
+I wake up early in the morning and go to bed late at night. | Eu acordo cedo de manhã e vou para a cama tarde da noite. | early=cedo; late=tarde; wake up=acordar
+Today is my birthday, yesterday was Sunday and tomorrow is Monday. | Hoje é meu aniversário, ontem foi domingo e amanhã é segunda. | today=hoje; yesterday=ontem; birthday=aniversário
+Every week has seven days, and every year has twelve months. | Toda semana tem sete dias, e todo ano tem doze meses. | week=semana; year=ano; every=todo
+I wait five minutes, then one hour, then a whole day. | Eu espero cinco minutos, depois uma hora, depois um dia inteiro. | wait=esperar; minutes=minutos; whole=inteiro
+## a1-home|A1|Casa e objetos|Descrever onde você mora e o que tem em casa
+I live in a small house with a garden. | Eu moro em uma casa pequena com jardim. | house=casa; garden=jardim
+The house has a kitchen, a bedroom, a bathroom and a living room. | A casa tem cozinha, quarto, banheiro e sala de estar. | kitchen=cozinha; bedroom=quarto
+There is a table and four chairs in the kitchen. | Há uma mesa e quatro cadeiras na cozinha. | table=mesa; chairs=cadeiras
+My bed is soft, and the window is open. | Minha cama é macia, e a janela está aberta. | bed=cama; soft=macio; window=janela; open=aberto
+Please close the door and turn on the light. | Por favor, feche a porta e acenda a luz. | close=fechar; door=porta; light=luz
+The sofa is near the television. | O sofá fica perto da televisão. | sofa=sofá; television=televisão
+Put the keys on the desk, next to the lamp. | Ponha as chaves na escrivaninha, ao lado da lâmpada. | keys=chaves; desk=escrivaninha; lamp=lâmpada
+The refrigerator is full, but the oven is broken. | A geladeira está cheia, mas o forno está quebrado. | refrigerator=geladeira; oven=forno; broken=quebrado
+I wash the dishes, clean the floor and wash my clothes. | Eu lavo a louça, limpo o chão e lavo minhas roupas. | wash=lavar; dishes=louça; clean=limpar; floor=chão
+My room is upstairs, and the stairs are old. | Meu quarto fica no andar de cima, e a escada é velha. | upstairs=andar de cima; stairs=escada
+The roof is red, the walls are white and the floor is wood. | O telhado é vermelho, as paredes são brancas e o piso é de madeira. | roof=telhado; walls=paredes; wood=madeira
+The cat is under the bed, and the dog is behind the door. | O gato está debaixo da cama, e o cachorro está atrás da porta. | cat=gato; dog=cachorro; under=debaixo; behind=atrás
+The phone is in my bag, and the books are on the shelf. | O telefone está na minha bolsa, e os livros estão na estante. | bag=bolsa; books=livros; shelf=estante
+I need a towel, some soap and a clean glass. | Eu preciso de uma toalha, um pouco de sabonete e um copo limpo. | towel=toalha; soap=sabonete; glass=copo
+The mirror is in front of the sink. | O espelho fica na frente da pia. | mirror=espelho; front=frente; sink=pia
+How much is the rent for this apartment? | Quanto é o aluguel deste apartamento? | rent=aluguel; apartment=apartamento
+The neighbors are noisy, but the street is safe. | Os vizinhos são barulhentos, mas a rua é segura. | noisy=barulhento; street=rua; safe=seguro
+It is my home, and I love it. | É a minha casa, e eu amo ela. | home=lar; love=amar
+## a1-food|A1|Comida e restaurante|Pedir comida, falar de gostos e pagar a conta
+I am hungry. I want some food. | Estou com fome. Eu quero um pouco de comida. | hungry=com fome; food=comida
+For breakfast I eat bread, eggs and fruit. | No café da manhã eu como pão, ovos e fruta. | breakfast=café da manhã; bread=pão; eggs=ovos
+I drink coffee with milk, and my sister drinks tea. | Eu bebo café com leite, e minha irmã bebe chá. | drink=beber; coffee=café; milk=leite; tea=chá
+Lunch is rice, beans, chicken and salad. | O almoço é arroz, feijão, frango e salada. | rice=arroz; beans=feijão; chicken=frango; salad=salada
+Dinner is soup, fish and potatoes. | O jantar é sopa, peixe e batatas. | soup=sopa; fish=peixe; potatoes=batatas
+I like apples, bananas, oranges and grapes. | Eu gosto de maçãs, bananas, laranjas e uvas. | apples=maçãs; oranges=laranjas; grapes=uvas
+He does not like onions, tomatoes or cheese. | Ele não gosta de cebolas, tomates ou queijo. | onions=cebolas; tomatoes=tomates; cheese=queijo
+A table for two, please. | Uma mesa para dois, por favor. | for=para
+Can I see the menu, please? | Posso ver o cardápio, por favor? | menu=cardápio
+I would like a glass of water and a cheese sandwich. | Eu gostaria de um copo de água e um sanduíche de queijo. | would like=gostaria; water=água; sandwich=sanduíche
+What do you recommend? The pasta is very good. | O que você recomenda? A massa é muito boa. | recommend=recomendar; pasta=massa
+The meat is cold, and the soup is too salty. | A carne está fria, e a sopa está muito salgada. | meat=carne; cold=frio; salty=salgado
+Do you have sugar, butter and honey? | Você tem açúcar, manteiga e mel? | sugar=açúcar; butter=manteiga; honey=mel
+The check, please. Is the service included? | A conta, por favor. O serviço está incluído? | check=conta; service=serviço; included=incluído
+I am vegetarian, so I do not eat meat. | Eu sou vegetariano, então não como carne. | vegetarian=vegetariano; eat=comer
+Cake, ice cream and chocolate are sweet. | Bolo, sorvete e chocolate são doces. | cake=bolo; sweet=doce; chocolate=chocolate
+Beer, wine and juice are on the list. | Cerveja, vinho e suco estão na lista. | beer=cerveja; wine=vinho; juice=suco
+The coffee is hot, but the water is cold. | O café está quente, mas a água está fria. | hot=quente; cold=frio
+Cinnamon, pepper and garlic make the dish delicious. | Canela, pimenta e alho deixam o prato delicioso. | cinnamon=canela; pepper=pimenta; garlic=alho; dish=prato; delicious=delicioso
+The lemon, the cherry and the peach are on the plate. | O limão, a cereja e o pêssego estão no prato. | lemon=limão; cherry=cereja; peach=pêssego; plate=prato
+A needle, a thread and a button are in the sewing box. | Uma agulha, uma linha e um botão estão na caixa de costura. | needle=agulha; thread=linha; sewing=costura
+The kangaroo and the penguin live far from the equator. | O canguru e o pinguim vivem longe do equador. | kangaroo=canguru; penguin=pinguim; equator=equador
+## a1-shop|A1|Compras e dinheiro|Perguntar preços, escolher roupas e pagar
+How much is this? | Quanto custa isto? | much=muito; this=isto
+It is ten dollars. It is cheap. | São dez dólares. É barato. | dollars=dólares; cheap=barato
+That is too expensive for me. | Isso é caro demais para mim. | expensive=caro; too=demais
+Do you accept credit cards or only cash? | Vocês aceitam cartão de crédito ou só dinheiro vivo? | accept=aceitar; credit=crédito; cash=dinheiro vivo
+I want to buy a shirt, a pair of pants and shoes. | Eu quero comprar uma camisa, uma calça e sapatos. | buy=comprar; shirt=camisa; pants=calça; shoes=sapatos
+What size do you wear? I wear medium. | Que tamanho você usa? Eu uso médio. | size=tamanho; wear=usar/vestir; medium=médio
+Can I try this jacket on? | Posso experimentar esta jaqueta? | try on=experimentar; jacket=jaqueta
+The fitting room is on the left. | O provador fica à esquerda. | fitting room=provador; left=esquerda
+The store opens at ten and closes at eight. | A loja abre às dez e fecha às oito. | store=loja; opens=abre; closes=fecha
+I am just looking, thank you. | Estou só olhando, obrigado. | looking=olhando; just=apenas
+Do you have a smaller one in blue? | Você tem um menor em azul? | smaller=menor; blue=azul
+I need a hat, a belt and a pair of socks. | Eu preciso de um chapéu, um cinto e um par de meias. | hat=chapéu; belt=cinto; socks=meias
+Here is your receipt and your change. | Aqui estão seu recibo e seu troco. | receipt=recibo; change=troco
+Where is the supermarket? I need milk and bread. | Onde fica o supermercado? Eu preciso de leite e pão. | supermarket=supermercado; need=precisar
+This shop sells books, pens and notebooks. | Esta loja vende livros, canetas e cadernos. | sells=vende; pens=canetas; notebooks=cadernos
+The price is on the label. | O preço está na etiqueta. | price=preço; label=etiqueta
+I have no money, but I have a card. | Eu não tenho dinheiro, mas tenho um cartão. | money=dinheiro; card=cartão
+A gift for my mother: a scarf, a ring or flowers? | Um presente para minha mãe: um lenço, um anel ou flores? | gift=presente; scarf=lenço; ring=anel; flowers=flores
+## a1-city|A1|Cidade e transporte|Pedir direções, usar ônibus, metrô e táxi
+Where is the train station? | Onde fica a estação de trem? | train=trem; station=estação
+Go straight, then turn right at the corner. | Siga em frente, depois vire à direita na esquina. | straight=em frente; turn=virar; right=direita; corner=esquina
+Turn left at the traffic light. | Vire à esquerda no semáforo. | traffic light=semáforo
+The bank is next to the pharmacy. | O banco fica ao lado da farmácia. | bank=banco; pharmacy=farmácia
+The hospital is across from the park. | O hospital fica em frente ao parque. | hospital=hospital; across=em frente a; park=parque
+Take the bus to the airport. | Pegue o ônibus para o aeroporto. | take=pegar; bus=ônibus; airport=aeroporto
+How far is it? It is five minutes on foot. | Qual a distância? São cinco minutos a pé. | far=longe; foot=pé
+A ticket to the center, please. | Uma passagem para o centro, por favor. | ticket=passagem; center=centro
+The subway is fast, but the taxi is easy. | O metrô é rápido, mas o táxi é fácil. | subway=metrô; fast=rápido; taxi=táxi; easy=fácil
+I ride my bike to the beach on weekends. | Eu vou de bicicleta à praia nos fins de semana. | ride=andar de; bike=bicicleta; beach=praia
+The car is parked in front of the museum. | O carro está estacionado em frente ao museu. | car=carro; parked=estacionado; museum=museu
+The church, the market and the library are downtown. | A igreja, o mercado e a biblioteca ficam no centro. | church=igreja; market=mercado; library=biblioteca
+Is there a hotel near here? | Há um hotel perto daqui? | hotel=hotel; here=aqui
+My flight leaves at six, and the gate is far. | Meu voo sai às seis, e o portão é longe. | flight=voo; leaves=sai; gate=portão
+The bridge is long, and the road is wet. | A ponte é longa, e a estrada está molhada. | bridge=ponte; road=estrada; wet=molhado
+Please stop here. I will pay. | Por favor, pare aqui. Eu vou pagar. | stop=parar; pay=pagar
+The map shows the river, the mountain and the city. | O mapa mostra o rio, a montanha e a cidade. | map=mapa; river=rio; mountain=montanha
+I am lost. Can you help me? | Estou perdido. Você pode me ajudar? | lost=perdido; help=ajudar
+## a1-health|A1|Saúde, corpo e emergência|Dizer onde dói e pedir ajuda
+My head hurts, and I feel tired. | Minha cabeça dói, e eu me sinto cansado. | head=cabeça; hurts=dói; feel=sentir; tired=cansado
+I have a fever and a sore throat. | Eu estou com febre e dor de garganta. | fever=febre; sore=dolorido; throat=garganta
+My stomach, my back and my leg hurt. | Meu estômago, minhas costas e minha perna doem. | stomach=estômago; back=costas; leg=perna
+I need a doctor right now. | Eu preciso de um médico agora mesmo. | doctor=médico; right now=agora mesmo
+Call an ambulance! It is an emergency! | Chame uma ambulância! É uma emergência! | call=chamar; ambulance=ambulância; emergency=emergência
+Where is the pharmacy? I need medicine. | Onde fica a farmácia? Eu preciso de remédio. | medicine=remédio
+Take one pill after lunch and one before bed. | Tome um comprimido depois do almoço e um antes de dormir. | pill=comprimido; after=depois; before=antes
+I am allergic to nuts and dust. | Eu sou alérgico a nozes e poeira. | allergic=alérgico; nuts=nozes; dust=poeira
+My eyes, my ears, my nose and my mouth are fine. | Meus olhos, meus ouvidos, meu nariz e minha boca estão bem. | eyes=olhos; ears=ouvidos; nose=nariz; mouth=boca
+Wash your hands and your face every day. | Lave as mãos e o rosto todo dia. | hands=mãos; face=rosto; day=dia
+His arm is broken, and his foot is swollen. | O braço dele está quebrado, e o pé está inchado. | arm=braço; swollen=inchado
+She has a cough, a cold and a headache. | Ela está com tosse, resfriado e dor de cabeça. | cough=tosse; cold=resfriado; headache=dor de cabeça
+Help! Fire! Call the police! | Socorro! Fogo! Chame a polícia! | fire=fogo; police=polícia
+Are you okay? Do you feel dizzy? | Você está bem? Você sente tontura? | okay=bem; dizzy=tonto
+I do not smoke, and I walk every morning. | Eu não fumo, e eu caminho toda manhã. | smoke=fumar; walk=caminhar
+Drink water, rest and sleep well. | Beba água, descanse e durma bem. | rest=descansar; sleep=dormir; well=bem
+My teeth are healthy, and my hair is long. | Meus dentes são saudáveis, e meu cabelo é comprido. | teeth=dentes; healthy=saudável; hair=cabelo; long=comprido
+Please, I am sick. Sit here. | Por favor, eu estou doente. Sente-se aqui. | sick=doente; sit=sentar
+## a1-routine|A1|Rotina e trabalho|Contar seu dia, falar de profissões e do trabalho
+I wake up at seven and take a shower. | Eu acordo às sete e tomo banho. | shower=banho de chuveiro
+I brush my teeth, get dressed and have breakfast. | Eu escovo os dentes, me visto e tomo café da manhã. | brush=escovar; dressed=vestido
+I go to work by bus. | Eu vou ao trabalho de ônibus. | work=trabalho/trabalhar; go=ir
+I work in an office from nine to five. | Eu trabalho em um escritório das nove às cinco. | office=escritório
+My job is easy, and my boss is nice. | Meu emprego é fácil, e meu chefe é legal. | job=emprego
+I answer emails, write reports and attend meetings. | Eu respondo e-mails, escrevo relatórios e participo de reuniões. | answer=responder; write=escrever; meetings=reuniões
+She is a nurse, he is a driver and they are engineers. | Ela é enfermeira, ele é motorista e eles são engenheiros. | nurse=enfermeira; driver=motorista; engineers=engenheiros
+The waiter, the cook and the cashier work in the restaurant. | O garçom, o cozinheiro e o caixa trabalham no restaurante. | waiter=garçom; cook=cozinheiro; cashier=caixa
+I study English at night with a computer. | Eu estudo inglês à noite com um computador. | study=estudar; computer=computador
+After work, I cook dinner and watch television. | Depois do trabalho, eu preparo o jantar e assisto televisão. | cook=cozinhar; watch=assistir
+On Saturdays I clean the house and visit my parents. | Aos sábados eu limpo a casa e visito meus pais. | visit=visitar; parents=pais
+I do not work on Sundays; I rest. | Eu não trabalho aos domingos; eu descanso. | rest=descansar
+What do you do? I am a student. | O que você faz? Eu sou estudante. | student=estudante
+I am looking for a job as a salesperson. | Estou procurando um emprego de vendedor. | looking for=procurando; salesperson=vendedor
+The salary is low, but the team is great. | O salário é baixo, mas a equipe é ótima. | salary=salário; low=baixo; team=equipe; great=ótimo
+Please send me the file by tomorrow. | Por favor, me envie o arquivo até amanhã. | send=enviar; file=arquivo
+I am late! The meeting starts now. | Estou atrasado! A reunião começa agora. | late=atrasado; now=agora
+He needs a job, so he looks for a new one. | Ele precisa de um emprego, então procura um novo. | new=novo; looks for=procura
+## a1-weather|A1|Clima, roupas e lazer|Falar do tempo, das cores e do que você gosta de fazer
+It is sunny today, and the sky is blue. | Está ensolarado hoje, e o céu está azul. | sunny=ensolarado; sky=céu
+It is raining, so take an umbrella. | Está chovendo, então leve um guarda-chuva. | raining=chovendo; umbrella=guarda-chuva
+Winter is cold, summer is hot and autumn is windy. | O inverno é frio, o verão é quente e o outono tem vento. | winter=inverno; summer=verão; autumn=outono; windy=ventoso
+It is cloudy, and it may snow tonight. | Está nublado, e pode nevar esta noite. | cloudy=nublado; snow=neve/nevar; tonight=esta noite
+I wear a coat, gloves and boots in winter. | Eu uso casaco, luvas e botas no inverno. | coat=casaco; gloves=luvas; boots=botas
+I wear shorts, a T-shirt and sandals in summer. | Eu uso shorts, camiseta e sandálias no verão. | shorts=shorts; sandals=sandálias
+My favorite color is green; her favorite is red. | Minha cor favorita é verde; a favorita dela é vermelho. | favorite=favorito; color=cor; green=verde; red=vermelho
+Black, white, yellow, pink, purple and brown are colors. | Preto, branco, amarelo, rosa, roxo e marrom são cores. | black=preto; white=branco; yellow=amarelo; pink=rosa; purple=roxo; brown=marrom
+I like movies, sports and games. | Eu gosto de filmes, esportes e jogos. | movies=filmes; sports=esportes; games=jogos
+We play soccer on Sunday afternoon. | Nós jogamos futebol no domingo à tarde. | play=jogar; soccer=futebol; afternoon=tarde
+She swims, runs and dances very well. | Ela nada, corre e dança muito bem. | swims=nada; runs=corre; dances=dança
+I read a book, listen to songs and draw pictures. | Eu leio um livro, ouço músicas e desenho figuras. | read=ler; listen=ouvir; draw=desenhar
+Let us go to the cinema tonight. | Vamos ao cinema esta noite. | cinema=cinema; let us=vamos
+The children play with a ball and a kite. | As crianças brincam com uma bola e uma pipa. | ball=bola; kite=pipa
+There are birds, horses and cows on the farm. | Há pássaros, cavalos e vacas na fazenda. | birds=pássaros; horses=cavalos; cows=vacas; farm=fazenda
+The moon, the stars and the sun are in the sky. | A lua, as estrelas e o sol estão no céu. | moon=lua; stars=estrelas; sun=sol
+We take photos on vacation, and we send postcards. | Nós tiramos fotos nas férias e enviamos cartões-postais. | photos=fotos; vacation=férias; postcards=cartões-postais
+What is your hobby? I love to travel and cook. | Qual é o seu passatempo? Eu amo viajar e cozinhar. | hobby=passatempo; travel=viajar
+## a1-school|A1|Escola e estudos|Sala de aula, material escolar e matérias
+The teacher writes a letter, a sentence and a paragraph on the board. | A professora escreve uma letra, uma frase e um parágrafo no quadro. | board=quadro; letter=letra; paragraph=parágrafo
+Open your textbook to page ten and read the lesson aloud. | Abra seu livro na página dez e leia a lição em voz alta. | textbook=livro didático; page=página; lesson=lição; aloud=em voz alta
+I forgot my pencil, my eraser and my ruler at home. | Eu esqueci meu lápis, minha borracha e minha régua em casa. | pencil=lápis; eraser=borracha; ruler=régua
+The classroom has thirty desks, a clock and a big map. | A sala de aula tem trinta carteiras, um relógio e um mapa grande. | classroom=sala de aula; clock=relógio
+Students ask questions, and the teacher gives answers. | Os alunos fazem perguntas, e a professora dá respostas. | questions=perguntas; answers=respostas; gives=dá
+We have math, history, science and art on Tuesdays. | Temos matemática, história, ciências e artes às terças. | math=matemática; history=história; science=ciências; art=arte
+Homework is due on Friday, and the exam is on Monday. | A lição de casa é para sexta, e a prova é na segunda. | homework=lição de casa; due=prazo; exam=prova
+I learn new words, practice grammar and improve my accent. | Eu aprendo palavras novas, pratico gramática e melhoro meu sotaque. | learn=aprender; grammar=gramática; improve=melhorar; accent=sotaque
+Spell your last name, please: A, B, C, D, E. | Soletre seu sobrenome, por favor: A, B, C, D, E. | spell=soletrar; last name=sobrenome
+The dictionary is thick, and the pages are thin. | O dicionário é grosso, e as páginas são finas. | dictionary=dicionário; thick=grosso; thin=fino
+The students borrow books from the library. | Os alunos pegam livros emprestados na biblioteca. | borrow=pegar emprestado
+He is smart, so he gets good grades. | Ele é inteligente, então tira boas notas. | grades=notas; gets=consegue
+I study alone, but my friend studies in a group. | Eu estudo sozinho, mas meu amigo estuda em grupo. | alone=sozinho; group=grupo
+Our school has a gym, a cafeteria and a playground. | Nossa escola tem uma academia, uma cantina e um pátio. | gym=academia; cafeteria=cantina; playground=pátio
+Raise your hand if you know the answer. | Levante a mão se você sabe a resposta. | raise=levantar; know=saber
+## a1-nature|A1|Animais e natureza|Bichos, plantas, paisagens e elementos da natureza
+The lion, the tiger and the elephant live in Africa and Asia. | O leão, o tigre e o elefante vivem na África e na Ásia. | lion=leão; tiger=tigre; elephant=elefante; Africa=África; Asia=Ásia
+A monkey climbs the tree and eats a banana. | Um macaco sobe na árvore e come uma banana. | monkey=macaco; climbs=sobe; tree=árvore
+The rabbit, the mouse and the snake are small animals. | O coelho, o rato e a cobra são animais pequenos. | rabbit=coelho; mouse=rato; snake=cobra; animals=animais
+Ducks swim in the lake, and frogs jump near the pond. | Patos nadam no lago, e sapos pulam perto da lagoa. | ducks=patos; lake=lago; frogs=sapos; jump=pular; pond=lagoa
+The bear sleeps in a cave during the winter. | O urso dorme numa caverna durante o inverno. | bear=urso; cave=caverna; during=durante
+Bees make honey, and butterflies visit the flowers. | Abelhas fazem mel, e borboletas visitam as flores. | bees=abelhas; make=fazer; butterflies=borboletas
+The forest is green, the desert is dry and the ocean is deep. | A floresta é verde, o deserto é seco e o oceano é fundo. | forest=floresta; desert=deserto; dry=seco; ocean=oceano; deep=profundo
+A strong wind moves the leaves and the branches. | Um vento forte move as folhas e os galhos. | wind=vento; leaves=folhas; branches=galhos; moves=move
+The grass is wet, and the mud is dirty. | A grama está molhada, e a lama está suja. | grass=grama; mud=lama; dirty=sujo
+The island has sand, rocks, a waterfall and a volcano. | A ilha tem areia, pedras, uma cachoeira e um vulcão. | island=ilha; sand=areia; rocks=pedras; waterfall=cachoeira; volcano=vulcão
+Eagles fly high, and turtles walk slowly. | Águias voam alto, e tartarugas andam devagar. | eagles=águias; fly=voar; high=alto; turtles=tartarugas
+Sheep, goats and pigs eat grass on the hill. | Ovelhas, cabras e porcos comem grama na colina. | sheep=ovelhas; goats=cabras; pigs=porcos; hill=colina
+The wolf, the fox and the deer are wild. | O lobo, a raposa e o cervo são selvagens. | wolf=lobo; fox=raposa; deer=cervo; wild=selvagem
+The sea is blue, and the shells are pretty. | O mar é azul, e as conchas são bonitas. | sea=mar; shells=conchas; pretty=bonito
+Please do not touch the plants or feed the animals. | Por favor, não toque nas plantas nem alimente os animais. | touch=tocar; plants=plantas; feed=alimentar
+Rain falls from clouds, and rivers run to the sea. | A chuva cai das nuvens, e os rios correm para o mar. | falls=cai; clouds=nuvens; run=correr
+Cats hunt at night, but dogs sleep near the fire. | Gatos caçam à noite, mas cães dormem perto do fogo. | hunt=caçar; fire=fogo
+## a1-opposites|A1|Opostos e descrições|Adjetivos, advérbios e sentimentos
+The box is heavy, but the paper is light. | A caixa é pesada, mas o papel é leve. | heavy=pesado; light=leve; box=caixa; paper=papel
+The road is wide, the path is narrow and the tunnel is dark. | A estrada é larga, a trilha é estreita e o túnel é escuro. | wide=largo; narrow=estreito; path=trilha; tunnel=túnel; dark=escuro
+She is rich, he is poor, and they are both honest. | Ela é rica, ele é pobre, e os dois são honestos. | rich=rico; poor=pobre; both=ambos; honest=honesto
+This test is difficult, but that one is simple. | Este teste é difícil, mas aquele é simples. | difficult=difícil; simple=simples; that=aquele
+The tea is weak, but the coffee is strong. | O chá é fraco, mas o café é forte. | weak=fraco
+My shoes are dirty, but my shirt is clean and new. | Meus sapatos estão sujos, mas minha camisa está limpa e nova. | dirty=sujo; clean=limpo
+Be careful! The floor is slippery and the knife is sharp. | Cuidado! O chão está escorregadio e a faca é afiada. | careful=cuidadoso; slippery=escorregadio; knife=faca; sharp=afiado
+He is polite, brave and generous, but sometimes lazy. | Ele é educado, corajoso e generoso, mas às vezes preguiçoso. | polite=educado; brave=corajoso; generous=generoso; sometimes=às vezes; lazy=preguiçoso
+I am angry, sad, afraid and surprised at the same time. | Estou com raiva, triste, com medo e surpreso ao mesmo tempo. | angry=com raiva; sad=triste; afraid=com medo; surprised=surpreso; same=mesmo
+The movie is boring, but the party is exciting. | O filme é chato, mas a festa é emocionante. | boring=chato; party=festa; exciting=emocionante
+Her voice is loud, but his voice is soft. | A voz dela é alta, mas a voz dele é suave. | voice=voz; loud=alto/barulhento
+The city is crowded, but the village is calm. | A cidade é lotada, mas o vilarejo é calmo. | crowded=lotado; village=vilarejo; calm=calmo
+It is a perfect day: warm, bright and quiet. | É um dia perfeito: morno, claro e silencioso. | perfect=perfeito; bright=claro
+This chair is comfortable, but that bench is hard. | Esta cadeira é confortável, mas aquele banco é duro. | comfortable=confortável; bench=banco; hard=duro
+The movie is short, but the book is very long. | O filme é curto, mas o livro é muito longo. | short=curto
+He walks quickly, speaks clearly and works carefully. | Ele anda rápido, fala claramente e trabalha com cuidado. | quickly=rapidamente; clearly=claramente; carefully=cuidadosamente
+Right, wrong, true and false are opposites. | Certo, errado, verdadeiro e falso são opostos. | wrong=errado; true=verdadeiro; false=falso; opposites=opostos
+Open and close, buy and sell, push and pull. | Abrir e fechar, comprar e vender, empurrar e puxar. | push=empurrar; pull=puxar
+## a1-verbs|A1|Verbos do dia a dia|Ações úteis para montar suas primeiras frases
+I open the window, turn off the radio and sit down. | Eu abro a janela, desligo o rádio e me sento. | turn off=desligar; radio=rádio; sit down=sentar-se
+We walk, run, jump and climb in the park. | Nós andamos, corremos, pulamos e escalamos no parque. | climb=escalar
+She cuts the bread, mixes the eggs and cooks the rice. | Ela corta o pão, mistura os ovos e cozinha o arroz. | cuts=corta; mixes=mistura
+They build houses, paint walls and fix roofs. | Eles constroem casas, pintam paredes e consertam telhados. | build=construir; paint=pintar; fix=consertar
+He drives a truck, carries boxes and delivers food. | Ele dirige um caminhão, carrega caixas e entrega comida. | drives=dirige; truck=caminhão; carries=carrega; delivers=entrega
+I give you a pen; you give me a book. | Eu te dou uma caneta; você me dá um livro. | give=dar; pen=caneta
+Please wait here, listen carefully and do not move. | Por favor, espere aqui, escute com atenção e não se mova. | move=mover
+We laugh, smile, cry and sing together. | Nós rimos, sorrimos, choramos e cantamos juntos. | laugh=rir; smile=sorrir; cry=chorar; sing=cantar; together=juntos
+I think, I believe and I hope that you know. | Eu penso, eu acredito e eu espero que você saiba. | think=pensar; believe=acreditar; hope=esperar/ter esperança
+She asks, he answers, and they discuss the problem. | Ela pergunta, ele responde, e eles discutem o problema. | asks=pergunta; discuss=discutir; problem=problema
+You can swim, but you cannot fly. | Você pode nadar, mas não pode voar. | can=poder; cannot=não poder; swim=nadar
+He teaches math, she teaches music and I teach dance. | Ele ensina matemática, ela ensina música e eu ensino dança. | teaches=ensina; dance=dança
+Children grow, plants grow, and prices grow. | Crianças crescem, plantas crescem e preços crescem. | grow=crescer; prices=preços
+I choose the red bag, then I pay and leave. | Eu escolho a bolsa vermelha, depois pago e saio. | choose=escolher; leave=sair
+Bring your passport, find your seat and fasten your belt. | Traga seu passaporte, encontre seu assento e aperte o cinto. | bring=trazer; find=encontrar; seat=assento; fasten=apertar
+Turn on the computer, click the button and type your password. | Ligue o computador, clique no botão e digite sua senha. | click=clicar; button=botão; type=digitar; password=senha
+Please send a message, make a call or write a letter. | Por favor, envie uma mensagem, faça uma ligação ou escreva uma carta. | message=mensagem; call=ligação
+## a1-tech|A1|Telefone e internet|Comunicação, celular, redes e aparelhos
+My phone has no battery. Do you have a charger? | Meu celular está sem bateria. Você tem um carregador? | battery=bateria; charger=carregador
+The internet is slow, and the password is wrong. | A internet está lenta, e a senha está errada. | slow=lento; wrong=errado
+I send a message, take a picture and make a video. | Eu envio uma mensagem, tiro uma foto e faço um vídeo. | picture=foto; video=vídeo
+Open the website, search for the address and save the link. | Abra o site, procure o endereço e salve o link. | website=site; search=procurar; address=endereço; save=salvar; link=link
+Please turn the volume down; the speaker is loud. | Por favor, abaixe o volume; o alto-falante está alto. | volume=volume; speaker=alto-falante
+The screen is broken, so I cannot see the photo. | A tela está quebrada, então não consigo ver a foto. | screen=tela; see=ver; photo=foto
+Download the app, create an account and log in. | Baixe o aplicativo, crie uma conta e entre. | download=baixar; app=aplicativo; account=conta; log in=entrar
+Can I use your computer? My laptop is dead. | Posso usar seu computador? Meu notebook morreu. | use=usar; laptop=notebook; dead=morto
+Our teacher sends homework by text message every night. | Nosso professor envia lição por mensagem de texto toda noite. | text=texto
+Is this seat free? The Wi-Fi is excellent here. | Este assento está livre? O Wi-Fi é excelente aqui. | Wi-Fi=Wi-Fi; excellent=excelente
+The printer has no paper, and the keyboard has no keys. | A impressora está sem papel, e o teclado está sem teclas. | printer=impressora; keyboard=teclado
+Hello? I cannot hear you. The line is bad. | Alô? Não consigo te ouvir. A linha está ruim. | hear=ouvir; line=linha; bad=ruim
+Call me back at six, or leave a voice message. | Ligue de volta às seis, ou deixe uma mensagem de voz. | back=de volta; voice=voz
+My username is easy, but my password is long. | Meu nome de usuário é fácil, mas minha senha é longa. | username=nome de usuário
+The news is on television, on the radio and online. | As notícias estão na televisão, no rádio e on-line. | news=notícias; online=on-line
+## a1-smalltalk|A1|Conversa e perguntas|Perguntar, responder e manter uma conversa simples
+Who is she? What is her name? Where does she live? | Quem é ela? Qual é o nome dela? Onde ela mora? | who=quem; what=o que/qual; does=auxiliar de pergunta
+When is the party, why are we late and which way is it? | Quando é a festa, por que estamos atrasados e qual é o caminho? | when=quando; why=por que; which=qual; way=caminho
+Whose bag is this? It is mine. Those are yours. | De quem é esta bolsa? É minha. Aquelas são suas. | whose=de quem; mine=meu; those=aqueles; yours=seu
+How often do you exercise? I exercise twice a week. | Com que frequência você se exercita? Eu me exercito duas vezes por semana. | often=frequentemente; exercise=exercitar; twice=duas vezes
+I usually eat at home, and sometimes I eat out. | Eu geralmente como em casa, e às vezes como fora. | usually=geralmente; out=fora
+She rarely drinks soda, but he drinks it daily. | Ela raramente bebe refrigerante, mas ele bebe todo dia. | rarely=raramente; soda=refrigerante; daily=diariamente
+Do you want tea or coffee? Neither, thanks. | Você quer chá ou café? Nenhum dos dois, obrigado. | or=ou; neither=nenhum dos dois
+Let me introduce my husband. He is very friendly. | Deixe-me apresentar meu marido. Ele é muito simpático. | introduce=apresentar; husband=marido; friendly=simpático
+That sounds great. I agree. Me too! | Parece ótimo. Eu concordo. Eu também! | sounds=parece; agree=concordar
+I am busy now. Maybe next time. | Estou ocupado agora. Talvez na próxima vez. | busy=ocupado; next=próximo; time=vez
+How was your weekend? It was relaxing and fun. | Como foi seu fim de semana? Foi relaxante e divertido. | weekend=fim de semana; relaxing=relaxante; fun=divertido
+Can I ask you a question? Of course! | Posso te fazer uma pergunta? Claro! | ask=perguntar; of course=claro
+What a beautiful city! The people are so friendly. | Que cidade linda! As pessoas são tão simpáticas! | beautiful=bonito; so=tão
+I miss my family, my country and my language. | Sinto falta da minha família, do meu país e do meu idioma. | miss=sentir falta; country=país; language=idioma
+Congratulations! Happy birthday! Merry Christmas! | Parabéns! Feliz aniversário! Feliz Natal! | congratulations=parabéns; merry=feliz; Christmas=Natal
+Thank you very much. You are welcome. No problem. | Muito obrigado. De nada. Sem problema. | welcome=de nada; problem=problema
+## a1-jobs|A1|Profissões e lugares|Quem faz o quê e onde as pessoas trabalham
+The baker works in a bakery, and the butcher works in a shop. | O padeiro trabalha numa padaria, e o açougueiro trabalha numa loja. | baker=padeiro; butcher=açougueiro
+The dentist, the lawyer and the artist have different jobs. | O dentista, o advogado e o artista têm empregos diferentes. | dentist=dentista; lawyer=advogado; artist=artista; different=diferente
+The farmer grows corn, wheat and vegetables. | O fazendeiro cultiva milho, trigo e legumes. | farmer=fazendeiro; corn=milho; wheat=trigo; vegetables=legumes
+A pilot flies a plane; a sailor drives a boat. | Um piloto pilota um avião; um marinheiro conduz um barco. | pilot=piloto; plane=avião; sailor=marinheiro; boat=barco
+The mechanic repairs cars, and the electrician repairs lights. | O mecânico conserta carros, e o eletricista conserta luzes. | mechanic=mecânico; repairs=conserta; electrician=eletricista
+A soldier, a firefighter and a judge serve the country. | Um soldado, um bombeiro e um juiz servem o país. | soldier=soldado; firefighter=bombeiro; judge=juiz; serve=servir
+The singer, the actor and the dancer perform on stage. | O cantor, o ator e a dançarina se apresentam no palco. | singer=cantor; actor=ator; perform=apresentar-se; stage=palco
+The post office, the bank and the city hall are closed on Sunday. | O correio, o banco e a prefeitura fecham no domingo. | post office=correio; city hall=prefeitura; closed=fechado
+Our company has an office in London and a factory in Paris. | Nossa empresa tem um escritório em Londres e uma fábrica em Paris. | company=empresa; factory=fábrica; London=Londres; Paris=Paris
+The theater and the stadium are next to the mall. | O teatro e o estádio ficam ao lado do shopping. | theater=teatro; stadium=estádio; mall=shopping
+Travelers stay in a hostel, a hotel or a camping site. | Viajantes ficam num albergue, num hotel ou num camping. | travelers=viajantes; hostel=albergue; camping=camping
+The tourist visits the castle, the zoo and the aquarium. | O turista visita o castelo, o zoológico e o aquário. | tourist=turista; zoo=zoológico; aquarium=aquário
+In my village there is a school, a clinic and a small shop. | No meu vilarejo há uma escola, uma clínica e uma lojinha. | clinic=clínica
+The gas station is near the highway and the tunnel. | O posto de gasolina fica perto da rodovia e do túnel. | gas station=posto de gasolina; highway=rodovia
+The engineer builds a bridge between the two countries. | O engenheiro constrói uma ponte entre os dois países. | between=entre; countries=países
+A reporter asks, and a writer writes about life. | Um repórter pergunta, e um escritor escreve sobre a vida. | reporter=repórter; writer=escritor; life=vida
+He is a scientist; she is a photographer. | Ele é cientista; ela é fotógrafa. | scientist=cientista; photographer=fotógrafo
+## a1-documents|A1|Documentos e avisos|Formulários, banco, placas e avisos que você vai ler
+I need my passport, my ID and my visa. | Eu preciso do meu passaporte, do meu documento e do meu visto. | ID=documento de identidade; visa=visto
+Please fill in this form with your name and address. | Por favor, preencha este formulário com seu nome e endereço. | fill in=preencher; form=formulário
+Sign here, date it and keep a copy. | Assine aqui, date e guarde uma cópia. | sign=assinar; date=datar; copy=cópia; keep=guardar
+The account has little money, and the bill is high. | A conta tem pouco dinheiro, e a fatura é alta. | account=conta; bill=fatura; high=alto
+I want to open a bank account and get a credit card. | Eu quero abrir uma conta bancária e conseguir um cartão de crédito. | get=conseguir
+Is the tax included in the price? | O imposto está incluído no preço? | tax=imposto
+Where can I exchange dollars for euros? | Onde posso trocar dólares por euros? | exchange=trocar; euros=euros
+The insurance covers accidents, but not theft. | O seguro cobre acidentes, mas não roubo. | insurance=seguro; covers=cobre; accidents=acidentes; theft=roubo
+My wallet, my keys and my watch are in the drawer. | Minha carteira, minhas chaves e meu relógio estão na gaveta. | wallet=carteira; watch=relógio de pulso; drawer=gaveta
+The package arrives in two days by mail. | O pacote chega em dois dias pelo correio. | package=pacote; arrives=chega; mail=correio
+Please show your ticket at the entrance. | Por favor, mostre sua passagem na entrada. | show=mostrar; entrance=entrada
+The elevator is out of order, so use the stairs. | O elevador está fora de serviço, então use a escada. | elevator=elevador; order=ordem
+Emergency exit: push the door and go outside. | Saída de emergência: empurre a porta e vá para fora. | exit=saída; outside=fora
+No smoking, no parking, no entry. | Proibido fumar, proibido estacionar, entrada proibida. | parking=estacionamento; entry=entrada
+Danger! Do not enter. The floor is wet. | Perigo! Não entre. O chão está molhado. | danger=perigo; enter=entrar
+## a2-story|A2|Arthur's Move|História em capítulos para praticar o passado
+Arthur arrived in front of the new house and searched for the key in his bag. | Arthur chegou na frente da casa nova e procurou a chave na bolsa. | arrived=chegou; searched for=procurou; key=chave
+Unfortunately, he didn't find the key anywhere. | Infelizmente, ele não encontrou a chave em lugar nenhum. | unfortunately=infelizmente; anywhere=em lugar nenhum
+He called his sister, but she didn't answer the phone. | Ele ligou para a irmã, mas ela não atendeu o telefone. | called=ligou; answer=atender
+Then he remembered that the spare key was under the flowerpot. | Então ele lembrou que a chave reserva estava embaixo do vaso de planta. | remembered=lembrou; spare=reserva; flowerpot=vaso de planta
+Finally, the door opened and he walked into his new living room. | Finalmente, a porta abriu e ele entrou na sua nova sala de estar. | finally=finalmente; walked into=entrou em
+The room was empty, so he sat on the floor and ate a sandwich. | A sala estava vazia, então ele sentou no chão e comeu um sanduíche. | empty=vazia; sat=sentou; ate=comeu
+A woman with a big dog knocked on the door and introduced herself. | Uma mulher com um cachorro grande bateu na porta e se apresentou. | knocked=bateu; introduced herself=se apresentou
+Her name was Clara, and she lived in the apartment next to his. | O nome dela era Clara, e ela morava no apartamento ao lado do dele. | lived=morava; next to=ao lado de
+She offered him a cup of coffee because the kitchen wasn't ready yet. | Ela ofereceu uma xícara de café porque a cozinha ainda não estava pronta. | offered=ofereceu; cup=xícara; ready=pronta; yet=ainda
+They talked for an hour about the neighborhood, the best bakery and the noisy bus. | Eles conversaram por uma hora sobre o bairro, a melhor padaria e o ônibus barulhento. | neighborhood=bairro; bakery=padaria
+Before leaving, Clara said that she would help him with the furniture on Saturday. | Antes de ir embora, Clara disse que o ajudaria com os móveis no sábado. | leaving=indo embora; furniture=móveis; would help=ajudaria
+That night, Arthur couldn't sleep because the house made strange noises. | Naquela noite, Arthur não conseguiu dormir porque a casa fazia ruídos estranhos. | strange=estranho; noises=ruídos
+He had expected silence, but the pipes were rattling like an old train. | Ele esperava silêncio, mas os canos chacoalhavam como um trem velho. | expected=esperava; pipes=canos; rattling=chacoalhando
+Although he was tired, he decided to explore every room with a flashlight. | Embora estivesse cansado, ele decidiu explorar cada cômodo com uma lanterna. | although=embora; flashlight=lanterna; explore=explorar
+In the attic, he found a box of photographs that belonged to the previous owner. | No sótão, ele achou uma caixa de fotografias que pertenciam ao antigo dono. | attic=sótão; belonged to=pertencia a; previous=anterior
+Smiling, he realized that his new home already had a story waiting to be continued. | Sorrindo, ele percebeu que sua nova casa já tinha uma história esperando para ser continuada. | realized=percebeu; waiting=esperando
+## a2-travel|A2|Viagens e hotel|Reservar quarto, perder voo e se virar em outro país
+I would like to book a double room for three nights. | Eu gostaria de reservar um quarto de casal por três noites. | book=reservar; double=de casal; nights=noites
+Does the room have air conditioning and free internet? | O quarto tem ar-condicionado e internet grátis? | air conditioning=ar-condicionado
+Breakfast is served from seven to ten in the dining room. | O café da manhã é servido das sete às dez na sala de jantar. | served=servido; dining room=sala de jantar
+Could you tell me how to get to the old town? | Você poderia me dizer como chegar à cidade antiga? | could=poderia; old town=cidade antiga
+My luggage did not arrive, so I need to talk to the airline. | Minha bagagem não chegou, então preciso falar com a companhia aérea. | luggage=bagagem; arrive=chegar; airline=companhia aérea
+We missed the last train, so we took a taxi to the hotel. | Nós perdemos o último trem, então pegamos um táxi até o hotel. | missed=perdemos; took=pegamos
+The tour guide showed us the castle and the cathedral. | O guia turístico nos mostrou o castelo e a catedral. | guide=guia; showed=mostrou; castle=castelo; cathedral=catedral
+Passengers must show their passports at the border. | Os passageiros devem mostrar seus passaportes na fronteira. | passengers=passageiros; passports=passaportes; border=fronteira
+I forgot my charger, but the receptionist lent me one. | Eu esqueci meu carregador, mas a recepcionista me emprestou um. | forgot=esqueci; charger=carregador; lent=emprestou
+It was a long journey, but the view from the window was beautiful. | Foi uma longa viagem, mas a vista da janela era linda. | journey=jornada; view=vista; beautiful=lindo
+## a2-past|A2|Contando o que aconteceu|Passado simples, passado contínuo e presente perfeito
+Yesterday I woke up late because I stayed up all night. | Ontem eu acordei tarde porque fiquei acordado a noite toda. | stayed up=ficou acordado
+We watched a movie, and then we ate pizza. | Nós assistimos a um filme e depois comemos pizza. | watched=assistimos; then=depois; pizza=pizza
+She was very tired, so she went to sleep early. | Ela estava muito cansada, então foi dormir cedo. | went=foi
+When I was a child, I lived near a small river. | Quando eu era criança, morava perto de um riacho. | child=criança; when=quando
+He broke his phone while he was running to the station. | Ele quebrou o celular enquanto corria para a estação. | broke=quebrou; while=enquanto
+They have never been to Japan, but they have visited Korea. | Eles nunca estiveram no Japão, mas visitaram a Coreia. | been=estado; visited=visitaram
+I have lived here for five years, and I still love this city. | Eu moro aqui há cinco anos, e ainda amo esta cidade. | for=há/por; still=ainda
+Last summer, we traveled by car and slept in tents. | No verão passado, viajamos de carro e dormimos em barracas. | traveled=viajamos; tents=barracas; slept=dormimos
+I was cooking when the phone rang. | Eu estava cozinhando quando o telefone tocou. | rang=tocou
+After the rain stopped, the children ran outside to play. | Depois que a chuva parou, as crianças correram para fora para brincar. | stopped=parou; outside=fora; ran=correram
+## a2-plans|A2|Planos e opiniões|Falar do futuro, dar opinião e aconselhar
+I am going to study medicine at university next year. | Eu vou estudar medicina na universidade no ano que vem. | medicine=medicina; university=universidade; next=próximo
+We will probably stay at home if it rains. | Provavelmente ficaremos em casa se chover. | probably=provavelmente; stay=ficar
+In my opinion, learning a language takes patience and practice. | Na minha opinião, aprender um idioma exige paciência e prática. | opinion=opinião; patience=paciência; practice=prática
+I think public transport is better than driving in big cities. | Eu acho que o transporte público é melhor do que dirigir em cidades grandes. | public=público; better=melhor
+If I save enough money, I will buy a small apartment. | Se eu juntar dinheiro suficiente, vou comprar um apartamento pequeno. | save=economizar; enough=suficiente
+You should drink more water and sleep at least eight hours. | Você deveria beber mais água e dormir pelo menos oito horas. | should=deveria; at least=pelo menos
+I prefer tea to coffee because coffee makes me nervous. | Eu prefiro chá a café porque café me deixa nervoso. | prefer=preferir; nervous=nervoso
+She wants to become a pilot, but she is afraid of heights. | Ela quer se tornar piloto, mas tem medo de altura. | become=tornar-se; pilot=piloto; afraid=com medo; heights=altura
+Do you agree with me, or do you have a different idea? | Você concorda comigo, ou tem uma ideia diferente? | agree=concordar; different=diferente; idea=ideia
+Tomorrow I must wake up early, so I will go to bed now. | Amanhã eu preciso acordar cedo, então vou para a cama agora. | must=precisar/dever

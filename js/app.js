@@ -1,0 +1,624 @@
+/* English Adventure UB – aplicação (sem etapa de build). */
+(function () {
+  'use strict';
+  const { norm, align } = window.EA;
+
+  /* ---------- utilitários ---------- */
+  const $ = id => document.getElementById(id);
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (k.startsWith('on')) e[k] = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    kids.flat().forEach(x => { if (x != null) e.append(x.nodeType ? x : document.createTextNode(x)); });
+    return e;
+  }
+  const pad = n => String(n).padStart(2, '0');
+  const dkey = d => { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const pct = x => Math.round(x * 100) + '%';
+  const say = t => { const l = $('live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); };
+
+  const PASS = 0.9;
+  const ACC = [
+    { k: 'US', lang: 'en-US', name: 'Americano', f: '🇺🇸' }, { k: 'UK', lang: 'en-GB', name: 'Britânico', f: '🇬🇧' },
+    { k: 'AU', lang: 'en-AU', name: 'Australiano', f: '🇦🇺' }, { k: 'ZA', lang: 'en-ZA', name: 'Sul-africano', f: '🇿🇦' },
+    { k: 'IN', lang: 'en-IN', name: 'Indiano', f: '🇮🇳' }
+  ];
+  const SPEEDS = [{ r: 0.6, n: 'Lenta' }, { r: 0.85, n: 'Normal' }, { r: 1.05, n: 'Rápida' }];
+  const LEVEL_NAMES = { A1: 'A1 · Inglês de sobrevivência', A2: 'A2 · Consolidação' };
+
+  /* ---------- conteúdo ---------- */
+  let DATA = null, BYID = {}, TRACK_OF = {}, ALL = [];
+  function indexContent() {
+    ALL = [];
+    DATA.tracks.forEach(t => t.sentences.forEach((s, i) => { s.i = i; s.track = t; BYID[s.id] = s; TRACK_OF[s.id] = t; ALL.push(s); }));
+  }
+
+  /* ---------- estado do aluno ---------- */
+  const CFG = window.APP_CONFIG || {};
+  const sb = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase)
+    ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+  let mode = 'gate', user = null;
+  const blankP = () => ({ prog: {}, attempts: [], missed: {}, recs: [], prefs: { accent: 'US', speed: 0.85, cur: null, hide: false } });
+  let P = blankP();
+  const GUEST_KEY = 'eaub-guest-v1';
+
+  function loadGuest() {
+    P = blankP();
+    try { const r = localStorage.getItem(GUEST_KEY); if (r) { const o = JSON.parse(r); P = Object.assign(blankP(), o, { prefs: Object.assign(blankP().prefs, o.prefs || {}) }); } } catch (e) { /* sem storage */ }
+  }
+  function saveGuest() { try { localStorage.setItem(GUEST_KEY, JSON.stringify(P)); } catch (e) { /* sem storage */ } }
+
+  function setSync(kind, text) {
+    const s = $('sync'); s.className = 'sync ' + kind; s.querySelector('span').textContent = text;
+  }
+
+  /* IndexedDB: áudios do modo visitante */
+  function idb() { return new Promise((res, rej) => { try { const r = indexedDB.open('eaub-audio', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+  async function idbPut(k, b) { try { const d = await idb(); return await new Promise((res, rej) => { const t = d.transaction('a', 'readwrite'); t.objectStore('a').put(b, k); t.oncomplete = () => res(true); t.onerror = () => rej(); }); } catch (e) { return false; } }
+  async function idbGet(k) { try { const d = await idb(); return await new Promise(res => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+  async function idbDel(k) { try { const d = await idb(); await new Promise(res => { const t = d.transaction('a', 'readwrite'); t.objectStore('a').delete(k); t.oncomplete = res; t.onerror = res; }); } catch (e) { /* ok */ } }
+
+  /* ---------- progresso: trilha atual, nível e trilha geral ---------- */
+  const isDone = sid => !!(P.prog[sid] && P.prog[sid].done);
+  function trackStat(t) {
+    let done = 0; const learned = new Set(), all = new Set();
+    t.sentences.forEach(s => { s.w.forEach(w => all.add(w)); if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } });
+    return { done, total: t.sentences.length, learned: learned.size, words: all.size };
+  }
+  function levelStat(level) {
+    const learned = new Set(); let done = 0, total = 0;
+    DATA.tracks.filter(t => t.level === level).forEach(t => t.sentences.forEach(s => { total++; if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } }));
+    return { learned: learned.size, goal: DATA.goals[level], done, total };
+  }
+  function overall() {
+    const learned = new Set(); let done = 0;
+    ALL.forEach(s => { if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } });
+    return { done, total: ALL.length, words: learned.size };
+  }
+  function firstOpen(track) { return track.sentences.find(s => !isDone(s.id)) || track.sentences[0]; }
+  function nextTrackId(curTrack) {
+    const i = DATA.tracks.indexOf(curTrack);
+    for (let k = 1; k < DATA.tracks.length; k++) {
+      const t = DATA.tracks[(i + k) % DATA.tracks.length];
+      if (trackStat(t).done < t.sentences.length) return t.id;
+    }
+    return null;
+  }
+
+  /* ---------- áudio por sotaque ---------- */
+  const synth = window.speechSynthesis;
+  let speakToken = 0;
+  const accentObj = () => ACC.find(a => a.k === P.prefs.accent) || ACC[0];
+  function voiceFor(lang) {
+    if (!synth) return null;
+    const L = lang.toLowerCase();
+    return synth.getVoices().find(v => v.lang.replace('_', '-').toLowerCase() === L) || null;
+  }
+  function updateVoiceNote() {
+    const a = accentObj(), v = voiceFor(a.lang), n = $('voice');
+    if (!synth) { n.className = 'voice warn'; n.textContent = 'Este navegador não tem síntese de voz. Use Chrome, Edge ou Safari.'; return; }
+    if (v) { n.className = 'voice'; n.textContent = 'Voz: ' + v.name + ' (' + v.lang + ')'; }
+    else { n.className = 'voice warn'; n.textContent = 'Seu aparelho não tem voz ' + a.name.toLowerCase() + ' (' + a.lang + '). Vai tocar na voz padrão em inglês; instale a voz nas configurações do sistema para ouvir o sotaque real.'; }
+  }
+  function speak(text, acc, rate, hooks) {
+    if (!synth) { updateVoiceNote(); return; }
+    hooks = hooks || {};
+    synth.cancel();
+    const my = ++speakToken, u = new SpeechSynthesisUtterance(text);
+    u.lang = acc.lang; const v = voiceFor(acc.lang); if (v) u.voice = v; u.rate = rate;
+    const done = () => { if (my === speakToken) { $('stage').classList.remove('speaking'); if (hooks.end) hooks.end(); } };
+    u.onstart = () => $('stage').classList.add('speaking');
+    u.onboundary = e => { if (hooks.word && typeof e.charIndex === 'number') hooks.word(e.charIndex); };
+    u.onend = done; u.onerror = done;
+    synth.speak(u);
+  }
+
+  /* ---------- tela de estudo ---------- */
+  let item = null, checked = false, hint = { i: -1, n: 0 }, hintsUsed = 0, starts = [], userActed = false;
+
+  function loadSentence(id, autoplay) {
+    item = BYID[id] || ALL[0];
+    P.prefs.cur = item.id;
+    checked = false; hint = { i: -1, n: 0 }; hintsUsed = 0;
+    const t = item.track;
+    $('tr-title').textContent = t.title; $('tr-lvl').textContent = t.level; $('tr-desc').textContent = t.desc;
+    $('pos').textContent = 'Frase ' + (item.i + 1) + ' de ' + t.sentences.length;
+    $('inp').value = ''; $('inp').disabled = false;
+    $('result').hidden = true; $('next').hidden = true; $('check').disabled = false;
+    starts = []; const re = /\S+/g; let m; while ((m = re.exec(item.en))) starts.push(m.index);
+    renderSentence(); renderSteps(); renderStrip(); applyHide(); clearPreview(); $('pron').hidden = true; $('wordinfo').textContent = 'Toque em uma palavra para ouvir e ver o significado.';
+    renderSide();
+    if (autoplay && userActed) setTimeout(playCurrent, 350);
+  }
+
+  function renderSentence() {
+    const s = $('sentence'); s.textContent = '';
+    item.en.split(/\s+/).forEach((tok, i) => {
+      s.append(el('button', { class: 'w', type: 'button', 'data-i': String(i), text: tok, onclick: () => wordClick(tok) }), ' ');
+    });
+    $('trans').textContent = item.pt;
+    const v = $('vocab'); v.textContent = '';
+    item.v.forEach(([e, p]) => v.append(el('span', null, el('b', { text: e }), ' – ' + p)));
+  }
+  function wordClick(tok) {
+    userActed = true;
+    const w = norm(tok);
+    speak(w, accentObj(), Math.min(P.prefs.speed, 0.85));
+    const hit = item.v.find(([k]) => { const nk = norm(k); return nk === w || nk.split(' ').includes(w); });
+    $('wordinfo').textContent = hit ? hit[0] + ' = ' + hit[1] : w + ': sem tradução cadastrada nesta frase.';
+  }
+  function renderSteps() {
+    const s = $('steps'); s.textContent = '';
+    item.track.sentences.forEach(x => {
+      s.append(el('button', {
+        class: 'step' + (isDone(x.id) ? ' done' : '') + (x.id === item.id ? ' cur' : ''), type: 'button',
+        'aria-label': 'Frase ' + (x.i + 1) + (isDone(x.id) ? ' concluída' : ''), 'aria-current': x.id === item.id ? 'step' : 'false',
+        text: String(x.i + 1), onclick: () => { userActed = true; loadSentence(x.id, true); persistPrefs(); }
+      }));
+    });
+  }
+  function applyHide() {
+    const hide = !!P.prefs.hide;
+    $('hide').checked = hide;
+    $('textblock').hidden = hide && !checked;
+    $('hiddennote').hidden = !(hide && !checked);
+    $('strip').hidden = !(hide || checked);
+  }
+  function renderStrip(ops) {
+    const s = $('strip'); s.textContent = '';
+    if (ops) {
+      ops.forEach(o => {
+        const t = el('span', { class: 'tile ' + o.k });
+        if (o.k === 'ok' || o.k === 'missing') t.textContent = o.t;
+        else if (o.k === 'extra') t.textContent = o.u;
+        else t.append(o.u, el('small', { text: o.t }));
+        s.append(t);
+      });
+      return;
+    }
+    const U = norm($('inp').value).split(' ').filter(Boolean), T = norm(item.en).split(' ');
+    T.forEach((w, i) => {
+      const t = el('span', { class: 'tile' }); t.style.minWidth = (w.length * 0.55 + 1) + 'em';
+      if (U[i] != null) t.textContent = U[i];
+      else if (hint.i === i) { t.classList.add('ph'); t.textContent = w.slice(0, hint.n) + '…'; }
+      else t.append(' ');
+      s.append(t);
+    });
+    U.slice(T.length).forEach(u => s.append(el('span', { class: 'tile extra', text: u })));
+  }
+  function wordIndexAt(ci) { let w = 0; for (let i = 0; i < starts.length; i++) if (starts[i] <= ci) w = i; return w; }
+  function markSpeaking(i) {
+    document.querySelectorAll('#sentence .w').forEach((b, k) => b.classList.toggle('on', k === i));
+    if (!checked && P.prefs.hide) [...$('strip').children].forEach((t, k) => t.classList.toggle('speaking', k === i));
+  }
+  function playCurrent() {
+    speak(item.en, accentObj(), P.prefs.speed, { word: ci => markSpeaking(wordIndexAt(ci)), end: () => markSpeaking(-1) });
+  }
+  function compareAccents() {
+    let i = 0; $('cmp').disabled = true;
+    const next = () => {
+      if (i >= ACC.length) { $('cmp').disabled = false; $('cmp').textContent = 'Comparar os 5 sotaques'; return; }
+      const a = ACC[i++]; $('cmp').textContent = 'Tocando: ' + a.f + ' ' + a.name;
+      speak(item.en, a, P.prefs.speed, { end: next });
+    };
+    next();
+  }
+
+  function verify() {
+    if (checked) { if (!$('next').hidden) goNext(); return; }
+    const U = norm($('inp').value).split(' ').filter(Boolean);
+    if (!U.length) { say('Digite a frase antes de verificar.'); $('inp').focus(); return; }
+    const T = norm(item.en).split(' '), r = align(T, U), pass = r.acc >= PASS, hidden = !!P.prefs.hide;
+    const missed = r.ops.filter(o => o.k === 'wrong' || o.k === 'missing').map(o => o.t);
+    recordAttempt(item.id, r.acc, hintsUsed, hidden, $('inp').value, missed);
+    // revela o texto e as palavras coloridas
+    const wasHidden = hidden; checked = true; $('textblock').hidden = false; $('hiddennote').hidden = true; $('strip').hidden = false;
+    renderStrip(r.ops);
+    const res = $('result'); res.hidden = false; res.className = 'result ' + (pass ? 'pass' : 'fail'); res.textContent = '';
+    res.append(el('div', { class: 'big', text: pct(r.acc) }));
+    const wrong = r.ops.filter(o => o.k === 'wrong' || o.k === 'missing' || o.k === 'extra').length;
+    res.append(el('p', { text: pass ? (r.acc === 1 ? 'Perfeito! Todas as palavras estão certas.' : 'Muito bem! Quase tudo certo; confira as palavras em azul.') : 'Ainda não. ' + wrong + ' palavra(s) para ajustar. Ouça de novo, corrija e verifique outra vez.' }));
+    if (pass && wasHidden) res.append(el('p', { class: 'pt', text: 'Você acertou sem olhar o texto.' }));
+    if (pass) { $('next').hidden = false; $('next').textContent = nextSentence() ? 'Próxima frase' : 'Recomeçar'; $('next').focus(); }
+    else { checked = false; $('inp').focus(); }
+    say('Precisão ' + pct(r.acc));
+    renderSide(); renderSteps();
+  }
+  function nextSentence() { const i = ALL.indexOf(item); return ALL[i + 1] || null; }
+  function goNext() {
+    // dentro da trilha; ao terminar, vai para a próxima trilha com frases pendentes
+    const t = item.track, nxt = t.sentences[item.i + 1];
+    if (nxt) loadSentence(nxt.id, true);
+    else { const id = nextTrackId(t); loadSentence(id ? firstOpen(DATA.tracks.find(x => x.id === id)).id : ALL[0].id, true); }
+    persistPrefs(); $('inp').focus();
+  }
+  function giveHint() {
+    if (checked) return;
+    const T = norm(item.en).split(' '), U = norm($('inp').value).split(' ').filter(Boolean);
+    let i = 0; while (i < T.length && U[i] === T[i]) i++;
+    if (i >= T.length) { say('A frase já está completa. Clique em Verificar.'); return; }
+    hint = hint.i === i ? { i, n: Math.min(hint.n + 1, T[i].length) } : { i, n: 1 };
+    hintsUsed++;
+    if (P.prefs.hide) { $('strip').hidden = false; renderStrip(); }
+    say('Dica: a palavra ' + (i + 1) + ' começa com ' + T[i].slice(0, hint.n));
+    if (!P.prefs.hide) $('wordinfo').textContent = 'Dica: a palavra ' + (i + 1) + ' começa com “' + T[i].slice(0, hint.n) + '”.';
+  }
+
+  /* ---------- gravar tentativa (local + banco) ---------- */
+  let pending = [];
+  function pendingKey() { return 'eaub-pending-' + (user ? user.id : 'x'); }
+  function loadPending() { try { pending = JSON.parse(localStorage.getItem(pendingKey()) || '[]'); } catch (e) { pending = []; } }
+  function savePending() { try { localStorage.setItem(pendingKey(), JSON.stringify(pending)); } catch (e) { /* ok */ } }
+  async function flushPending() {
+    if (mode !== 'user' || !pending.length) return;
+    while (pending.length) {
+      const { error } = await sb.rpc('submit_attempt', pending[0]);
+      if (error) { setSync('err', 'Sem conexão com o banco; tentando de novo depois'); return; }
+      pending.shift(); savePending();
+    }
+    setSync('db', 'Conectado: ' + displayName());
+  }
+  function recordAttempt(sid, acc, hints, hidden, typed, missed) {
+    const pr = P.prog[sid] = P.prog[sid] || { att: 0, best: 0, last: 0, done: false, blind: false };
+    pr.att++; pr.best = Math.max(pr.best, acc); pr.last = acc;
+    if (acc >= PASS) { pr.done = true; if (hidden) pr.blind = true; }
+    P.attempts.unshift({ t: Date.now(), sid, acc, accent: accentObj().k, hints, hidden });
+    if (P.attempts.length > 400) P.attempts.length = 400;
+    missed.forEach(w => { P.missed[w] = (P.missed[w] || 0) + 1; });
+    if (mode === 'user') {
+      pending.push({ p_sentence_id: sid, p_accuracy: Math.round(acc * 1000) / 1000, p_accent: accentObj().k, p_hints: hints, p_hidden: hidden, p_typed: String(typed).slice(0, 500), p_missed: missed.slice(0, 30) });
+      savePending(); flushPending();
+    } else saveGuest();
+  }
+  let prefTimer = null;
+  function persistPrefs() {
+    if (mode !== 'user') { saveGuest(); return; }
+    clearTimeout(prefTimer);
+    prefTimer = setTimeout(async () => {
+      const t = item && item.track;
+      const { error } = await sb.from('profiles').update({ accent: P.prefs.accent, speed: P.prefs.speed, current_track: t ? t.id : null, updated_at: new Date().toISOString() }).eq('id', user.id);
+      if (error) setSync('err', 'Não consegui salvar suas preferências');
+    }, 600);
+  }
+
+  /* ---------- gravação de voz ---------- */
+  const rec = { mr: null, stream: null, chunks: [], timer: null, blob: null, url: null, mime: '' };
+  function clearPreview() {
+    if (rec.url) URL.revokeObjectURL(rec.url);
+    rec.blob = null; rec.url = null; $('preview').hidden = true; $('rec-note').textContent = ''; $('rec-note').className = 'note';
+  }
+  function showPreview(blob) {
+    if (rec.url) URL.revokeObjectURL(rec.url);
+    rec.blob = blob; rec.url = URL.createObjectURL(blob); $('prev-audio').src = rec.url; $('preview').hidden = false;
+    $('rec-note').className = 'note'; $('rec-note').textContent = 'Gravação pronta (' + Math.round(blob.size / 1024) + ' KB). Ouça e decida se quer salvar.';
+  }
+  async function toggleRec() {
+    if (rec.mr && rec.mr.state === 'recording') { rec.mr.stop(); return; }
+    try {
+      if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('sem gravador');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec.stream = stream; rec.chunks = [];
+      rec.mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+      rec.mr = new MediaRecorder(stream, rec.mime ? { mimeType: rec.mime } : undefined);
+      rec.mr.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
+      rec.mr.onstop = () => {
+        clearTimeout(rec.timer); stream.getTracks().forEach(t => t.stop());
+        $('rec').classList.remove('on'); $('rec-lab').textContent = 'Gravar minha voz'; $('rec-ico').textContent = '●';
+        showPreview(new Blob(rec.chunks, { type: rec.mime || 'audio/webm' }));
+      };
+      clearPreview(); rec.mr.start();
+      $('rec').classList.add('on'); $('rec-lab').textContent = 'Parar gravação'; $('rec-ico').textContent = '■';
+      $('rec-note').textContent = 'Gravando… fale a frase (máximo 20 s).';
+      rec.timer = setTimeout(() => { if (rec.mr && rec.mr.state === 'recording') rec.mr.stop(); }, 20000);
+    } catch (e) {
+      $('rec-note').className = 'note warn';
+      $('rec-note').textContent = 'Não consegui abrir o microfone. Permita o acesso ao microfone nas configurações do navegador e tente de novo.';
+    }
+  }
+  async function saveRec() {
+    if (!rec.blob) return;
+    const blob = rec.blob, sid = item.id, mime = (blob.type || 'audio/webm').split(';')[0];
+    const ext = mime.includes('mp4') ? 'm4a' : 'webm';
+    $('rec-save').disabled = true;
+    const sttOk = stt.sid === sid && stt.score != null;
+    try {
+      if (mode === 'user') {
+        const path = user.id + '/' + Date.now() + '-' + sid + '.' + ext;
+        const up = await sb.storage.from('recordings').upload(path, blob, { contentType: mime, upsert: false });
+        if (up.error) throw up.error;
+        const ins = await sb.from('recordings').insert({ user_id: user.id, sentence_id: sid, storage_path: path, mime, size_bytes: blob.size, stt_score: sttOk ? Math.round(stt.score * 1000) / 1000 : null, transcript: sttOk ? stt.text.slice(0, 500) : null }).select().single();
+        if (ins.error) { await sb.storage.from('recordings').remove([path]); throw ins.error; }
+        P.recs.unshift(recFromRow(ins.data));
+        $('rec-note').className = 'note'; $('rec-note').textContent = 'Gravação salva no seu banco de dados. Veja na aba Gravações.';
+      } else {
+        const id = 'g' + Date.now().toString(36);
+        if (!(await idbPut(id, blob))) throw new Error('storage');
+        P.recs.unshift({ id, sid, ts: Date.now(), size: blob.size, mime, local: true, score: sttOk ? stt.score : null });
+        saveGuest();
+        $('rec-note').className = 'note warn'; $('rec-note').textContent = 'Salva só neste aparelho. Entre com o Google para guardar no banco.';
+      }
+      clearPreview(); renderRecs(); renderProgress();
+    } catch (e) {
+      $('rec-note').className = 'note warn'; $('rec-note').textContent = 'Não foi possível salvar a gravação: ' + (e && e.message ? e.message : 'erro desconhecido') + '.';
+    }
+    $('rec-save').disabled = false;
+  }
+
+  /* ---------- reconhecimento de voz (pronúncia) ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const stt = { r: null, on: false, text: '', score: null, sid: null };
+  function showPron(final) {
+    $('pron').hidden = false;
+    const U = norm(stt.text).split(' ').filter(Boolean), r = align(norm(item.en).split(' '), U), s = $('pron-strip');
+    s.textContent = '';
+    if (!U.length) { $('pron-note').textContent = final ? 'Não ouvi nada. Fale perto do microfone e tente de novo.' : 'Ouvindo…'; return; }
+    r.ops.forEach(o => { const t = el('span', { class: 'tile ' + o.k }); if (o.k === 'ok' || o.k === 'missing') t.textContent = o.t; else if (o.k === 'extra') t.textContent = o.u; else t.append(o.u, el('small', { text: o.t })); s.append(t); });
+    if (final) { stt.score = r.acc; stt.sid = item.id; $('pron-note').textContent = 'Pronúncia entendida: ' + pct(r.acc) + '. Palavras tracejadas não foram reconhecidas. Salve a gravação para guardar essa nota.'; }
+    else $('pron-note').textContent = 'Ouvindo…';
+  }
+  function toggleStt() {
+    if (!SR) return;
+    if (stt.on) { stt.r.stop(); return; }
+    const r = new SR(); r.lang = accentObj().lang; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    stt.text = ''; stt.score = null;
+    r.onstart = () => { stt.on = true; $('dict').textContent = 'Parar'; };
+    r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; stt.text = t.trim(); showPron(false); };
+    r.onerror = e => { $('pron').hidden = false; $('pron-note').textContent = e.error === 'not-allowed' ? 'Permissão de microfone negada.' : 'O reconhecimento de voz falhou (' + e.error + ').'; };
+    r.onend = () => { stt.on = false; $('dict').textContent = 'Falar e avaliar'; if (stt.text) showPron(true); };
+    stt.r = r; try { r.start(); } catch (e) { /* já iniciado */ }
+  }
+
+  /* ---------- barra lateral: trilhas ---------- */
+  function renderSide() {
+    const g = $('general'); g.textContent = '';
+    const o = overall(), p = o.total ? o.done / o.total : 0;
+    g.append(el('h2', { text: 'Trilha geral' }),
+      el('div', { class: 'pct' }, pct(p), el('small', { text: o.done + ' de ' + o.total + ' frases' })));
+    const m = el('div', { class: 'meter' }, el('b')); m.firstChild.style.width = (p * 100) + '%'; g.append(m);
+    g.append(el('div', { class: 'mini', text: o.words + ' palavras aprendidas no total' }));
+    Object.keys(DATA.goals).forEach(l => {
+      const s = levelStat(l), mm = el('div', { class: 'meter' }, el('b')); mm.firstChild.style.width = Math.min(100, s.learned / s.goal * 100) + '%';
+      g.append(el('div', { class: 'mini', style: 'margin-top:10px', text: l + ': ' + s.learned + ' de ' + s.goal + ' palavras' }), mm);
+    });
+
+    const L = $('tracklist'); L.textContent = '';
+    const curT = item ? item.track : null, nxt = curT ? nextTrackId(curT) : null;
+    Object.keys(DATA.goals).forEach(level => {
+      const ls = levelStat(level);
+      L.append(el('div', { class: 'lvlhead' }, el('h3', { text: LEVEL_NAMES[level] || level }), el('span', { class: 'mini', text: ls.done + '/' + ls.total + ' frases' })));
+      DATA.tracks.filter(t => t.level === level).forEach(t => {
+        const st = trackStat(t), done = st.done === st.total, isCur = curT && t.id === curT.id;
+        const chip = isCur ? ['cur', 'Atual'] : done ? ['done', 'Concluída'] : t.id === nxt ? ['next', 'Próxima'] : ['', 'A fazer'];
+        const meter = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); meter.firstChild.style.width = (st.done / st.total * 100) + '%';
+        L.append(el('button', {
+          class: 'track' + (isCur ? ' cur' : '') + (done ? ' done' : ''), type: 'button', 'aria-current': isCur ? 'true' : 'false',
+          onclick: () => { userActed = true; showView('study'); loadSentence(firstOpen(t).id, true); persistPrefs(); }
+        },
+          el('div', { class: 'row1' }, el('span', { class: 'name', text: t.title }), el('span', { class: 'chip2 ' + chip[0], text: chip[1] })),
+          meter,
+          el('div', { class: 'mini', text: st.done + '/' + st.total + ' frases · ' + st.learned + ' palavras' })));
+      });
+    });
+  }
+
+  /* ---------- evolução ---------- */
+  function streak() {
+    const days = new Set(P.attempts.map(a => dkey(new Date(a.t))));
+    let n = 0; const d = new Date(); if (!days.has(dkey(d))) d.setDate(d.getDate() - 1);
+    while (days.has(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function renderProgress() {
+    const o = overall(), A = P.attempts;
+    const avg = A.length ? A.reduce((s, a) => s + a.acc, 0) / A.length : null;
+    const blind = Object.values(P.prog).filter(x => x.blind).length;
+    const st = $('stats'); st.textContent = '';
+    [[streak() + ' dia(s)', 'Sequência de estudo'], [o.done + ' de ' + o.total, 'Frases concluídas (trilha geral)'], [o.words + '', 'Palavras aprendidas'],
+      [avg == null ? '–' : pct(avg), 'Precisão média na digitação'], [blind + '', 'Frases acertadas sem ver o texto'], [P.recs.length + '', 'Gravações guardadas']]
+      .forEach(([b, s]) => st.append(el('div', { class: 'stat' }, el('b', { text: b }), el('span', { text: s }))));
+
+    const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({ k: dkey(d), l: pad(d.getDate()) + '/' + pad(d.getMonth() + 1) }); }
+    const counts = {}; A.forEach(a => { const k = dkey(new Date(a.t)); counts[k] = (counts[k] || 0) + 1; });
+    const mx = Math.max(3, ...days.map(d => counts[d.k] || 0));
+    let svg = '<svg viewBox="0 0 420 170" width="100%" role="img" aria-label="Tentativas por dia nos últimos 14 dias">';
+    days.forEach((d, i) => {
+      const n = counts[d.k] || 0, h = n / mx * 120, x = 8 + i * 29;
+      svg += '<rect x="' + x + '" y="' + (130 - h) + '" width="20" height="' + Math.max(h, n ? 3 : 1) + '" rx="3" fill="var(--accent)" opacity="' + (n ? 1 : 0.25) + '"/>';
+      if (n) svg += '<text x="' + (x + 10) + '" y="' + (124 - h) + '" text-anchor="middle">' + n + '</text>';
+      if (i % 2 === 1 || i === 13) svg += '<text x="' + (x + 10) + '" y="150" text-anchor="middle">' + d.l + '</text>';
+    });
+    $('chart-days').innerHTML = svg + '</svg>';
+
+    const lg = A.slice(0, 30).reverse();
+    if (lg.length < 2) $('chart-acc').innerHTML = '<p class="empty">Faça pelo menos 2 tentativas para ver a curva.</p>';
+    else {
+      let p = '', dots = '';
+      lg.forEach((l, i) => { const x = 24 + i * (380 / (lg.length - 1)), y = 130 - l.acc * 120; p += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="var(--ok)"/>'; });
+      $('chart-acc').innerHTML = '<svg viewBox="0 0 420 170" width="100%" role="img" aria-label="Curva de precisão">'
+        + '<line x1="24" x2="404" y1="22" y2="22" stroke="var(--line)" stroke-dasharray="3 4"/><text x="0" y="26">100%</text>'
+        + '<line x1="24" x2="404" y1="130" y2="130" stroke="var(--line)"/><text x="6" y="134">0</text>'
+        + '<path d="' + p + '" fill="none" stroke="var(--ok)" stroke-width="2.5"/>' + dots + '<text x="24" y="156">mais antiga</text><text x="404" y="156" text-anchor="end">mais recente</text></svg>';
+    }
+
+    const ba = $('by-accent'); ba.textContent = '';
+    ACC.forEach(a => {
+      const xs = A.filter(x => x.accent === a.k), v = xs.length ? xs.reduce((s, x) => s + x.acc, 0) / xs.length : null;
+      const row = el('div', { class: 'hrow' }, el('span', { text: a.f + ' ' + a.name }), el('div', { class: 'hbar' }, el('b')), el('span', { class: 'pt', text: v == null ? 'sem dados' : pct(v) + ' · ' + xs.length }));
+      row.querySelector('b').style.width = v == null ? '0' : (v * 100) + '%'; ba.append(row);
+    });
+    const bl = $('by-level'); bl.textContent = '';
+    Object.keys(DATA.goals).forEach(l => {
+      const s = levelStat(l), row = el('div', { class: 'hrow' }, el('span', { text: 'Nível ' + l }), el('div', { class: 'hbar' }, el('b')), el('span', { class: 'pt', text: s.learned + ' / ' + s.goal }));
+      row.querySelector('b').style.width = Math.min(100, s.learned / s.goal * 100) + '%'; row.querySelector('b').style.background = 'var(--ok)'; bl.append(row);
+    });
+    const ms = $('missed'); ms.textContent = '';
+    const mw = Object.entries(P.missed).sort((a, b) => b[1] - a[1]).slice(0, 16);
+    if (!mw.length) ms.append(el('span', { class: 'empty', text: 'Nenhum erro registrado ainda.' }));
+    mw.forEach(([w, n]) => ms.append(el('button', { class: 'chip', type: 'button', onclick: () => speak(w, accentObj(), P.prefs.speed) }, w, el('small', { text: '×' + n }))));
+    const rc = $('recent'); rc.textContent = '';
+    if (!A.length) rc.append(el('li', { class: 'empty', text: 'Nada por aqui ainda. Vá em Estudar e faça a primeira frase.' }));
+    A.slice(0, 8).forEach(l => {
+      const s = BYID[l.sid]; if (!s) return; const d = new Date(l.t), t = s.en.length > 38 ? s.en.slice(0, 38) + '…' : s.en;
+      rc.append(el('li', null, el('span', { text: t }), el('span', { class: 'pt', text: pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' · ' + pct(l.acc) })));
+    });
+  }
+
+  /* ---------- gravações ---------- */
+  const recFromRow = r => ({ id: r.id, sid: r.sentence_id, ts: new Date(r.created_at).getTime(), size: r.size_bytes, mime: r.mime, path: r.storage_path, score: r.stt_score == null ? null : Number(r.stt_score) });
+  function renderRecs() {
+    const L = $('reclist'); L.textContent = '';
+    if (!P.recs.length) { L.append(el('p', { class: 'empty', text: 'Nenhuma gravação ainda. Na aba Estudar, use “Gravar minha voz” e salve.' })); return; }
+    P.recs.forEach(r => {
+      const s = BYID[r.sid]; if (!s) return; const d = new Date(r.ts), holder = el('div');
+      const box = el('div', { class: 'recitem' },
+        el('div', { class: 'h' }, el('b', { text: s.en }), el('span', null,
+          r.score != null ? el('span', { class: 'badge ok', text: 'pronúncia ' + pct(r.score) }) : null, ' ',
+          el('span', { class: 'badge', text: r.local ? 'só neste aparelho' : 'no banco' }))),
+        el('div', { class: 'pt', text: pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' · ' + Math.round(r.size / 1024) + ' KB' }), holder);
+      const actions = el('div', { class: 'actions' });
+      actions.append(el('button', {
+        class: 'ghost', type: 'button', text: 'Ouvir', onclick: async ev => {
+          const b = ev.target; b.disabled = true; let src = null;
+          try {
+            if (r.local) { const blob = await idbGet(r.id); if (blob) src = URL.createObjectURL(blob); }
+            else { const { data, error } = await sb.storage.from('recordings').createSignedUrl(r.path, 3600); if (!error) src = data.signedUrl; }
+          } catch (e) { /* trata abaixo */ }
+          b.disabled = false; holder.textContent = '';
+          if (!src) { holder.append(el('p', { class: 'note warn', text: 'Áudio não encontrado.' })); return; }
+          const a = el('audio', { controls: '' }); a.src = src; holder.append(a); a.play().catch(() => { });
+        }
+      }));
+      const del = el('button', { class: 'ghost', type: 'button', text: 'Apagar' }); let armed = false;
+      del.onclick = async () => {
+        if (!armed) { armed = true; del.textContent = 'Confirmar: apagar para sempre'; setTimeout(() => { armed = false; del.textContent = 'Apagar'; }, 4000); return; }
+        del.disabled = true;
+        if (r.local) { await idbDel(r.id); P.recs = P.recs.filter(x => x.id !== r.id); saveGuest(); }
+        else {
+          const a = await sb.storage.from('recordings').remove([r.path]);
+          const b = await sb.from('recordings').delete().eq('id', r.id);
+          if (a.error || b.error) { del.disabled = false; holder.textContent = ''; holder.append(el('p', { class: 'note warn', text: 'Não foi possível apagar agora.' })); return; }
+          P.recs = P.recs.filter(x => x.id !== r.id);
+        }
+        renderRecs(); renderProgress();
+      };
+      actions.append(del); box.append(actions); L.append(box);
+    });
+  }
+
+  /* ---------- controles ---------- */
+  function renderControls() {
+    const a = $('accents'); a.textContent = '';
+    ACC.forEach(x => a.append(el('button', { type: 'button', 'aria-pressed': String(x.k === P.prefs.accent), text: x.f + ' ' + x.name, onclick: () => { P.prefs.accent = x.k; userActed = true; persistPrefs(); renderControls(); playCurrent(); } })));
+    const s = $('speeds'); s.textContent = '';
+    SPEEDS.forEach(x => s.append(el('button', { type: 'button', 'aria-pressed': String(Math.abs(x.r - P.prefs.speed) < 0.01), text: x.n, onclick: () => { P.prefs.speed = x.r; userActed = true; persistPrefs(); renderControls(); playCurrent(); } })));
+    updateVoiceNote();
+  }
+  function showView(v) {
+    document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+    ['study', 'prog', 'recs'].forEach(x => { $('v-' + x).hidden = (x !== v); });
+    if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
+  }
+
+  /* ---------- login e carregamento ---------- */
+  const displayName = () => (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user && user.email) || 'aluno';
+  function showGate(note) {
+    mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
+    $('gate-note').textContent = note || (sb ? '' : 'O login com Google ainda não foi configurado neste site. Você pode continuar como visitante.');
+  }
+  async function signIn() {
+    if (!sb) { showGate('O login com Google ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+    if (error) $('gate-note').textContent = 'Não foi possível iniciar o login: ' + error.message;
+  }
+  async function signOut() { if (sb) await sb.auth.signOut(); user = null; showGate(); }
+
+  function enterApp() {
+    $('gate').hidden = true; $('app').hidden = false;
+    $('btn-out').hidden = mode !== 'user'; $('btn-in').hidden = mode === 'user';
+    const av = $('avatar'), url = user && user.user_metadata && user.user_metadata.avatar_url;
+    if (url && /^https:\/\//.test(url)) { av.src = url; av.hidden = false; } else av.hidden = true;
+    const cur = P.prefs.cur && BYID[P.prefs.cur] ? P.prefs.cur : ALL[0].id;
+    renderControls(); loadSentence(cur, false); renderSide(); showView('study');
+  }
+  function enterGuest() {
+    mode = 'guest'; user = null; loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
+  }
+  async function enterUser(u) {
+    user = u; mode = 'user'; setSync('local', 'Carregando seus dados…');
+    P = blankP();
+    try {
+      const uid = u.id;
+      const [pr, sp, at, ws, rc] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
+        sb.from('sentence_progress').select('sentence_id,attempts,best_accuracy,last_accuracy,completed,blind_completed'),
+        sb.from('attempts').select('sentence_id,accuracy,accent,hints,text_hidden,created_at').order('created_at', { ascending: false }).limit(400),
+        sb.from('word_stats').select('word,misses'),
+        sb.from('recordings').select('*').order('created_at', { ascending: false })
+      ]);
+      const bad = [pr, sp, at, ws, rc].find(x => x.error);
+      if (bad) throw bad.error;
+      let prof = pr.data;
+      if (!prof) {
+        const ins = await sb.from('profiles').upsert({ id: uid, display_name: displayName(), avatar_url: (u.user_metadata && u.user_metadata.avatar_url) || null, current_track: DATA.tracks[0].id }).select().single();
+        if (!ins.error) prof = ins.data;
+      }
+      sp.data.forEach(r => { P.prog[r.sentence_id] = { att: r.attempts, best: Number(r.best_accuracy), last: Number(r.last_accuracy), done: r.completed, blind: r.blind_completed }; });
+      at.data.forEach(r => P.attempts.push({ t: new Date(r.created_at).getTime(), sid: r.sentence_id, acc: Number(r.accuracy), accent: r.accent, hints: r.hints, hidden: r.text_hidden }));
+      ws.data.forEach(r => { P.missed[r.word] = r.misses; });
+      P.recs = rc.data.map(recFromRow);
+      if (prof) { P.prefs.accent = prof.accent; P.prefs.speed = Number(prof.speed); }
+      const tr = prof && DATA.tracks.find(t => t.id === prof.current_track);
+      P.prefs.cur = firstOpen(tr || DATA.tracks[0]).id;
+      try { P.prefs.hide = localStorage.getItem('eaub-hide') === '1'; } catch (e) { /* ok */ }
+      loadPending(); setSync('db', 'Conectado: ' + displayName());
+      enterApp(); flushPending();
+    } catch (e) {
+      setSync('err', 'Não consegui ler o banco: ' + (e && e.message ? e.message : 'erro'));
+      enterApp();
+    }
+  }
+
+  /* ---------- inicialização ---------- */
+  function bind() {
+    $('play').onclick = () => { userActed = true; playCurrent(); };
+    $('cmp').onclick = () => { userActed = true; compareAccents(); };
+    $('check').onclick = verify; $('hint').onclick = giveHint; $('skip').onclick = goNext; $('next').onclick = goNext;
+    $('hide').onchange = e => { P.prefs.hide = e.target.checked; try { localStorage.setItem('eaub-hide', e.target.checked ? '1' : '0'); } catch (x) { /* ok */ } persistPrefs(); applyHide(); renderStrip(); };
+    $('inp').addEventListener('input', () => { if (!checked) { hint.i = -1; if (P.prefs.hide) renderStrip(); } });
+    $('inp').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); playCurrent(); }
+      else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); verify(); }
+    });
+    $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
+    if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
+    $('btn-google').onclick = signIn; $('btn-in').onclick = signIn; $('btn-out').onclick = signOut;
+    $('btn-guest').onclick = enterGuest;
+    document.querySelectorAll('nav.tabs button').forEach(b => { b.onclick = () => showView(b.dataset.v); });
+    document.addEventListener('pointerdown', () => { userActed = true; }, { once: true });
+    document.addEventListener('keydown', () => { userActed = true; }, { once: true });
+    if (synth) synth.onvoiceschanged = updateVoiceNote;
+    window.addEventListener('online', flushPending);
+  }
+
+  async function boot() {
+    try {
+      const r = await fetch('content/tracks.json'); DATA = await r.json(); indexContent();
+    } catch (e) { document.body.textContent = 'Não foi possível carregar o conteúdo das trilhas. Recarregue a página.'; return; }
+    bind();
+    if (!sb) { showGate(); return; }
+    const { data } = await sb.auth.getSession();
+    sb.auth.onAuthStateChange((ev, sess) => {
+      // adiado para fora do callback: o cliente do Supabase não aceita chamadas síncronas aqui
+      setTimeout(() => {
+        if (ev === 'SIGNED_IN' && sess && sess.user && (!user || user.id !== sess.user.id)) enterUser(sess.user);
+        if (ev === 'SIGNED_OUT') { user = null; showGate(); }
+      }, 0);
+    });
+    if (data.session) enterUser(data.session.user); else showGate();
+  }
+  boot();
+})();
