@@ -105,12 +105,24 @@
   /* ---------- Roleplay ---------- */
   const wc = t => (t.trim().match(/\S+/g) || []).length;
   const paras = t => t.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  // Traduz parágrafo a parágrafo (limite de 2.000 caracteres por pedido). Ordem: Edge Function, depois tradutor do navegador.
   async function translate(txt) {
+    const ps = paras(txt), out = [];
+    for (const p of ps) {
+      const r = await A().translate(p, 'en');
+      if (r.translation) { out.push(r.translation); continue; }
+      if (r.code === 'login' || r.code === 'long') return { error: r.error, code: r.code };
+      const local = await browserTranslate(p);
+      if (local) { out.push(local); continue; }
+      return { error: r.error, code: r.code };
+    }
+    return { text: out.join('\n\n') };
+  }
+  async function browserTranslate(p) {
     try {
       if (typeof self.Translator === 'undefined') return null;
       const av = await self.Translator.availability({ sourceLanguage: 'pt', targetLanguage: 'en' }); if (av === 'unavailable') return null;
-      const tr = await self.Translator.create({ sourceLanguage: 'pt', targetLanguage: 'en' });
-      const out = []; for (const p of paras(txt)) out.push(await tr.translate(p)); return out.join('\n\n');
+      return await (await self.Translator.create({ sourceLanguage: 'pt', targetLanguage: 'en' })).translate(p);
     } catch (e) { return null; }
   }
   function roleplay(area, it) {
@@ -135,12 +147,20 @@
     function s2() {
       const box = el('div'); body.append(el('p', { text: 'Seu texto vira inglês. Revise com calma: você pode corrigir qualquer parte.' }), box);
       const ta = el('textarea', { rows: 10, 'aria-label': 'Texto em inglês' }), note = el('p', { class: 'note' }), info = el('div', { class: 'expl' }), ok = el('button', { class: 'primary', type: 'button', text: 'Usar este texto e ouvir' });
-      ta.value = st.en; box.append(note, ta, info, el('div', { class: 'actions' }, ok));
+      ta.value = st.en; const again = el('button', { class: 'ghost', type: 'button', text: '🔄 Traduzir de novo' }); box.append(note, ta, info, el('div', { class: 'actions' }, again, ok));
       const explain = () => { const e = A().norm(ta.value).split(' ').filter(Boolean), keys = [...new Set(e.filter(w => w.length > 5))].slice(0, 6); info.textContent = ''; if (!e.length) return;
         info.append(el('p', { text: 'Standard English: this text has ' + paras(ta.value).length + ' paragraphs and about ' + e.length + ' words. Key words: ' + keys.join(', ') + '.' }), el('p', { class: 'ital', text: 'Português: este texto tem ' + paras(ta.value).length + ' parágrafos e cerca de ' + e.length + ' palavras. Palavras-chave: ' + keys.join(', ') + '.' })); };
       ta.oninput = () => { st.en = ta.value; save(); explain(); ok.disabled = wc(ta.value) < 20; };
       ok.onclick = () => { st.en = ta.value; go(3); };
-      if (!st.en) { note.textContent = 'Traduzindo…'; translate(st.pt).then(t => { if (t) { st.en = t; ta.value = t; note.textContent = 'Tradução feita pelo tradutor do seu navegador. Revise antes de continuar.'; } else note.textContent = 'Este navegador não traduz sozinho. Cole aqui a tradução (do tradutor do navegador ou combinada com o instrutor) e continue.'; ta.oninput(); }); } else { note.textContent = 'Tradução salva. Você pode ajustar.'; explain(); }
+      const run = async () => {
+        note.className = 'note'; note.textContent = '⏳ Traduzindo… aguarde alguns segundos.'; again.disabled = true; ta.disabled = true;
+        const r = await translate(st.pt); again.disabled = false; ta.disabled = false;
+        if (r.text) { st.en = r.text; ta.value = r.text; save(); note.textContent = 'Tradução pronta. Revise com calma antes de continuar.'; }
+        else { note.className = 'note warn'; note.textContent = r.error + (r.code === 'login' || r.code === 'long' ? '' : ' Você também pode colar a tradução manualmente abaixo.'); }
+        ta.oninput(); explain();
+      };
+      again.onclick = run;
+      if (!st.en) run(); else { note.textContent = 'Tradução salva. Você pode ajustar ou traduzir de novo.'; explain(); }
       ok.disabled = wc(ta.value) < 20;
       body.append(el('p', { class: 'mini', text: 'Sotaques: o texto é o mesmo e o áudio muda na próxima etapa (americano, britânico, australiano, sul-africano e indiano). Variações regionais do texto escrito ainda não estão disponíveis.' }));
     }

@@ -673,7 +673,31 @@
   }
   function saveOnb(o) { P.prefs.onb = o; if (mode === 'user') { persistPrefs(); } else saveGuest(); renderSide(); }
   function setPlaced(L) { P.prefs.placed = L; const o = P.prefs.onb; if (o) { o.level = L; o.plan = window.JRN.replan(o); } if (mode === 'user') persistPrefs(); else saveGuest(); renderSide(); }
+  /* tradução: Edge Function `translate` (a chave do modelo fica só nos Secrets do Supabase) */
+  const MAX_TR = 2000;
+  async function translateRemote(text, targetLang) {
+    if (!sb) return { error: 'O site ainda não está conectado ao banco.' };
+    if (mode !== 'user') return { error: 'Entre com sua conta Google para usar a tradução.', code: 'login' };
+    const t = String(text || '').trim();
+    if (!t) return { error: 'Escreva um texto para traduzir.' };
+    if (t.length > MAX_TR) return { error: 'O texto tem ' + t.length + ' caracteres. O limite é ' + MAX_TR + ' por tradução. Divida em partes menores.', code: 'long' };
+    try {
+      const { data, error } = await sb.functions.invoke('translate', { body: { text: t, targetLang: targetLang || 'en' } });
+      if (error) {
+        const st = error.context && error.context.status;
+        if (st === 401 || st === 403) return { error: 'Sua sessão expirou. Entre de novo com o Google e tente outra vez.', code: 'login' };
+        if (st === 429) return { error: 'Muitas traduções em pouco tempo. Espere um minuto e tente de novo.' };
+        if (st === 413) return { error: 'O texto é grande demais. Divida em partes menores.', code: 'long' };
+        if (error.name === 'FunctionsFetchError') return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' };
+        return { error: 'Não foi possível traduzir agora. Tente de novo em instantes.' };
+      }
+      if (data && data.error) return { error: String(data.error).slice(0, 200) };
+      if (!data || typeof data.translation !== 'string' || !data.translation.trim()) return { error: 'O serviço não devolveu uma tradução. Tente de novo.' };
+      return { translation: data.translation.trim() };
+    } catch (e) { return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' }; }
+  }
   window.EAUB = {
+    translate: translateRemote, MAX_TR,
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack: () => { showView('study'); }, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
