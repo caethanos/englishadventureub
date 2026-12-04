@@ -119,10 +119,12 @@
     return { text: out.join('\n\n') };
   }
   async function browserTranslate(p) {
+    const lim = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
     try {
       if (typeof self.Translator === 'undefined') return null;
-      const av = await self.Translator.availability({ sourceLanguage: 'pt', targetLanguage: 'en' }); if (av === 'unavailable') return null;
-      return await (await self.Translator.create({ sourceLanguage: 'pt', targetLanguage: 'en' })).translate(p);
+      const av = await lim(self.Translator.availability({ sourceLanguage: 'pt', targetLanguage: 'en' }), 3000); if (av !== 'available') return null;
+      const tr = await lim(self.Translator.create({ sourceLanguage: 'pt', targetLanguage: 'en' }), 5000);
+      return await lim(tr.translate(p), 15000);
     } catch (e) { return null; }
   }
   function roleplay(area, it) {
