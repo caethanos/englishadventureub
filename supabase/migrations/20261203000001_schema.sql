@@ -21,7 +21,7 @@ create table public.sentences (
   track_id text not null references public.tracks(id) on delete cascade,
   position integer not null,
   en text not null,
-  pt text not null,
+  pt text,
   word_count integer not null,
   unique (track_id, position)
 );

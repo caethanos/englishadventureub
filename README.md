@@ -22,7 +22,7 @@ netlify.toml
 
 ## Como ligar tudo
 
-1. **Supabase**: aplicar `supabase/migrations/*.sql` em ordem (SQL Editor ou CLI). Depois copiar *Project URL* e a chave *anon/publishable* (Settings > API) para `js/config.js`.
+1. **Supabase** (projeto `englishadventureub`, ref `dgbuyqvuutyiqeugawix`): as migrações de `supabase/migrations/` já foram aplicadas e `js/config.js` já aponta para ele. Em outro projeto, aplique os `.sql` em ordem e atualize `js/config.js` com a URL e a chave publishable (Settings > API).
 2. **Login Google**:
    - No Google Cloud Console, criar um *OAuth Client ID* do tipo Web. Em *Authorized redirect URIs* colocar `https://<ref-do-projeto>.supabase.co/auth/v1/callback`.
    - No Supabase: Authentication > Providers > Google, ativar e colar Client ID e Client Secret.
@@ -39,3 +39,8 @@ netlify.toml
 - Uma frase é concluída com 90% ou mais de precisão na digitação.
 - O progresso da trilha atual conta frases concluídas na trilha; a trilha geral soma todas as trilhas.
 - “Palavras aprendidas” são as palavras únicas das frases concluídas.
+
+## Trilhas de habilidade (A1)
+Conteúdo em `tools/skills_a.py` e `tools/skills_b.py`; gere `content/skills.json` com `python3 tools/build_skills.py` (depois de `build_content.py`).
+Vocabulário (cartões com repetição espaçada), Escuta, Escrita, Fala, Certificados Internacionais, Entendendo Gringos, Neurociência do Aprendizado, Simulados de Exames e Resenha com a Galera (diálogos; sala entre alunos fica para a fase 2).
+Cada atividade concluída entra na trilha geral. Banco: migração `20261203000003_skills.sql` (já aplicada no projeto).

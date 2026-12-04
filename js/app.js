@@ -41,8 +41,8 @@
   const CFG = window.APP_CONFIG || {};
   const sb = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase)
     ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
-  let mode = 'gate', user = null;
-  const blankP = () => ({ prog: {}, attempts: [], missed: {}, recs: [], prefs: { accent: 'US', speed: 0.85, cur: null, hide: false } });
+  let mode = 'gate', user = null, SKD = { tracks: [] };
+  const blankP = () => ({ prog: {}, attempts: [], missed: {}, recs: [], skill: {}, srs: {}, prefs: { accent: 'US', speed: 0.85, cur: null, hide: false } });
   let P = blankP();
   const GUEST_KEY = 'eaub-guest-v1';
 
@@ -77,7 +77,9 @@
   function overall() {
     const learned = new Set(); let done = 0;
     ALL.forEach(s => { if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } });
-    return { done, total: ALL.length, words: learned.size };
+    let kd = 0, kt = 0;
+    SKD.tracks.forEach(t => t.items.forEach(i => { kt++; if (P.skill[i.id] && P.skill[i.id].done) kd++; }));
+    return { done: done + kd, total: ALL.length + kt, sd: done, st: ALL.length, kd, kt, words: learned.size };
   }
   function firstOpen(track) { return track.sentences.find(s => !isDone(s.id)) || track.sentences[0]; }
   function nextTrackId(curTrack) {
@@ -377,7 +379,7 @@
     const g = $('general'); g.textContent = '';
     const o = overall(), p = o.total ? o.done / o.total : 0;
     g.append(el('h2', { text: 'Trilha geral' }),
-      el('div', { class: 'pct' }, pct(p), el('small', { text: o.done + ' de ' + o.total + ' frases' })));
+      el('div', { class: 'pct' }, pct(p), el('small', { text: o.sd + '/' + o.st + ' frases · ' + o.kd + '/' + o.kt + ' atividades' })));
     const m = el('div', { class: 'meter' }, el('b')); m.firstChild.style.width = (p * 100) + '%'; g.append(m);
     g.append(el('div', { class: 'mini', text: o.words + ' palavras aprendidas no total' }));
     Object.keys(DATA.goals).forEach(l => {
@@ -403,6 +405,7 @@
           el('div', { class: 'mini', text: st.done + '/' + st.total + ' frases · ' + st.learned + ' palavras' })));
       });
     });
+    if (window.SKUI) window.SKUI.side(L);
   }
 
   /* ---------- evolução ---------- */
@@ -417,7 +420,7 @@
     const avg = A.length ? A.reduce((s, a) => s + a.acc, 0) / A.length : null;
     const blind = Object.values(P.prog).filter(x => x.blind).length;
     const st = $('stats'); st.textContent = '';
-    [[streak() + ' dia(s)', 'Sequência de estudo'], [o.done + ' de ' + o.total, 'Frases concluídas (trilha geral)'], [o.words + '', 'Palavras aprendidas'],
+    [[streak() + ' dia(s)', 'Sequência de estudo'], [o.done + ' de ' + o.total, 'Frases e atividades concluídas (trilha geral)'], [o.words + '', 'Palavras aprendidas'],
       [avg == null ? '–' : pct(avg), 'Precisão média na digitação'], [blind + '', 'Frases acertadas sem ver o texto'], [P.recs.length + '', 'Gravações guardadas']]
       .forEach(([b, s]) => st.append(el('div', { class: 'stat' }, el('b', { text: b }), el('span', { text: s }))));
 
@@ -468,12 +471,12 @@
   }
 
   /* ---------- gravações ---------- */
-  const recFromRow = r => ({ id: r.id, sid: r.sentence_id, ts: new Date(r.created_at).getTime(), size: r.size_bytes, mime: r.mime, path: r.storage_path, score: r.stt_score == null ? null : Number(r.stt_score) });
+  const recFromRow = r => ({ id: r.id, sid: r.sentence_id, item: r.item_id, ts: new Date(r.created_at).getTime(), size: r.size_bytes, mime: r.mime, path: r.storage_path, score: r.stt_score == null ? null : Number(r.stt_score) });
   function renderRecs() {
     const L = $('reclist'); L.textContent = '';
     if (!P.recs.length) { L.append(el('p', { class: 'empty', text: 'Nenhuma gravação ainda. Na aba Estudar, use “Gravar minha voz” e salve.' })); return; }
     P.recs.forEach(r => {
-      const s = BYID[r.sid]; if (!s) return; const d = new Date(r.ts), holder = el('div');
+      const s = BYID[r.sid] || (r.item ? { en: 'Fala: ' + window.SKUI.title(r.item) } : null); if (!s) return; const d = new Date(r.ts), holder = el('div');
       const box = el('div', { class: 'recitem' },
         el('div', { class: 'h' }, el('b', { text: s.en }), el('span', null,
           r.score != null ? el('span', { class: 'badge ok', text: 'pronúncia ' + pct(r.score) }) : null, ' ',
@@ -519,8 +522,8 @@
   }
   function showView(v) {
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
-    ['study', 'prog', 'recs'].forEach(x => { $('v-' + x).hidden = (x !== v); });
-    if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
+    ['study', 'prog', 'recs', 'skill'].forEach(x => { $('v-' + x).hidden = (x !== v); });
+    if (v !== 'skill') window.SKUI && window.SKUI.stop(); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
   }
 
   /* ---------- login e carregamento ---------- */
@@ -552,14 +555,16 @@
     P = blankP();
     try {
       const uid = u.id;
-      const [pr, sp, at, ws, rc] = await Promise.all([
+      const [pr, sp, at, ws, rc, kp, sc] = await Promise.all([
         sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
         sb.from('sentence_progress').select('sentence_id,attempts,best_accuracy,last_accuracy,completed,blind_completed'),
         sb.from('attempts').select('sentence_id,accuracy,accent,hints,text_hidden,created_at').order('created_at', { ascending: false }).limit(400),
         sb.from('word_stats').select('word,misses'),
-        sb.from('recordings').select('*').order('created_at', { ascending: false })
+        sb.from('recordings').select('*').order('created_at', { ascending: false }),
+        sb.from('skill_progress').select('item_id,done,best_score,last_score,attempts'),
+        sb.from('srs_cards').select('word,box,due,reps,lapses')
       ]);
-      const bad = [pr, sp, at, ws, rc].find(x => x.error);
+      const bad = [pr, sp, at, ws, rc, kp, sc].find(x => x.error);
       if (bad) throw bad.error;
       let prof = pr.data;
       if (!prof) {
@@ -570,6 +575,8 @@
       at.data.forEach(r => P.attempts.push({ t: new Date(r.created_at).getTime(), sid: r.sentence_id, acc: Number(r.accuracy), accent: r.accent, hints: r.hints, hidden: r.text_hidden }));
       ws.data.forEach(r => { P.missed[r.word] = r.misses; });
       P.recs = rc.data.map(recFromRow);
+      kp.data.forEach(r => { P.skill[r.item_id] = { done: r.done, best: Number(r.best_score), last: Number(r.last_score), att: r.attempts }; });
+      sc.data.forEach(r => { P.srs[r.word] = { box: r.box, due: r.due, reps: r.reps, lapses: r.lapses }; });
       if (prof) { P.prefs.accent = prof.accent; P.prefs.speed = Number(prof.speed); }
       const tr = prof && DATA.tracks.find(t => t.id === prof.current_track);
       P.prefs.cur = firstOpen(tr || DATA.tracks[0]).id;
@@ -607,6 +614,7 @@
   async function boot() {
     try {
       const r = await fetch('content/tracks.json'); DATA = await r.json(); indexContent();
+      try { SKD = await (await fetch('content/skills.json')).json(); } catch (e) { SKD = { tracks: [] }; }
     } catch (e) { document.body.textContent = 'Não foi possível carregar o conteúdo das trilhas. Recarregue a página.'; return; }
     bind();
     if (!sb) { showGate(); return; }
@@ -620,5 +628,42 @@
     });
     if (data.session) enterUser(data.session.user); else showGate();
   }
+
+  /* ---------- ponte para as trilhas de habilidade (js/skills.js) ---------- */
+  async function skillSave(itemId, trackId, score, pass, data) {
+    const old = P.skill[itemId] || { att: 0, best: 0, done: false };
+    P.skill[itemId] = { done: old.done || pass, best: Math.max(old.best, score), last: score, att: old.att + 1 };
+    if (mode === 'user') {
+      const { error } = await sb.rpc('save_skill_result', { p_item: itemId, p_track: trackId, p_score: Math.round(score * 1000) / 1000, p_pass: !!pass, p_data: data || {} });
+      if (error) setSync('err', 'Não consegui salvar a atividade no banco'); else setSync('db', 'Conectado: ' + displayName());
+    } else saveGuest();
+    renderSide();
+  }
+  async function srsSave(word, card) {
+    P.srs[word] = card;
+    if (mode === 'user') {
+      const { error } = await sb.from('srs_cards').upsert({ user_id: user.id, word, box: card.box, due: card.due, reps: card.reps, lapses: card.lapses, updated_at: new Date().toISOString() });
+      if (error) setSync('err', 'Não consegui salvar o cartão no banco');
+    } else saveGuest();
+  }
+  async function skillRec(itemId, blob, score, text) {
+    const mime = (blob.type || 'audio/webm').split(';')[0], ext = mime.includes('mp4') ? 'm4a' : 'webm';
+    if (mode === 'user') {
+      const path = user.id + '/' + Date.now() + '-' + itemId + '.' + ext;
+      const up = await sb.storage.from('recordings').upload(path, blob, { contentType: mime, upsert: false });
+      if (up.error) throw up.error;
+      const ins = await sb.from('recordings').insert({ user_id: user.id, item_id: itemId, storage_path: path, mime, size_bytes: blob.size, stt_score: score == null ? null : Math.round(score * 1000) / 1000, transcript: text ? text.slice(0, 500) : null }).select().single();
+      if (ins.error) { await sb.storage.from('recordings').remove([path]); throw ins.error; }
+      P.recs.unshift(recFromRow(ins.data)); return 'banco';
+    }
+    const id = 'g' + Date.now().toString(36);
+    if (!(await idbPut(id, blob))) throw new Error('storage');
+    P.recs.unshift({ id, item: itemId, ts: Date.now(), size: blob.size, mime, local: true, score }); saveGuest(); return 'local';
+  }
+  window.EAUB = {
+    el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
+    data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
+    allWords: () => { const m = new Set(); ALL.forEach(s => s.w.forEach(w => m.add(w))); return m; }
+  };
   boot();
 })();
