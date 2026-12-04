@@ -140,10 +140,10 @@
       body.textContent = ''; [s1, s2, s3, s4, s5, s6][n - 1]();
     }
     function s1() {
-      body.append(el('p', { text: 'Escreva em português sobre um assunto seu: no mínimo 3 parágrafos (separe com uma linha em branco) e 150 palavras.' }));
+      body.append(el('p', { text: 'Escreva em português sobre um assunto seu: no mínimo 3 parágrafos (separe com uma linha em branco) e 150 caracteres.' }));
       const ta = el('textarea', { rows: 10, 'aria-label': 'Seu texto em português', placeholder: 'Escreva aqui…' }); ta.value = st.pt;
       const info = el('p', { class: 'mini', 'aria-live': 'polite' }), btn = el('button', { class: 'primary', type: 'button', text: 'Continuar para a tradução' });
-      const upd = () => { st.pt = ta.value; const w = wc(ta.value), p = paras(ta.value).length; info.textContent = w + ' palavras (mínimo 150) · ' + p + ' parágrafos (mínimo 3)'; info.className = 'mini ' + (w >= 150 && p >= 3 ? 'okc' : ''); btn.disabled = !(w >= 150 && p >= 3); save(); };
+      const upd = () => { st.pt = ta.value; const w = ta.value.trim().length, p = paras(ta.value).length; info.textContent = w + ' caracteres (mínimo 150) · ' + p + ' parágrafos (mínimo 3)'; info.className = 'mini ' + (w >= 150 && p >= 3 ? 'okc' : ''); btn.disabled = !(w >= 150 && p >= 3); save(); };
       ta.oninput = upd; btn.onclick = () => go(2); body.append(ta, info, el('div', { class: 'actions' }, btn)); upd();
     }
     function s2() {

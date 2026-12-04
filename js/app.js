@@ -692,7 +692,7 @@
         return { error: 'Não foi possível traduzir agora. Tente de novo em instantes.' };
       }
       if (data && data.error) return { error: String(data.error).slice(0, 200) };
-      if (!data || typeof data.translation !== 'string' || !data.translation.trim()) return { error: 'O serviço não devolveu uma tradução. Tente de novo.' };
+      if (!data || typeof data.translation !== 'string' || !data.translation.trim()) return { error: 'O serviço de tradução respondeu vazio. Isso costuma ser problema na chave ou na cota do Gemini, no painel do Supabase.' };
       return { translation: data.translation.trim() };
     } catch (e) { return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' }; }
   }
