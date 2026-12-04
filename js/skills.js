@@ -31,7 +31,7 @@
   function side(L) {
     if (!tracks().length) return;
     const all = tracks().reduce((n, t) => { const s = stat(t); n.d += s.done; n.t += s.total; return n; }, { d: 0, t: 0 });
-    L.append(el('div', { class: 'lvlhead' }, el('h3', { text: 'Habilidades · A1' }), el('span', { class: 'mini', text: all.d + '/' + all.t + ' atividades' })));
+    L.append(el('div', { class: 'lvlhead' }, el('h3', { text: 'Habilidades · A1', en: 'Skills · A1' }), el('span', { class: 'mini', text: all.d + '/' + all.t + ' atividades' })));
     tracks().forEach(t => {
       const s = stat(t), done = s.done === s.total, isCur = cur && cur.track.id === t.id && !$('v-skill').hidden;
       const m = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); m.firstChild.style.width = (s.done / s.total * 100) + '%';
@@ -57,7 +57,7 @@
     if (t.soon) root.append(el('p', { class: 'note', text: t.soon }));
     const steps = el('div', { class: 'steps', role: 'group', 'aria-label': 'Atividades' });
     if (t.items.length <= 30) t.items.forEach((x, i) => steps.append(el('button', { type: 'button', class: 'step' + (x === it ? ' cur' : '') + (prog(x.id).done ? ' done' : ''), text: String(i + 1), title: x.title || x.sit || '', onclick: () => open(t.id, x.id) })));
-    else root.append(el('div', { class: 'mini', text: prog(it.id).done ? 'Baralho concluído' : 'Baralho em andamento' }));
+    else root.append(el('div', { class: 'mini', text: prog(it.id).done ? 'Baralho concluído' : 'Baralho em andamento', en: prog(it.id).done ? 'Deck complete' : 'Deck in progress' }));
     root.append(steps);
     const area = el('div', { class: 'sk-area' }); root.append(area);
     const h = it.title || it.sit; if (h) area.append(el('h2', { class: 'sk-h', text: h }));
@@ -66,9 +66,11 @@
   const goNext = () => { const t = cur.track, i = t.items.indexOf(cur.item); const nx = t.items.slice(i + 1).find(x => !prog(x.id).done) || t.items.find(x => !prog(x.id).done) || t.items[(i + 1) % t.items.length]; open(t.id, nx.id); };
   const nextBtn = () => el('button', { class: 'primary', type: 'button', text: 'Próxima atividade', onclick: goNext });
   const finish = (score, pass, data) => { if (pass) { const a = document.querySelector('#sk-root .sk-area'); if (a && !a.querySelector('.praise')) a.prepend(el('div', { class: 'praise', role: 'status', text: '⭐ Muito bem! Atividade concluída.' })); } return A().skillSave(cur.item.id, cur.track.id, score, pass, data); };
-  const accBar = () => {
-    const b = el('div', { class: 'seg', role: 'group', 'aria-label': 'Sotaque' });
-    const paint = () => { b.textContent = ''; A().ACC.forEach(x => b.append(el('button', { type: 'button', 'aria-pressed': String(x.k === A().accent().k), text: x.f + ' ' + x.name, onclick: () => { A().setAccent(x.k); paint(); } }))); };
+  // Bandeira + nome do sotaque. Ao tocar, o sotaque é escolhido e o texto é pronunciado nele.
+  const accBar = getText => {
+    const b = el('div', { class: 'seg flags', role: 'group', 'aria-label': 'Accent / Sotaque' });
+    const sample = () => { const i = cur && cur.item; return (getText && getText()) || (i && (i.en || i.model || (i.lines && i.lines[0] && i.lines[0].en) || (i.qs && i.qs[0] && i.qs[0].audio))) || 'Hello! Nice to meet you.'; };
+    const paint = () => { b.textContent = ''; A().ACC.forEach(x => b.append(el('button', { type: 'button', 'aria-pressed': String(x.k === A().accent().k), onclick: () => { A().setAccent(x.k); paint(); A().speakLang(sample(), x.lang, A().P().prefs.speed); } }, x.f + ' ' + x.en, el('small', { class: 'pt', text: x.name })))); };
     paint(); return b;
   };
   const say = (t, rate, end) => A().speak(t, rate, end ? { end } : null);
@@ -110,7 +112,7 @@
     const isDue = w => !S()[w] || S()[w].due <= today();
     const mastered = () => cards.filter(c => boxOf(c.w) >= 3).length;
     let queue = cards.filter(c => isDue(c.w)).map(c => c.w), asked = 0;
-    area.append(el('p', { class: 'mini', text: 'Cada cartão volta em intervalos crescentes. O baralho conclui quando todos chegam à caixa 3 (acertos em dias diferentes). Caixa média agora: ' + mastered() + ' de ' + cards.length + ' cartões na caixa 3 ou mais.' }), accBar());
+    area.append(el('p', { class: 'mini', text: 'Cada cartão volta em intervalos crescentes. O baralho conclui quando todos chegam à caixa 3 (acertos em dias diferentes). Agora: ' + mastered() + ' de ' + cards.length + ' cartões na caixa 3 ou mais.', en: 'Each card returns at growing intervals. The deck is done when every card reaches box 3 (correct on different days). Now: ' + mastered() + ' of ' + cards.length + ' cards in box 3 or higher.' }), accBar());
     const stage = el('div', { class: 'fc' }); area.append(stage);
     const fin = () => { const sc = mastered() / cards.length; finish(sc, mastered() === cards.length, {}); };
     (function show(revealed) {
@@ -124,7 +126,7 @@
       }
       const c = cards.find(x => x.w === queue[0]);
       stage.append(el('div', { class: 'fc-w', text: c.w }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir', onclick: () => say(c.w, 0.8) }));
-      if (!revealed) { stage.append(el('p', { class: 'mini', text: 'Pense no significado antes de virar.' }), el('button', { class: 'primary', type: 'button', text: 'Virar cartão', onclick: () => { say(c.w, 0.8); show(true); } })); return; }
+      if (!revealed) { stage.append(el('p', { class: 'mini', text: 'Pense no significado antes de virar.', en: 'Think of the meaning before you flip.' }), el('button', { class: 'primary', type: 'button', text: 'Virar cartão', en: 'Flip card', onclick: () => { say(c.w, 0.8); show(true); } })); return; }
       stage.append(el('div', { class: 'fc-pt', text: c.pt }), el('p', { class: 'fc-ex', text: c.ex }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir a frase', onclick: () => say(c.ex, A().P().prefs.speed) }));
       const grade = right => {
         const old = S()[c.w] || { box: 1, reps: 0, lapses: 0 }, box = right ? Math.min(5, old.box + (S()[c.w] ? 1 : 1)) : 1;
@@ -134,7 +136,7 @@
         show(false);
       };
       stage.append(el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: 'Errei', onclick: () => grade(false) }), el('button', { class: 'primary', type: 'button', text: 'Acertei', onclick: () => grade(true) })));
-      stage.append(el('p', { class: 'mini', text: 'Faltam ' + queue.length + ' nesta sessão.' }));
+      stage.append(el('p', { class: 'mini', text: 'Faltam ' + queue.length + ' nesta sessão.', en: queue.length + ' left in this session.' }));
     })(false);
   }
 
@@ -147,7 +149,7 @@
     row.append(el('button', { class: 'primary', type: 'button', text: 'Ouvir', onclick: () => play(A().P().prefs.speed) }),
       el('button', { class: 'ghost', type: 'button', text: 'Ouvir devagar', onclick: () => play(0.6) }),
       el('button', { class: 'ghost', type: 'button', text: 'Mostrar o texto', onclick: e => { tx.hidden = !tx.hidden; e.target.textContent = tx.hidden ? 'Mostrar o texto' : 'Esconder o texto'; } }));
-    area.append(el('p', { class: 'mini', text: 'Ouça quantas vezes quiser, depois responda. Teste outro sotaque para treinar o ouvido.' }), row, tx);
+    area.append(el('p', { class: 'mini', text: 'Ouça quantas vezes quiser, depois responda. Teste outro sotaque para treinar o ouvido.', en: 'Listen as many times as you like, then answer. Try another accent to train your ear.' }), row, tx);
     quiz(area, it.qs, PASS.listen, (sc, p) => finish(sc, p, {}));
   }
 
@@ -186,7 +188,7 @@
 
   /* ---------- Fala: grave, compare e receba nota ---------- */
   function speak(area, it) {
-    area.append(accBar(), el('p', { class: 'sk-en', text: it.en }), el('p', { class: 'mini', text: it.pt }), el('p', { class: 'note', text: 'Dica: ' + it.tip }));
+    area.append(accBar(), el('p', { class: 'sk-en', text: it.en }), el('p', { class: 'mini', text: it.pt }), el('p', { class: 'note', text: 'Dica: ' + it.tip, en: 'Tip: ' + it.tip }));
     const out = el('div', { class: 'sk-out', 'aria-live': 'polite' }), SR = A().SR;
     const listen = el('button', { class: 'ghost', type: 'button', text: 'Ouvir o modelo', onclick: () => say(it.en, A().P().prefs.speed) });
     const rec = el('button', { class: 'primary', type: 'button', text: 'Gravar e avaliar' });
@@ -212,7 +214,7 @@
     };
     function manual() {
       out.textContent = '';
-      out.append(el('p', { class: 'note', text: 'Este navegador não avalia a pronúncia sozinho. Ouça sua gravação e compare com o modelo.' }));
+      out.append(el('p', { class: 'note', text: 'Este navegador não avalia a pronúncia sozinho. Ouça sua gravação e compare com o modelo.', en: 'This browser cannot score pronunciation. Listen to your recording and compare it with the model.' }));
       if (blob) out.append(el('audio', { controls: '', src: URL.createObjectURL(blob) }));
       out.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Soou parecido com o modelo', onclick: () => { out.append(el('p', { class: 'sk-score ok', text: 'Concluída pela sua autoavaliação.' }), nextBtn()); finish(0.8, true, { self: 1 }); } }), el('button', { class: 'ghost', type: 'button', text: 'Quero tentar de novo', onclick: render })));
     }
@@ -220,7 +222,7 @@
 
   /* ---------- Certificados e Neurociência: leitura + quiz ---------- */
   function cert(area, it) {
-    area.append(el('ul', { class: 'sk-list pts' }, it.pts.map(p => el('li', { text: p }))), el('p', { class: 'mini', text: 'Formatos e notas mudam com o tempo. Confirme sempre no site oficial do exame.' }));
+    area.append(el('ul', { class: 'sk-list pts' }, it.pts.map(p => el('li', { text: p }))), el('p', { class: 'mini', text: 'Formatos e notas mudam com o tempo. Confirme sempre no site oficial do exame.', en: 'Formats and scores change over time. Always confirm on the official exam website.' }));
     quiz(area, it.qs, PASS.cert, (sc, p) => finish(sc, p, {}));
   }
   function neuro(area, it) {
@@ -239,13 +241,13 @@
       const wrong = pool.filter(p => p !== x.pt).sort((a, b) => ((a.length * 7 + n) % 5) - ((b.length * 7 + n) % 5)).slice(0, 2);
       const opts = [x.pt, ...wrong].sort((a, b) => (a < b ? -1 : 1)); return { q: 'O que significa “' + x.en + '”?', o: opts, a: opts.indexOf(x.pt), why: x.note };
     });
-    area.append(el('h3', { class: 'sk-h3', text: 'Teste rápido' })); quiz(area, qs, PASS.gringo, (sc, p) => finish(sc, p, {}));
+    area.append(el('h3', { class: 'sk-h3', text: 'Teste rápido', en: 'Quick test' })); quiz(area, qs, PASS.gringo, (sc, p) => finish(sc, p, {}));
   }
 
   /* ---------- Simulados com tempo ---------- */
   function exam(area, it) {
     const total = it.secs.reduce((n, s) => n + s.items.length, 0), best = prog(it.id);
-    area.append(el('p', { text: it.secs.length + ' seções, ' + total + ' questões, ' + it.minutes + ' minutos. A nota final precisa de ' + pct(PASS.exam) + ' para concluir.' }),
+    area.append(el('p', { text: it.secs.length + ' seções, ' + total + ' questões, ' + it.minutes + ' minutos. A nota final precisa de ' + pct(PASS.exam) + ' para concluir.', en: it.secs.length + ' sections, ' + total + ' questions, ' + it.minutes + ' minutes. You need ' + pct(PASS.exam) + ' overall to finish.' }),
       best.att ? el('p', { class: 'mini', text: 'Sua melhor nota: ' + pct(best.best) + ' em ' + best.att + ' tentativa(s).' }) : null, accBar());
     const stage = el('div', { class: 'ex' }); area.append(stage);
     area.querySelector('.seg').after(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Começar o simulado', onclick: begin })));
@@ -294,7 +296,7 @@
     }
     function roleMode() {
       const who = [...new Set(it.lines.map(l => l.who))]; let me = null;
-      body.append(el('p', { class: 'mini', text: 'Escolha seu papel. O outro personagem fala por voz; nas suas falas você vê a tradução e digita em inglês.' }));
+      body.append(el('p', { class: 'mini', text: 'Escolha seu papel. O outro personagem fala por voz; nas suas falas você vê a tradução e digita em inglês.', en: 'Choose your role. The other character speaks aloud; on your lines you see the translation and type in English.' }));
       const pick = el('div', { class: 'seg' }); who.forEach(w => pick.append(el('button', { type: 'button', text: w, onclick: () => { me = w; run(); } }))); body.append(pick);
       const chat = el('div', { class: 'chat' }); body.append(chat);
       function run() {
@@ -324,7 +326,7 @@
     root.append(el('div', null, el('h1', { class: 'hello', text: greet + (name && name !== 'aluno' ? ', ' + name : '') + '! 👋' }), el('p', { class: 'hello-sub', text: 'O que vamos aprender hoje?' })));
     const nextT = tracks().find(t => stat(t).done < stat(t).total);
     root.append(el('button', { class: 'bigbtn', type: 'button', onclick: () => { if (!A_.nextSentence()) open(nextT.id); } }, el('span', { class: 'ic', text: '▶️' }), el('span', null, el('b', { text: 'Continuar de onde parei' }), el('small', { text: 'Frases do inglês do dia a dia, uma de cada vez' }))));
-    root.append(el('h2', { class: 'sk-h', text: 'Escolha uma atividade' }));
+    root.append(el('h2', { class: 'sk-h', text: 'Escolha uma atividade', en: 'Choose an activity' }));
     const g = el('div', { class: 'tiles' });
     tracks().forEach(t => { const s = stat(t), done = s.done === s.total, n = Math.min(5, Math.round(s.done / s.total * 5));
       g.append(el('button', { class: 'tile' + (done ? ' done' : ''), type: 'button', onclick: () => open(t.id) }, el('span', { class: 'ic', text: ICON[t.kind] }), el('b', { text: t.title }), el('span', { class: 'd', text: SIMPLE[t.kind] }),

@@ -5,14 +5,18 @@
 
   /* ---------- utilitários ---------- */
   const $ = id => document.getElementById(id);
+  // Enunciado bilíngue: inglês em destaque, português pequeno e em itálico.
+  function bi(e, en, pt) { e.textContent = ''; e.append(document.createTextNode(en)); if (pt) { e.append(' '); e.append(Object.assign(document.createElement('small'), { className: 'pt', textContent: pt })); } }
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
     if (attrs) for (const k in attrs) {
       if (k === 'class') e.className = attrs[k];
       else if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'en') continue;
       else if (k.startsWith('on')) e[k] = attrs[k];
       else e.setAttribute(k, attrs[k]);
     }
+    if (attrs && attrs.en) bi(e, attrs.en, attrs.text);
     kids.flat().forEach(x => { if (x != null) e.append(x.nodeType ? x : document.createTextNode(x)); });
     return e;
   }
@@ -23,9 +27,9 @@
 
   const PASS = 0.9;
   const ACC = [
-    { k: 'US', lang: 'en-US', name: 'Americano', f: '🇺🇸' }, { k: 'UK', lang: 'en-GB', name: 'Britânico', f: '🇬🇧' },
-    { k: 'AU', lang: 'en-AU', name: 'Australiano', f: '🇦🇺' }, { k: 'ZA', lang: 'en-ZA', name: 'Sul-africano', f: '🇿🇦' },
-    { k: 'IN', lang: 'en-IN', name: 'Indiano', f: '🇮🇳' }
+    { k: 'US', lang: 'en-US', name: 'Americano', en: 'American', f: '🇺🇸' }, { k: 'UK', lang: 'en-GB', name: 'Britânico', en: 'British', f: '🇬🇧' },
+    { k: 'AU', lang: 'en-AU', name: 'Australiano', en: 'Australian', f: '🇦🇺' }, { k: 'ZA', lang: 'en-ZA', name: 'Sul-africano', en: 'South African', f: '🇿🇦' },
+    { k: 'IN', lang: 'en-IN', name: 'Indiano', en: 'Indian', f: '🇮🇳' }
   ];
   const SPEEDS = [{ r: 0.6, n: 'Lenta' }, { r: 0.85, n: 'Normal' }, { r: 1.05, n: 'Rápida' }];
   const LEVEL_NAMES = { A1: 'A1 · Inglês de sobrevivência', A2: 'A2 · Consolidação', B1: 'B1 · Independência' };
@@ -107,17 +111,30 @@
     if (v) { n.className = 'voice'; n.textContent = 'Voz: ' + v.name + ' (' + v.lang + ')'; }
     else { n.className = 'voice warn'; n.textContent = 'Seu aparelho não tem voz ' + a.name.toLowerCase() + ' (' + a.lang + '). Vai tocar na voz padrão em inglês; instale a voz nas configurações do sistema para ouvir o sotaque real.'; }
   }
+  const live = [];
   function speak(text, acc, rate, hooks) {
     if (!synth) { updateVoiceNote(); return; }
     hooks = hooks || {};
     synth.cancel();
-    const my = ++speakToken, u = new SpeechSynthesisUtterance(text);
-    u.lang = acc.lang; const v = voiceFor(acc.lang); if (v) u.voice = v; u.rate = rate;
-    const done = () => { if (my === speakToken) { $('stage').classList.remove('speaking'); if (hooks.end) hooks.end(); } };
-    u.onstart = () => $('stage').classList.add('speaking');
-    u.onboundary = e => { if (hooks.word && typeof e.charIndex === 'number') hooks.word(e.charIndex); };
-    u.onend = done; u.onerror = done;
-    synth.speak(u);
+    const my = ++speakToken;
+    // Textos longos são tocados em blocos (o Chrome corta falas longas); frases curtas seguem em um bloco só.
+    let chunks = [text];
+    if (text.length > 170) { chunks = []; let cur = ''; (text.match(/[^.!?\n]+[.!?]*\s*/g) || [text]).forEach(sn => { if (cur && (cur + sn).length > 170) { chunks.push(cur); cur = ''; } cur += sn; }); if (cur) chunks.push(cur); }
+    const stage = $('stage'), done = () => { if (my === speakToken) { stage.classList.remove('speaking'); live.length = 0; if (hooks.end) hooks.end(); } };
+    let idx = 0, off = 0;
+    const run = () => {
+      if (my !== speakToken) return;
+      if (idx >= chunks.length) { done(); return; }
+      const part = chunks[idx], u = new SpeechSynthesisUtterance(part), base = off;
+      u.lang = acc.lang; const v = voiceFor(acc.lang); if (v) u.voice = v; u.rate = rate;
+      u.onstart = () => stage.classList.add('speaking');
+      u.onboundary = e => { if (hooks.word && typeof e.charIndex === 'number') hooks.word(base + e.charIndex); };
+      const nxt = () => { if (my !== speakToken) return; off += part.length; idx++; run(); };
+      u.onend = nxt; u.onerror = e => { if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; nxt(); };
+      live.push(u); synth.speak(u);
+    };
+    // cancel() seguido de speak() no mesmo instante falha em alguns navegadores: espera um instante e libera uma fala pausada.
+    setTimeout(() => { if (my !== speakToken) return; try { synth.resume(); } catch (e) { /* ok */ } run(); }, 80);
   }
 
   /* ---------- tela de estudo ---------- */
@@ -704,5 +721,6 @@
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack: () => { showView('study'); }, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
     allWords: () => { const m = new Set(); ALL.forEach(s => s.w.forEach(w => m.add(w))); return m; }
   };
+  document.querySelectorAll('[data-en]').forEach(n => bi(n, n.dataset.en, n.textContent.trim().replace(/^[^\p{L}]+/u, '')));
   boot();
 })();

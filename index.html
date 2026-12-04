@@ -16,7 +16,7 @@
 <div class="gate" id="gate" hidden>
   <div class="gate-card">
     <div class="brand">English <span>Adventure</span> UB</div>
-    <p class="gate-lead">Aprenda inglês frase por frase: ouça em 5 sotaques, leia o texto completo, digite, grave sua voz e acompanhe a evolução.</p>
+    <p class="gate-lead" data-en="Learn English sentence by sentence: listen in 5 accents, read the full text, type, record your voice and track your progress.">Aprenda inglês frase por frase: ouça em 5 sotaques, leia o texto completo, digite, grave sua voz e acompanhe a evolução.</p>
     <button class="google" id="btn-google" type="button">
       <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.7 7l7.3 5.7c4.3-4 6.8-9.9 6.8-17.2z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.9 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
       Entrar com Google
@@ -30,11 +30,11 @@
   <header class="top">
     <div class="brand">English <span>Adventure</span> UB</div>
     <nav class="tabs" role="tablist" aria-label="Seções">
-      <button role="tab" aria-selected="true" data-v="home">🏠 Início</button>
-      <button role="tab" aria-selected="false" data-v="study">📖 Estudar</button>
-      <button role="tab" aria-selected="false" data-v="place">🚀 Nível</button>
-      <button role="tab" aria-selected="false" data-v="prog">⭐ Minha evolução</button>
-      <button role="tab" aria-selected="false" data-v="recs">🎙️ Gravações</button>
+      <button role="tab" aria-selected="true" data-v="home" data-en="🏠 Home">🏠 Início</button>
+      <button role="tab" aria-selected="false" data-v="study" data-en="📖 Study">📖 Estudar</button>
+      <button role="tab" aria-selected="false" data-v="place" data-en="🚀 Level test">🚀 Nível</button>
+      <button role="tab" aria-selected="false" data-v="prog" data-en="⭐ My progress">⭐ Minha evolução</button>
+      <button role="tab" aria-selected="false" data-v="recs" data-en="🎙️ Recordings">🎙️ Gravações</button>
     </nav>
     <div class="tools" role="group" aria-label="Leitura"><button id="fs-minus" type="button" aria-label="Diminuir letras">A−</button><button id="fs-plus" type="button" aria-label="Aumentar letras">A+</button><button id="theme" type="button" aria-label="Trocar entre tema claro e escuro">☀️/🌙</button></div>
     <div class="who">
@@ -49,7 +49,7 @@
     <!-- TRILHAS À ESQUERDA -->
     <aside class="side" aria-label="Trilhas">
       <details class="side-fold" open>
-        <summary>Minhas trilhas</summary>
+        <summary data-en="My tracks">Minhas trilhas</summary>
         <section class="general" id="general" aria-label="Trilha geral"></section>
         <div id="tracklist"></div>
       </details>
@@ -114,8 +114,8 @@
           <div class="result" id="result" hidden aria-live="polite"></div>
 
           <div class="sec">
-            <h2>Praticar pronúncia</h2>
-            <p class="note">Grave sua voz para guardar no banco e ouvir depois. O botão “Falar e avaliar” usa o reconhecimento de voz do navegador para ver quais palavras foram entendidas.</p>
+            <h2 data-en="Practice pronunciation">Praticar pronúncia</h2>
+            <p class="note" data-en="Record your voice to save it and listen later. “Speak and score” uses the browser’s speech recognition to see which words were understood.">Grave sua voz para guardar no banco e ouvir depois. O botão “Falar e avaliar” usa o reconhecimento de voz do navegador para ver quais palavras foram entendidas.</p>
             <div class="row">
               <button class="rec-btn" id="rec" type="button"><span id="rec-ico">●</span> <span id="rec-lab">Gravar minha voz</span></button>
               <button class="ghost" id="dict" type="button" hidden>Falar e avaliar</button>
@@ -143,23 +143,23 @@
       <section class="view" id="v-prog" hidden>
         <div class="tiles" id="stats"></div>
         <div class="two">
-          <div class="panel"><h2>Tentativas nos últimos 14 dias</h2><div id="chart-days"></div></div>
-          <div class="panel"><h2>Precisão nas últimas 30 tentativas</h2><div id="chart-acc"></div></div>
+          <div class="panel"><h2 data-en="Attempts in the last 14 days">Tentativas nos últimos 14 dias</h2><div id="chart-days"></div></div>
+          <div class="panel"><h2 data-en="Accuracy in the last 30 attempts">Precisão nas últimas 30 tentativas</h2><div id="chart-acc"></div></div>
         </div>
         <div class="two">
-          <div class="panel"><h2>Precisão por sotaque</h2><div id="by-accent"></div></div>
-          <div class="panel"><h2>Palavras aprendidas por nível</h2><div id="by-level"></div></div>
+          <div class="panel"><h2 data-en="Accuracy by accent">Precisão por sotaque</h2><div id="by-accent"></div></div>
+          <div class="panel"><h2 data-en="Words learned by level">Palavras aprendidas por nível</h2><div id="by-level"></div></div>
         </div>
         <div class="two">
-          <div class="panel"><h2>Palavras para revisar</h2><div class="chips" id="missed"></div><p class="note">Toque numa palavra para ouvi-la no sotaque escolhido.</p></div>
-          <div class="panel"><h2>Últimas tentativas</h2><ul class="list" id="recent"></ul></div>
+          <div class="panel"><h2 data-en="Words to review">Palavras para revisar</h2><div class="chips" id="missed"></div><p class="note">Toque numa palavra para ouvi-la no sotaque escolhido.</p></div>
+          <div class="panel"><h2 data-en="Latest attempts">Últimas tentativas</h2><ul class="list" id="recent"></ul></div>
         </div>
       </section>
 
       <!-- GRAVAÇÕES -->
       <section class="view" id="v-recs" hidden>
         <div class="panel">
-          <h2>Minhas gravações</h2>
+          <h2 data-en="My recordings">Minhas gravações</h2>
           <div id="reclist"></div>
         </div>
       </section>
