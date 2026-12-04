@@ -45,6 +45,7 @@
   function open(trackId, itemId) {
     stop();
     const t = trackById(trackId); if (!t) return;
+    if (!A().uid() && ['roleplay', 'alex'].includes(t.kind)) { window.NFX.loginModal(t.title); return; }
     const it = (itemId && t.items.find(i => i.id === itemId)) || t.items.find(i => !prog(i.id).done) || t.items[0];
     cur = { track: t, item: it };
     A().showView('skill'); render(); A().renderSide();
@@ -54,6 +55,7 @@
     const t = cur.track, it = cur.item, root = $('sk-root'); root.textContent = '';
     root.append(el('div', { class: 'ctx' }, el('div', null, el('div', { class: 't' }, t.title, el('span', { class: 'lvl', text: 'A1' })), el('div', { class: 'p', text: t.desc })),
       el('div', { class: 'p', text: (t.items.indexOf(it) + 1) + ' de ' + t.items.length })));
+    if (t.items.length > 1) { const sel = el('select', { class: 'act-sel', 'aria-label': 'Choose activity / Escolher atividade' }, t.items.map(x => el('option', { value: x.id, text: (prog(x.id).done ? '✓ ' : '') + (x.title || x.sit || x.id) }))); sel.value = it.id; sel.onchange = () => open(t.id, sel.value); root.append(sel); }
     if (t.soon) root.append(el('p', { class: 'note', text: t.soon }));
     const steps = el('div', { class: 'steps', role: 'group', 'aria-label': 'Atividades' });
     if (t.items.length <= 30) t.items.forEach((x, i) => steps.append(el('button', { type: 'button', class: 'step' + (x === it ? ' cur' : '') + (prog(x.id).done ? ' done' : ''), text: String(i + 1), title: x.title || x.sit || '', onclick: () => open(t.id, x.id) })));
@@ -343,5 +345,5 @@
     root.append(g);
   }
   window.SKH = { say, accBar, quiz, finish, nextBtn, render, el };
-  window.SKUI = { side, open, stop, title, home };
+  window.SKUI = { side, open, stop, title, home, ICON, KIND: KIND_LABEL };
 })();

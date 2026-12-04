@@ -33,7 +33,7 @@ tracks = [
  {"id": "k-neuro", "kind": "neuro", "title": "Neurociência do Aprendizado", "desc": "Como estudar para lembrar por mais tempo.", "items": NEURO},
  {"id": "k-exam", "kind": "exam", "title": "Simulados de Exames", "desc": "Provas com tempo e nota, no estilo dos exames oficiais.", "items": EXAMS},
  {"id": "k-role", "kind": "roleplay", "title": "Roleplay", "desc": "Escreva em português, veja em inglês, ouça nos sotaques, digite e fale.", "items": ROLE},
- {"id": "k-alex", "kind": "alex", "title": "Falando com Alex", "desc": "12 ligações para resolver problemas de compra. Obrigatória para concluir o curso.", "required": True, "items": ALEX},
+ {"id": "k-alex", "kind": "alex", "title": "Fala Comigo!", "desc": "12 ligações para resolver problemas de compra. Obrigatória para concluir o curso.", "required": True, "items": ALEX},
  {"id": "k-hang", "kind": "hang", "title": "Resenha com a Galera", "desc": "Conversas de amigos: ouça, escolha um papel e responda.", "items": HANG, "soon": "Em breve: sala para conversar com outros alunos."},
 ]
 for t in tracks:

@@ -477,130 +477,154 @@ I explained that we would send a replacement within three days. | Expliquei que 
 I also offered a discount on her next purchase to make up for the delay. | Também ofereci um desconto na próxima compra para compensar o atraso. | discount=desconto; delay=atraso; make up for=compensar
 She thanked me, and my manager praised the way I handled the situation. | Ela me agradeceu, e meu gerente elogiou a forma como lidei com a situação. | praised=elogiou; handled=lidou
 
-## b1-chk-cul|B1|Chunks: cultura e entretenimento|Expressões do dia a dia sobre filmes, música e eventos
-Have you seen the new series everyone is talking about? | Você viu a série nova de que todo mundo está falando? | everyone is talking about=todo mundo está falando de; series=série
-I'm not really into horror movies, but I'll give it a try. | Não sou muito fã de filmes de terror, mas vou dar uma chance. | be into=gostar de; give it a try=dar uma chance
-The festival takes place every July, and tickets sell out fast. | O festival acontece todo mês de julho, e os ingressos esgotam rápido. | takes place=acontece; sell out=esgotar
-Let's grab a bite before the show starts. | Vamos comer alguma coisa antes de o show começar. | grab a bite=comer algo rápido; show=show
-The book was so good that I couldn't put it down. | O livro era tão bom que eu não conseguia largar. | couldn't put it down=não conseguia largar
-It's a classic, so it never goes out of style. | É um clássico, então nunca sai de moda. | classic=clássico; go out of style=sair de moda
+## b1-chk-cul|B1|História: A noite do festival|Uma noite de música contada com expressões do dia a dia
+Last summer, my friend Lena invited me to a music festival that takes place every July. | No verão passado, minha amiga Lena me convidou para um festival de música que acontece todo mês de julho. | invited=convidou; takes place=acontece
+I'm not really into big crowds, but I decided to give it a try. | Não sou muito fã de multidões, mas decidi dar uma chance. | be into=gostar de; give it a try=dar uma chance
+The tickets sold out in two days, so we were lucky to get any. | Os ingressos esgotaram em dois dias, então tivemos sorte de conseguir. | sold out=esgotaram; lucky=sortudo
+Before the first show started, we grabbed a bite at a food stand. | Antes de o primeiro show começar, comemos alguma coisa numa barraca de comida. | grabbed a bite=comeu algo rápido; food stand=barraca de comida
+Then a famous band came on stage, and everyone sang along. | Então uma banda famosa subiu ao palco, e todos cantaram junto. | came on stage=subiu ao palco; sang along=cantou junto
+It was so good that I couldn't stop smiling, and we promised to come back next year. | Foi tão bom que não consegui parar de sorrir, e prometemos voltar no ano que vem. | couldn't stop=não conseguia parar; promised=prometeu
 
-## b1-chk-esp|B1|Chunks: esporte e vida ativa|Expressões de treino, jogos e competição
-Our team came from behind and won in the last minute. | Nosso time virou o jogo e venceu no último minuto. | came from behind=virou o jogo; last minute=último minuto
-I try to work out at least three times a week. | Tento treinar pelo menos três vezes por semana. | work out=treinar; at least=pelo menos
-He's out of shape, so he gets tired easily. | Ele está fora de forma, então se cansa fácil. | out of shape=fora de forma; gets tired=se cansa
-The referee blew the whistle and the match was over. | O árbitro apitou e a partida acabou. | referee=árbitro; blew the whistle=apitou
-Don't give up; you're getting better every day. | Não desista; você está melhorando a cada dia. | give up=desistir; getting better=melhorando
-We're warming up before the game to avoid injuries. | Estamos aquecendo antes do jogo para evitar lesões. | warming up=aquecendo; injuries=lesões
+## b1-chk-esp|B1|História: A virada no sábado|Um jogo difícil contado com expressões de esporte
+Our team had lost three games in a row, so nobody expected much on Saturday. | Nosso time tinha perdido três jogos seguidos, então ninguém esperava muito no sábado. | in a row=seguidos; expected=esperava
+To get ready, I tried to work out at least three times that week. | Para me preparar, tentei treinar pelo menos três vezes naquela semana. | work out=treinar; at least=pelo menos
+During the game we were losing, but the coach told us not to give up. | Durante o jogo estávamos perdendo, mas o técnico disse para não desistirmos. | coach=técnico; give up=desistir
+Then we came from behind and scored two goals in the last ten minutes. | Então viramos o jogo e fizemos dois gols nos últimos dez minutos. | came from behind=virou o jogo; scored=marcou
+The referee blew the whistle, and the whole stadium went crazy. | O árbitro apitou, e o estádio inteiro enlouqueceu. | referee=árbitro; blew the whistle=apitou
+Afterwards we were exhausted, but we were also proud of how hard we had played. | Depois estávamos exaustos, mas também orgulhosos de como jogamos duro. | exhausted=exausto; proud=orgulhoso
 
-## b1-chk-aca|B1|Chunks: vida acadêmica|Expressões de aula, trabalhos e pesquisa
-I have to hand in my essay by Friday. | Tenho que entregar meu ensaio até sexta. | hand in=entregar; essay=ensaio
-Could you go over the instructions one more time? | Você poderia revisar as instruções mais uma vez? | go over=revisar; instructions=instruções
-She is taking a course in environmental science. | Ela faz um curso de ciências ambientais. | take a course=fazer um curso; environmental=ambiental
-Make sure you back up your arguments with evidence. | Garanta que você sustente seus argumentos com evidências. | back up=sustentar; evidence=evidência
-The deadline has been extended until next Monday. | O prazo foi prorrogado até a próxima segunda. | deadline=prazo; extended=prorrogado
-I'm doing research on how sleep affects memory. | Estou pesquisando como o sono afeta a memória. | doing research=pesquisando; affects=afeta
+## b1-chk-aca|B1|História: O ensaio de sexta-feira|Um prazo apertado contado com expressões da vida acadêmica
+Clara had to hand in her essay by Friday, but she hadn't started it yet. | Clara tinha que entregar o ensaio até sexta, mas ainda não o tinha começado. | hand in=entregar; essay=ensaio
+She asked her teacher to go over the instructions one more time. | Ela pediu à professora que revisasse as instruções mais uma vez. | go over=revisar; instructions=instruções
+Then she began doing research on how sleep affects memory. | Então começou a pesquisar como o sono afeta a memória. | doing research=pesquisando; affects=afeta
+She made sure she backed up every argument with evidence. | Ela garantiu que sustentava cada argumento com evidências. | made sure=garantiu; backed up=sustentou; evidence=evidência
+On Thursday night, the deadline was extended until next Monday, which was a big relief. | Na quinta à noite, o prazo foi prorrogado até a segunda, o que foi um grande alívio. | deadline=prazo; extended=prorrogado
+In the end, she handed in a better essay than she had planned. | No fim, entregou um ensaio melhor do que havia planejado. | in the end=no fim; planned=planejou
 
-## b1-chk-pro|B1|Chunks: trabalho e carreira|Expressões de reuniões, e-mails e prazos
-Can we schedule a meeting for early next week? | Podemos marcar uma reunião para o começo da semana que vem? | schedule=marcar; early=começo
-I'll get back to you as soon as I can. | Retorno para você assim que puder. | get back to you=retornar o contato; as soon as=assim que
-Let me know if you run into any problems. | Avise-me se tiver algum problema. | run into=encontrar; let me know=avise-me
-We're short on time, so let's get straight to the point. | Estamos com pouco tempo, então vamos direto ao ponto. | short on time=com pouco tempo; straight to the point=direto ao ponto
-Could you send me the report by the end of the day? | Você poderia me enviar o relatório até o fim do dia? | report=relatório; by the end of the day=até o fim do dia
-I'm in charge of the new project. | Sou o responsável pelo novo projeto. | in charge of=responsável por
+## b1-chk-pro|B1|História: Minha primeira semana como líder|Um projeto novo contado com expressões de trabalho
+In my first week as a team leader, I was put in charge of a new project. | Na minha primeira semana como líder, fui colocado como responsável por um novo projeto. | in charge of=responsável por; team leader=líder de equipe
+We were short on time, so I scheduled a meeting for early the next week. | Estávamos com pouco tempo, então marquei uma reunião para o começo da semana seguinte. | short on time=com pouco tempo; scheduled=marcou
+In the meeting, I got straight to the point and explained what each person had to do. | Na reunião, fui direto ao ponto e expliquei o que cada pessoa tinha de fazer. | straight to the point=direto ao ponto; explained=expliquei
+Later, a colleague ran into a problem with the report, so I asked him to let me know. | Depois, um colega teve um problema com o relatório, então pedi que me avisasse. | ran into=deparou com; let me know=avisar
+I told him I would get back to him as soon as I could. | Disse a ele que retornaria assim que pudesse. | get back to=retornar; as soon as=assim que
+By the end of the day, he had sent me the report, and we were back on track. | Até o fim do dia, ele me enviou o relatório, e voltamos aos trilhos. | by the end of the day=até o fim do dia; back on track=de volta aos trilhos
 
-## b2-chk-cul|B2|Chunks: cultura e mídia|Críticas, tendências e arte
-The film received mixed reviews, but it's gaining a cult following. | O filme teve críticas mistas, mas está ganhando uma legião de fãs. | mixed reviews=críticas mistas; cult following=legião de fãs
-She's been in the spotlight ever since her debut album went viral. | Ela está sob os holofotes desde que seu álbum de estreia viralizou. | in the spotlight=sob os holofotes; went viral=viralizou
-Whether you like it or not, streaming has changed how we consume music. | Gostando ou não, o streaming mudou como consumimos música. | whether you like it or not=gostando ou não; consume=consumir
-The exhibition sheds light on traditions that are slowly disappearing. | A exposição lança luz sobre tradições que estão desaparecendo aos poucos. | sheds light on=lança luz sobre; slowly=aos poucos
-It's not my cup of tea, but I can see why people love it. | Não é a minha praia, mas entendo por que as pessoas amam. | not my cup of tea=não é a minha praia; I can see why=entendo por quê
-The cast did a remarkable job of bringing the story to life. | O elenco fez um trabalho notável ao dar vida à história. | cast=elenco; bring to life=dar vida; remarkable=notável
+## b2-chk-cul|B2|História: A estreia do documentário|Críticas, fama e arte em uma história de cinema
+Sofia's documentary received mixed reviews at its premiere, which left her feeling deflated. | O documentário de Sofia teve críticas mistas na estreia, o que a deixou desanimada. | mixed reviews=críticas mistas; deflated=desanimada
+Whether she liked it or not, streaming platforms had changed how audiences consume films. | Gostando ou não, as plataformas de streaming haviam mudado como o público consome filmes. | whether she liked it or not=gostando ou não; consume=consumir
+Nevertheless, a small cult following began to grow once clips of the film went viral. | Mesmo assim, uma pequena legião de fãs começou a crescer quando trechos do filme viralizaram. | cult following=legião de fãs; went viral=viralizou
+Suddenly she was in the spotlight, and journalists wanted to know why the film had struck a chord. | De repente ela estava sob os holofotes, e jornalistas queriam saber por que o filme tocou tanto. | in the spotlight=sob os holofotes; struck a chord=tocou fundo
+She explained that it sheds light on traditions that are slowly disappearing in rural communities. | Ela explicou que o filme lança luz sobre tradições que desaparecem aos poucos em comunidades rurais. | sheds light on=lança luz sobre; slowly=aos poucos
+Some critics admitted it wasn't their cup of tea, yet they praised the cast for bringing the story to life. | Alguns críticos admitiram que não era a praia deles, mas elogiaram o elenco por dar vida à história. | cup of tea=a praia de alguém; cast=elenco; bring to life=dar vida
+As a result, an international festival invited her to screen the film. | Como resultado, um festival internacional a convidou para exibir o filme. | as a result=como resultado; screen=exibir
+Looking back, Sofia realized that the mixed reviews had pushed her to believe in her own voice. | Olhando para trás, Sofia percebeu que as críticas mistas a empurraram a acreditar na própria voz. | looking back=olhando para trás; realized=percebeu
 
-## b2-chk-esp|B2|Chunks: esporte de alto nível|Disputas, lesões e recordes
-They were the underdogs, yet they pulled off a stunning upset. | Eram os azarões, mas conseguiram uma zebra surpreendente. | underdogs=azarões; pull off=conseguir; upset=zebra
-The coach has been under pressure since the team lost four games in a row. | O técnico está sob pressão desde que o time perdeu quatro jogos seguidos. | coach=técnico; in a row=seguidos
-He tore a ligament, so he'll be sidelined for the rest of the season. | Ele rompeu um ligamento, então ficará de fora o resto da temporada. | tore=rompeu; sidelined=afastado; season=temporada
-It was a nail-biting finish that went down to the wire. | Foi uma final de roer as unhas, decidida até o último instante. | nail-biting=de roer as unhas; down to the wire=até o último instante
-Training at altitude is believed to boost endurance. | Acredita-se que treinar em altitude aumente a resistência. | boost=aumentar; endurance=resistência
-The crowd went wild when she broke the world record. | A torcida foi à loucura quando ela quebrou o recorde mundial. | went wild=foi à loucura; broke=quebrou
+## b2-chk-esp|B2|História: A final improvável|Uma zebra no esporte contada com expressões de alto nível
+Nobody gave the Lions a chance, since they were the underdogs in the national final. | Ninguém dava chance aos Leões, pois eram os azarões da final nacional. | underdogs=azarões; national final=final nacional
+The coach had been under pressure ever since the team lost four games in a row. | O técnico estava sob pressão desde que o time perdeu quatro jogos seguidos. | under pressure=sob pressão; in a row=seguidos
+To make matters worse, their captain tore a ligament and was sidelined for the rest of the season. | Para piorar, o capitão rompeu um ligamento e ficou de fora o resto da temporada. | to make matters worse=para piorar; sidelined=afastado
+Even so, the squad had been training at altitude, which is believed to boost endurance. | Mesmo assim, o grupo vinha treinando em altitude, o que se acredita aumentar a resistência. | squad=elenco; boost=aumentar; endurance=resistência
+The match turned out to be a nail-biting finish that went down to the wire. | A partida acabou sendo uma final de roer as unhas, decidida até o último instante. | nail-biting=de roer as unhas; down to the wire=até o último instante
+In the final minute, a young striker pulled off a stunning goal against all expectations. | No último minuto, um jovem atacante fez um gol espetacular, contra todas as expectativas. | striker=atacante; pulled off=conseguir; stunning=espetacular
+The crowd went wild, and the captain limped onto the pitch to lift the trophy. | A torcida foi à loucura, e o capitão entrou mancando no campo para erguer o troféu. | went wild=foi à loucura; limped=mancou; trophy=troféu
+Later, the coach admitted that the upset had taught the whole club never to write anyone off. | Depois, o técnico admitiu que a zebra ensinara a todo o clube a nunca dar ninguém como derrotado. | upset=zebra; write off=dar como derrotado
 
-## b2-chk-aca|B2|Chunks: pesquisa e argumentação|Estudos, fontes e métodos
+## b2-chk-aca|B2|História: Defendendo a tese|A defesa de uma pesquisa contada com linguagem acadêmica
+Daniel's thesis explores the link between social media and anxiety among teenagers. | A tese de Daniel explora a ligação entre redes sociais e ansiedade entre adolescentes. | thesis=tese; link=ligação; anxiety=ansiedade
 The study draws on data collected over a ten-year period. | O estudo se baseia em dados coletados ao longo de dez anos. | draws on=se baseia em; period=período
-Critics argue that the sample size is too small to be conclusive. | Críticos argumentam que a amostra é pequena demais para ser conclusiva. | sample size=tamanho da amostra; conclusive=conclusivo
-You need to cite your sources properly to avoid plagiarism. | Você precisa citar suas fontes corretamente para evitar plágio. | cite=citar; plagiarism=plágio
-The findings are consistent with previous research on the subject. | Os resultados são coerentes com pesquisas anteriores sobre o tema. | findings=resultados; consistent with=coerente com
-Her thesis explores the link between social media and anxiety. | A tese dela explora a ligação entre redes sociais e ansiedade. | thesis=tese; link=ligação
-I'd like to point out a limitation in the methodology. | Gostaria de apontar uma limitação na metodologia. | point out=apontar; methodology=metodologia
+At first, his supervisor warned him to cite every source properly in order to avoid plagiarism. | De início, o orientador o alertou a citar todas as fontes corretamente para evitar plágio. | supervisor=orientador; cite=citar; plagiarism=plágio
+The findings were consistent with previous research on the subject, which strengthened his argument. | Os resultados eram coerentes com pesquisas anteriores, o que fortaleceu seu argumento. | findings=resultados; consistent with=coerente com; strengthened=fortaleceu
+However, critics argued that the sample size was too small to be conclusive. | No entanto, críticos argumentaram que a amostra era pequena demais para ser conclusiva. | sample size=tamanho da amostra; conclusive=conclusivo
+During the defense, Daniel pointed out a limitation in the methodology before anyone else could. | Na defesa, Daniel apontou uma limitação na metodologia antes que qualquer outra pessoa o fizesse. | pointed out=apontou; methodology=metodologia
+The committee appreciated his honesty and asked him to suggest further studies. | A banca valorizou sua honestidade e pediu que sugerisse novos estudos. | committee=banca; further=novos
+Consequently, he passed with distinction and was invited to publish his results. | Consequentemente, foi aprovado com distinção e convidado a publicar seus resultados. | consequently=consequentemente; distinction=distinção
 
-## b2-chk-pro|B2|Chunks: reuniões e negócios|Alinhamentos, prazos e metas
-We need to touch base before the quarterly review. | Precisamos nos alinhar antes da avaliação trimestral. | touch base=alinhar; quarterly=trimestral
-Let's circle back to this once we have the figures. | Vamos retomar isso quando tivermos os números. | circle back=retomar; figures=números
-The proposal was approved, provided that we stay within budget. | A proposta foi aprovada, desde que fiquemos dentro do orçamento. | provided that=desde que; budget=orçamento
-I'd appreciate it if you could keep me in the loop. | Eu agradeceria se você me mantivesse informado. | keep me in the loop=me manter informado
-Our main priority is to meet the deadline without cutting corners. | Nossa prioridade é cumprir o prazo sem fazer nada pela metade. | cutting corners=fazer nas coxas; meet the deadline=cumprir o prazo
-She was promoted after exceeding her targets for two consecutive quarters. | Ela foi promovida depois de superar suas metas por dois trimestres seguidos. | exceeding=superar; targets=metas
+## b2-chk-pro|B2|História: O prazo impossível|Metas, alinhamentos e promoção contados com linguagem de negócios
+Priya's manager asked her to touch base before the quarterly review. | A gerente de Priya pediu que ela se alinhasse antes da avaliação trimestral. | touch base=alinhar; quarterly=trimestral
+During the call, they agreed to circle back once they had the final figures. | Na ligação, combinaram retomar o assunto quando tivessem os números finais. | circle back=retomar; figures=números
+The proposal was approved, provided that the team stayed within budget. | A proposta foi aprovada, desde que a equipe ficasse dentro do orçamento. | provided that=desde que; budget=orçamento
+Priya asked to be kept in the loop, since several departments were involved. | Priya pediu para ser mantida informada, já que vários departamentos estavam envolvidos. | keep in the loop=manter informado; involved=envolvido
+Her main priority was to meet the deadline without cutting corners. | Sua prioridade era cumprir o prazo sem fazer nada pela metade. | meet the deadline=cumprir o prazo; cutting corners=fazer nas coxas
+Despite a few setbacks, the project was delivered two days early. | Apesar de alguns contratempos, o projeto foi entregue dois dias antes. | despite=apesar de; setbacks=contratempos
+As a result, she was promoted after exceeding her targets for two consecutive quarters. | Como resultado, foi promovida depois de superar suas metas por dois trimestres seguidos. | exceeding=superar; targets=metas; consecutive=seguidos
+In her speech, she thanked the team for staying calm under pressure. | No discurso, agradeceu à equipe por manter a calma sob pressão. | speech=discurso; under pressure=sob pressão
 
-## c1-chk-cul|C1|Chunks: crítica cultural|Linguagem de resenhas, ensaios e debates
-The novel is a scathing critique of consumerism, wrapped in dark humor. | O romance é uma crítica ácida ao consumismo, envolta em humor negro. | scathing=ácido; consumerism=consumismo; wrapped in=envolto em
-Despite its modest budget, the film has struck a chord with audiences worldwide. | Apesar do orçamento modesto, o filme tocou o público no mundo todo. | struck a chord=tocou fundo; modest=modesto
-The singer's lyrics are steeped in the folklore of her homeland. | As letras da cantora são impregnadas do folclore de sua terra natal. | steeped in=impregnado de; homeland=terra natal
-It would be a stretch to call the sequel a masterpiece, but it's undeniably gripping. | Seria exagero chamar a sequência de obra-prima, mas é inegavelmente envolvente. | a stretch=exagero; gripping=envolvente
-The festival has become a melting pot of genres, drawing artists from every continent. | O festival virou um caldeirão de gêneros, atraindo artistas de todos os continentes. | melting pot=caldeirão cultural; drawing=atraindo
-Few directors manage to blend spectacle with such genuine emotional depth. | Poucos diretores conseguem unir espetáculo a tamanha profundidade emocional. | blend=combinar; spectacle=espetáculo
+## c1-chk-cul|C1|História: O romance que dividiu a crítica|Reputação e controvérsia contadas com linguagem de resenha
+When the novel appeared, reviewers called it a scathing critique of consumerism, wrapped in dark humor. | Quando o romance saiu, os críticos o chamaram de crítica ácida ao consumismo, envolta em humor negro. | scathing=ácido; consumerism=consumismo; wrapped in=envolto em
+Despite its modest budget, the stage adaptation struck a chord with audiences worldwide. | Apesar do orçamento modesto, a adaptação teatral tocou o público no mundo todo. | modest=modesto; struck a chord=tocou fundo; adaptation=adaptação
+It would be a stretch to call the sequel a masterpiece, yet it remained undeniably gripping. | Seria exagero chamar a sequência de obra-prima, mas ela continuou inegavelmente envolvente. | a stretch=exagero; gripping=envolvente; undeniably=inegavelmente
+The author's prose was steeped in the folklore of her homeland, which gave it a rare authenticity. | A prosa da autora era impregnada do folclore de sua terra natal, o que lhe dava rara autenticidade. | steeped in=impregnado de; homeland=terra natal; authenticity=autenticidade
+Few directors manage to blend spectacle with such genuine emotional depth, but this one did. | Poucos diretores conseguem unir espetáculo a tamanha profundidade emocional, mas este conseguiu. | blend=combinar; spectacle=espetáculo; genuine=genuíno
+Consequently, the festival became a melting pot of genres, drawing artists from every continent. | Consequentemente, o festival virou um caldeirão de gêneros, atraindo artistas de todos os continentes. | melting pot=caldeirão cultural; drawing=atraindo
+Not everyone was convinced; one columnist argued that fame had diluted the work's edge. | Nem todos se convenceram; um colunista argumentou que a fama havia diluído a ousadia da obra. | columnist=colunista; diluted=diluído; edge=ousadia
+Nevertheless, the book remains on syllabuses decades later, which says a great deal. | Mesmo assim, o livro segue nos programas de ensino décadas depois, o que diz muito. | syllabuses=programas de ensino; decades=décadas
 
-## c1-chk-esp|C1|Chunks: narração esportiva|Como se fala de jogos, táticas e superação
-The midfielder dictated the tempo of the match from the opening whistle. | O meio-campista ditou o ritmo da partida desde o apito inicial. | midfielder=meio-campista; dictated=ditou
-Having been written off after the injury, she staged a remarkable comeback. | Dada como acabada depois da lesão, ela fez uma volta por cima notável. | written off=descartada; staged a comeback=voltar por cima
-The club is banking on its academy to produce the next generation of stars. | O clube aposta na sua base para formar a próxima geração de estrelas. | banking on=apostar em; academy=categorias de base
-A controversial penalty tilted the balance in their favor. | Um pênalti controverso pesou a balança a favor deles. | tilted the balance=pesou a balança; penalty=pênalti
-Marathon runners hit the wall when their glycogen reserves run out. | Maratonistas batem na parede quando as reservas de glicogênio acabam. | hit the wall=bater na parede; run out=acabar
-The tournament came down to a gruelling tiebreak that tested both players' nerves. | O torneio foi decidido num desempate exaustivo que testou os nervos dos dois. | gruelling=exaustivo; tiebreak=desempate
+## c1-chk-esp|C1|História: A volta por cima|Lesão, dúvida e retorno contados com linguagem esportiva
+The midfielder had dictated the tempo of every match until a serious injury ended her season. | A meio-campista ditara o ritmo de todas as partidas até uma lesão grave encerrar sua temporada. | midfielder=meio-campista; dictated=ditou; tempo=ritmo
+Having been written off by the press, she quietly began a long rehabilitation. | Dada como acabada pela imprensa, ela começou em silêncio uma longa reabilitação. | written off=descartada; rehabilitation=reabilitação
+Meanwhile, the club kept banking on its academy to produce the next generation of stars. | Enquanto isso, o clube continuava apostando em suas categorias de base para formar a próxima geração de estrelas. | banking on=apostar em; academy=categorias de base
+When she returned, a controversial penalty tilted the balance in their favor during her first match. | Quando voltou, um pênalti controverso pesou a balança a favor deles na primeira partida dela. | controversial=controverso; tilted the balance=pesou a balança
+Marathon training had taught her that runners hit the wall when their glycogen reserves run out. | O treino de maratona lhe ensinara que corredores batem na parede quando as reservas de glicogênio acabam. | hit the wall=bater na parede; run out=acabar; reserves=reservas
+She applied that lesson, pacing herself until the tournament came down to a gruelling tiebreak. | Ela aplicou essa lição, controlando o ritmo até o torneio ser decidido num desempate exaustivo. | pacing herself=controlando o ritmo; gruelling=exaustivo; tiebreak=desempate
+Against expectations, she staged a remarkable comeback and won the deciding point. | Contra as expectativas, ela fez uma volta por cima notável e venceu o ponto decisivo. | staged a comeback=voltar por cima; deciding=decisivo
+Reflecting on it later, she said that being doubted had been the best fuel she could have asked for. | Refletindo depois, ela disse que ser desacreditada fora o melhor combustível que poderia desejar. | doubted=desacreditada; fuel=combustível
 
-## c1-chk-aca|C1|Chunks: escrita acadêmica|Argumentos, ressalvas e metodologia
-The author contends that economic growth cannot be decoupled from environmental damage. | O autor sustenta que o crescimento econômico não pode ser dissociado do dano ambiental. | contends=sustenta; decoupled=dissociado
-This paper seeks to bridge the gap between theory and clinical practice. | Este artigo busca preencher a lacuna entre a teoria e a prática clínica. | bridge the gap=preencher a lacuna; seeks=busca
-The results should be interpreted with caution, given the limited sample. | Os resultados devem ser interpretados com cautela, dada a amostra limitada. | with caution=com cautela; given=dado
-Notwithstanding these limitations, the study offers valuable insights. | Apesar dessas limitações, o estudo oferece percepções valiosas. | notwithstanding=apesar de; insights=percepções
-The committee will scrutinize every aspect of the proposed methodology. | A banca vai examinar minuciosamente cada aspecto da metodologia proposta. | scrutinize=examinar minuciosamente; committee=banca
-Her argument hinges on the assumption that participants answered honestly. | O argumento dela depende da suposição de que os participantes responderam com honestidade. | hinges on=depende de; assumption=suposição
+## c1-chk-aca|C1|História: A revisão que mudou o artigo|Uma publicação científica contada com linguagem acadêmica
+Marta's paper contends that economic growth cannot be decoupled from environmental damage. | O artigo de Marta sustenta que o crescimento econômico não pode ser dissociado do dano ambiental. | contends=sustenta; decoupled=dissociado
+It seeks to bridge the gap between economic theory and real-world policy. | Ele busca preencher a lacuna entre a teoria econômica e a política do mundo real. | bridge the gap=preencher a lacuna; seeks=busca; policy=política pública
+The reviewers told her that the results should be interpreted with caution, given the limited sample. | Os revisores disseram que os resultados deviam ser interpretados com cautela, dada a amostra limitada. | with caution=com cautela; given=dado; limited=limitada
+Notwithstanding these limitations, they acknowledged that the study offers valuable insights. | Apesar dessas limitações, reconheceram que o estudo oferece percepções valiosas. | notwithstanding=apesar de; acknowledged=reconheceu; insights=percepções
+Her argument hinges on the assumption that participants answered honestly, so she added a validity check. | O argumento dela depende da suposição de que os participantes responderam com honestidade, então ela acrescentou uma checagem de validade. | hinges on=depende de; assumption=suposição; validity=validade
+Before the conference, the committee promised to scrutinize every aspect of the proposed methodology. | Antes da conferência, a banca prometeu examinar minuciosamente cada aspecto da metodologia proposta. | scrutinize=examinar minuciosamente; committee=banca
+During the discussion, Marta conceded one point yet defended her central claim with precision. | Durante a discussão, Marta cedeu em um ponto, mas defendeu sua alegação central com precisão. | conceded=cedeu; claim=alegação; precision=precisão
+Ultimately, the journal accepted the revised paper and praised its clarity. | No fim, a revista aceitou o artigo revisado e elogiou sua clareza. | ultimately=no fim; revised=revisado; clarity=clareza
 
-## c1-chk-pro|C1|Chunks: liderança e negociação|Decisões, riscos e mercado
-We're looking to streamline our operations without compromising on quality. | Queremos otimizar nossas operações sem abrir mão da qualidade. | streamline=otimizar; compromising=comprometer
-Let's not jump the gun; we should wait for the full picture before deciding. | Não vamos nos precipitar; devemos esperar o quadro completo antes de decidir. | jump the gun=se precipitar; full picture=quadro completo
-The merger fell through at the eleventh hour due to regulatory concerns. | A fusão fracassou na última hora por questões regulatórias. | fell through=fracassou; eleventh hour=última hora; merger=fusão
-I'd like to flag a potential risk before we move forward. | Gostaria de sinalizar um risco potencial antes de avançarmos. | flag=sinalizar; move forward=avançar
-She has a knack for turning difficult negotiations into win-win outcomes. | Ela tem o dom de transformar negociações difíceis em resultados em que todos ganham. | knack=dom; win-win=ganha-ganha
-Our market share has eroded steadily since a new competitor entered the field. | Nossa fatia de mercado vem diminuindo desde que um novo concorrente entrou no setor. | market share=fatia de mercado; eroded=diminuiu
+## c1-chk-pro|C1|História: A fusão que quase fracassou|Uma negociação de risco contada com linguagem de liderança
+Our company was looking to streamline its operations without compromising on quality. | Nossa empresa queria otimizar suas operações sem abrir mão da qualidade. | streamline=otimizar; compromising=comprometer
+Some executives wanted to jump the gun and announce a merger before the full picture was clear. | Alguns executivos queriam se precipitar e anunciar uma fusão antes de o quadro completo estar claro. | jump the gun=se precipitar; merger=fusão; full picture=quadro completo
+I suggested that we flag a potential risk before moving forward. | Sugeri que sinalizássemos um risco potencial antes de avançar. | flag=sinalizar; move forward=avançar; potential=potencial
+At the eleventh hour, the merger nearly fell through due to regulatory concerns. | Na última hora, a fusão quase fracassou por questões regulatórias. | eleventh hour=última hora; fell through=fracassou; regulatory=regulatório
+Fortunately, our negotiator had a knack for turning difficult talks into win-win outcomes. | Felizmente, nossa negociadora tinha o dom de transformar conversas difíceis em resultados em que todos ganham. | knack=dom; win-win=ganha-ganha; negotiator=negociadora
+Since a new competitor had entered the field, our market share had eroded steadily. | Desde que um novo concorrente entrou no setor, nossa fatia de mercado vinha diminuindo. | market share=fatia de mercado; eroded=diminuiu; competitor=concorrente
+Consequently, the board approved a revised deal that protected jobs and profits. | Consequentemente, o conselho aprovou um acordo revisado que protegeu empregos e lucros. | board=conselho; revised=revisado; profits=lucros
+Looking back, the delay saved us from a costly mistake. | Olhando para trás, o atraso nos poupou de um erro caro. | looking back=olhando para trás; costly=caro; delay=atraso
 
-## c2-chk-cul|C2|Chunks: estética e interpretação|Nuance, ironia e linguagem literária
-The film's ambiguity is precisely what lends it its enduring, haunting quality. | A ambiguidade do filme é justamente o que lhe confere seu caráter duradouro e assombroso. | lends=confere; haunting=assombroso; enduring=duradouro
-One could argue that the poet's reticence is itself a form of eloquence. | Poderia se argumentar que a reticência do poeta é, em si, uma forma de eloquência. | reticence=reticência; eloquence=eloquência
-The exhibition juxtaposes the opulence of the court with the squalor of the streets. | A exposição justapõe a opulência da corte à miséria das ruas. | juxtaposes=justapõe; opulence=opulência; squalor=miséria
-Far from being a mere pastiche, the album reinvents the genre it pays homage to. | Longe de ser mero pastiche, o álbum reinventa o gênero a que presta homenagem. | pastiche=pastiche; pays homage=presta homenagem
-The playwright's biting satire spares neither the clergy nor the aristocracy. | A sátira mordaz do dramaturgo não poupa nem o clero nem a aristocracia. | biting=mordaz; spares=poupa; satire=sátira
-Her prose is so lyrical that even the mundane acquires a quiet grandeur. | A prosa dela é tão lírica que até o banal ganha uma grandeza silenciosa. | prose=prosa; mundane=banal; grandeur=grandeza
+## c2-chk-cul|C2|História: A retrospectiva da poeta|Ambiguidade e legado contados com linguagem literária
+The retrospective opened with a film whose ambiguity is precisely what lends it its enduring, haunting quality. | A retrospectiva abriu com um filme cuja ambiguidade é justamente o que lhe confere seu caráter duradouro e assombroso. | ambiguity=ambiguidade; lends=confere; haunting=assombroso
+One could argue that the poet's reticence was itself a form of eloquence. | Poder-se-ia argumentar que a reticência da poeta era, em si, uma forma de eloquência. | reticence=reticência; eloquence=eloquência
+The exhibition juxtaposed the opulence of the court with the squalor of the streets, leaving visitors uneasy. | A exposição justapôs a opulência da corte à miséria das ruas, deixando os visitantes inquietos. | juxtaposed=justapôs; opulence=opulência; squalor=miséria
+Far from being a mere pastiche, her final album reinvented the genre it paid homage to. | Longe de ser mero pastiche, seu último álbum reinventou o gênero a que prestava homenagem. | pastiche=pastiche; paid homage=prestou homenagem
+Her brother's biting satire for the stage spared neither the clergy nor the aristocracy. | A sátira mordaz do irmão dela para o teatro não poupava nem o clero nem a aristocracia. | biting=mordaz; spared=poupou; clergy=clero
+Even so, critics conceded that her prose was so lyrical that the mundane acquired a quiet grandeur. | Mesmo assim, os críticos admitiram que a prosa dela era tão lírica que o banal ganhava uma grandeza silenciosa. | conceded=admitiu; mundane=banal; grandeur=grandeza
+Whether this was genius or calculated austerity, no one could say with certainty. | Se isso era gênio ou austeridade calculada, ninguém podia dizer com certeza. | austerity=austeridade; calculated=calculado
+What remained beyond dispute was that the work resisted easy conclusions, and that was its lasting power. | O que permanecia fora de disputa era que a obra resistia a conclusões fáceis, e esse era seu poder duradouro. | beyond dispute=fora de disputa; resisted=resistiu; lasting=duradouro
 
-## c2-chk-esp|C2|Chunks: alto rendimento e ética|Pressão, margens mínimas e credibilidade
+## c2-chk-esp|C2|História: O preço da glória|Uma vitória e suas sombras contadas com linguagem de alto rendimento
 Against all odds, the underdogs clinched the title in sudden-death overtime. | Contra todas as probabilidades, os azarões garantiram o título na prorrogação de morte súbita. | against all odds=contra todas as probabilidades; clinched=garantiu
-The veteran's tactical acumen more than compensates for his waning pace. | A perspicácia tática do veterano compensa de sobra a velocidade em declínio. | acumen=perspicácia; waning=em declínio
-Allegations of doping have cast a long shadow over the sport's credibility. | Acusações de doping lançaram uma longa sombra sobre a credibilidade do esporte. | allegations=acusações; cast a shadow=lançar sombra
+The veteran's tactical acumen more than compensated for his waning pace. | A perspicácia tática do veterano compensou de sobra a velocidade em declínio. | acumen=perspicácia; waning=em declínio; compensated=compensou
 The manager's gamble paid off handsomely when the substitute scored a stoppage-time winner. | A aposta do técnico compensou muito quando o reserva fez o gol da vitória nos acréscimos. | gamble=aposta; paid off=compensou; stoppage time=acréscimos
+Yet allegations of doping soon cast a long shadow over the victory. | No entanto, acusações de doping logo lançaram uma longa sombra sobre a vitória. | allegations=acusações; cast a shadow=lançar sombra
 Elite athletes operate on razor-thin margins, where a fraction of a second separates glory from obscurity. | Atletas de elite operam com margens mínimas, em que uma fração de segundo separa a glória do anonimato. | razor-thin=mínimo; obscurity=anonimato
-The federation has been criticized for turning a blind eye to systemic abuse. | A federação foi criticada por fazer vista grossa a abusos sistêmicos. | turning a blind eye=fazer vista grossa; systemic=sistêmico
+The federation was criticized for turning a blind eye to systemic abuse. | A federação foi criticada por fazer vista grossa a abusos sistêmicos. | turning a blind eye=fazer vista grossa; systemic=sistêmico
+Players who had once idolized the sport now questioned whether the sacrifice was worth it. | Jogadores que um dia idolatraram o esporte agora questionavam se o sacrifício valia a pena. | idolized=idolatrou; sacrifice=sacrifício
+Whatever the verdict, the episode forced the sport to confront how much it had been willing to overlook. | Qualquer que fosse o veredito, o episódio forçou o esporte a encarar quanto estivera disposto a ignorar. | verdict=veredito; confront=encarar; overlook=ignorar
 
-## c2-chk-aca|C2|Chunks: crítica e rigor científico|Premissas, causalidade e replicação
-The paper's central thesis is, at best, tenuous, resting as it does on conjecture rather than evidence. | A tese central do artigo é, no máximo, frágil, pois se apoia em conjecturas e não em evidências. | tenuous=frágil; conjecture=conjectura; at best=no máximo
-By interrogating the underlying assumptions, the author exposes a fundamental incoherence in the prevailing paradigm. | Ao questionar as premissas subjacentes, o autor expõe uma incoerência fundamental no paradigma dominante. | underlying=subjacente; incoherence=incoerência; prevailing=dominante
-The correlation, while striking, does not by itself warrant a causal inference. | A correlação, embora impressionante, não justifica por si só uma inferência causal. | warrant=justificar; causal inference=inferência causal
-Scholars remain divided on whether the reforms constituted a rupture or merely a recalibration. | Os estudiosos continuam divididos sobre se as reformas foram uma ruptura ou apenas um reajuste. | rupture=ruptura; recalibration=reajuste
-The dissertation is commendable for its rigour, though its scope is somewhat unwieldy. | A dissertação é louvável pelo rigor, embora seu escopo seja um tanto difícil de manejar. | commendable=louvável; unwieldy=difícil de manejar
-Replication, long neglected, has resurfaced as the linchpin of credible science. | A replicação, por muito tempo negligenciada, ressurgiu como peça central da ciência confiável. | replication=replicação; linchpin=peça central
+## c2-chk-aca|C2|História: A tese frágil|Uma crítica e uma replicação contadas com rigor científico
+The paper's central thesis was, at best, tenuous, resting as it did on conjecture rather than evidence. | A tese central do artigo era, no máximo, frágil, pois se apoiava em conjecturas e não em evidências. | tenuous=frágil; conjecture=conjectura; at best=no máximo
+By interrogating the underlying assumptions, the reviewer exposed a fundamental incoherence in the prevailing paradigm. | Ao questionar as premissas subjacentes, o revisor expôs uma incoerência fundamental no paradigma dominante. | underlying=subjacente; incoherence=incoerência; prevailing=dominante
+The correlation, while striking, did not by itself warrant a causal inference. | A correlação, embora impressionante, não justificava por si só uma inferência causal. | warrant=justificar; causal inference=inferência causal
+Scholars remained divided on whether the reforms constituted a rupture or merely a recalibration. | Os estudiosos continuavam divididos sobre se as reformas constituíam uma ruptura ou apenas um reajuste. | rupture=ruptura; recalibration=reajuste; divided=divididos
+The dissertation was commendable for its rigour, though its scope was somewhat unwieldy. | A dissertação era louvável pelo rigor, embora seu escopo fosse um tanto difícil de manejar. | commendable=louvável; unwieldy=difícil de manejar; rigour=rigor
+Nevertheless, a replication study, long neglected, resurfaced as the linchpin of credible science. | Mesmo assim, um estudo de replicação, por muito tempo negligenciado, ressurgiu como peça central da ciência confiável. | replication=replicação; linchpin=peça central; neglected=negligenciado
+Its authors, having tested the claim independently, found that the effect all but vanished. | Seus autores, tendo testado a alegação de forma independente, constataram que o efeito praticamente desapareceu. | independently=de forma independente; all but=praticamente; vanished=desapareceu
+In the aftermath, the field resolved to prize modest, replicable findings over dazzling ones. | Depois disso, a área resolveu valorizar resultados modestos e replicáveis acima dos deslumbrantes. | aftermath=desdobramento; prize=valorizar; replicable=replicável
 
-## c2-chk-pro|C2|Chunks: governança e diplomacia|Protocolos, concessões e gestão de crise
-Needless to say, any deviation from the agreed protocol will have to be sanctioned at board level. | Nem é preciso dizer que qualquer desvio do protocolo acordado terá de ser autorizado pelo conselho. | deviation=desvio; sanctioned=autorizado; board=conselho
-I'm inclined to think we're being penny-wise and pound-foolish in cutting the training budget. | Tendo a achar que estamos economizando no pouco e perdendo no muito ao cortar o orçamento de treinamento. | penny-wise and pound-foolish=economizar no pouco e perder no muito
+## c2-chk-pro|C2|História: A crise na diretoria|Uma negociação delicada contada com linguagem de governança
+Needless to say, any deviation from the agreed protocol had to be sanctioned at board level. | Nem é preciso dizer que qualquer desvio do protocolo acordado tinha de ser autorizado pelo conselho. | deviation=desvio; sanctioned=autorizado; board=conselho
+Nonetheless, the CFO was inclined to think the firm was being penny-wise and pound-foolish in cutting the training budget. | Ainda assim, o diretor financeiro tendia a achar que a empresa economizava no pouco e perdia no muito ao cortar o orçamento de treinamento. | penny-wise and pound-foolish=economizar no pouco e perder no muito; inclined=inclinado
 The negotiations stalled because neither party was prepared to make the first concession. | As negociações travaram porque nenhuma das partes estava disposta a fazer a primeira concessão. | stalled=travaram; concession=concessão
-It behooves us to scrutinise the fine print before we commit to anything binding. | Cabe a nós examinar as letras miúdas antes de assumir qualquer compromisso vinculante. | behooves=cabe; fine print=letras miúdas; binding=vinculante
+It behooved us to scrutinise the fine print before we committed to anything binding. | Cabia a nós examinar as letras miúdas antes de assumir qualquer compromisso vinculante. | behooved=cabia; fine print=letras miúdas; binding=vinculante
 Her diplomatic finesse defused what could have escalated into a full-blown crisis. | A habilidade diplomática dela desarmou o que poderia ter virado uma crise de grandes proporções. | finesse=habilidade; defused=desarmou; full-blown=de grandes proporções
-Having weathered the downturn, the firm is now poised to capitalise on the recovery. | Tendo superado a recessão, a empresa está pronta para aproveitar a recuperação. | weathered=superou; poised=pronta; capitalise on=aproveitar
+Having weathered the downturn, the firm was poised to capitalise on the recovery. | Tendo superado a recessão, a empresa estava pronta para aproveitar a recuperação. | weathered=superou; poised=pronta; capitalise on=aproveitar
+In retrospect, the board's patience had been vindicated, though not without cost. | Em retrospecto, a paciência do conselho foi justificada, embora não sem custo. | in retrospect=em retrospecto; vindicated=justificada
+The episode left everyone convinced that trust, once frayed, is far costlier to rebuild than to protect. | O episódio deixou todos convencidos de que a confiança, uma vez desgastada, custa muito mais para reconstruir do que para proteger. | frayed=desgastada; costlier=mais cara; rebuild=reconstruir

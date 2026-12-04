@@ -62,7 +62,7 @@
         el('p', null, el('b', { text: 'Você começa no nível ' + level + '. ' }), 'As histórias dos lugares mais importantes para você vêm primeiro.'),
         el('ol', { class: 'sk-list' }, ranked.filter(c => ans.ctx[c.k] > 0).map((c, i) => el('li', { text: (i + 1) + 'º ' + c.ic + ' ' + c.n + ' (' + ['', 'prioridade baixa', 'prioridade média', 'prioridade alta'][ans.ctx[c.k]] + ')' }))),
         el('p', { text: 'Ritmo sugerido: ' + perWeek + ' atividades por semana (cerca de ' + Math.round(ans.minutes / perWeek) + ' minutos cada) e uma conversa de 15 minutos com o instrutor Lorekeeper ' + every + '. Meta: ' + ans.months + ' meses.' }),
-        el('p', { class: 'mini', text: 'Para concluir o curso, todas as 12 ligações da trilha “Falando com Alex” são obrigatórias.', en: 'To finish the course, all 12 calls in “Talking with Alex” are required.' }),
+        el('p', { class: 'mini', text: 'Para concluir o curso, todas as 12 ligações da trilha “Fala Comigo!” são obrigatórias.', en: 'To finish the course, all 12 calls in “Fala Comigo!” are required.' }),
         el('div', { class: 'actions' }, calLink()))
       const start = () => { A().saveOnb({ ctx: ans.ctx, level, minutes: ans.minutes, months: ans.months, plan, at: Date.now() }); done(); };
       const startBtn = el('button', { class: 'primary', type: 'button', onclick: start }, 'Start my plan', el('small', { class: 'pt', text: 'Começar meu plano' }));
@@ -77,12 +77,12 @@
     const o = onb(), P = A().P(), c = course();
     const box = el('div', { class: 'card plancard' });
     if (!o) box.append(el('b', { text: '🧭 Monte seu plano de estudos', en: '🧭 Build your study plan' }), el('p', { class: 'mini', text: 'Responda 3 perguntas e a plataforma escolhe a sequência certa para você.', en: 'Answer 3 questions and the platform picks the right order for you.' }), el('button', { class: 'primary', type: 'button', text: 'Responder agora', onclick: () => A().showView('onb') }));
-    else box.append(el('b', { text: '🧭 Seu plano · nível ' + effLevel() }), el('p', { class: 'mini', text: 'Prioridade: ' + CTX.filter(x => (o.ctx[x.k] || 0) >= 2).map(x => x.ic + ' ' + x.n).join(', ') + '.' }), el('div', { class: 'actions' }, calLink('📅 Agendar aula de 15 min'), el('button', { class: 'ghost', type: 'button', text: 'Refazer o questionário', onclick: () => A().showView('onb') }), el('button', { class: 'ghost', type: 'button', text: '🚀 Teste de nivelamento', onclick: () => A().showView('place') })));
+    else box.append(el('b', { text: '🧭 Seu plano · nível ' + effLevel() }), (CTX.some(x => (o.ctx[x.k] || 0) >= 2) ? el('p', { class: 'mini', text: 'Prioridade: ' + CTX.filter(x => (o.ctx[x.k] || 0) >= 2).map(x => x.ic + ' ' + x.n).join(', ') + '.' }) : ''), el('div', { class: 'actions' }, calLink('📅 Agendar aula de 15 min'), el('button', { class: 'ghost', type: 'button', text: 'Refazer o questionário', onclick: () => A().showView('onb') }), el('button', { class: 'ghost', type: 'button', text: '🚀 Teste de nivelamento', onclick: () => A().showView('place') })));
     root.append(box);
     if (A().uid() && !A().acct.contactDone && o && window.ACC2) window.ACC2.contactForm(root);
     if (window.ACC2) window.ACC2.tour(root);
     const need = el('div', { class: 'card ' + (c.done ? 'ok' : '') }, el('b', { text: c.done ? '🎓 Curso concluído! Parabéns!' : '🎯 Para concluir o curso', en: c.done ? '🎓 Course complete! Congratulations!' : '🎯 To finish the course' }),
-      el('p', { class: 'mini', text: c.done ? 'Você terminou as frases e as 12 ligações com o Alex.' : 'Frases de nível: ' + c.sd + '/' + c.st + '. Ligações com o Alex: ' + c.ad + '/' + c.at + ' (obrigatório).', en: c.done ? 'You finished the sentences and all 12 calls with Alex.' : 'Level sentences: ' + c.sd + '/' + c.st + '. Calls with Alex: ' + c.ad + '/' + c.at + ' (required).' }));
+      el('p', { class: 'mini', text: c.done ? 'Você terminou as frases e as 12 ligações do Fala Comigo!.' : 'Frases de nível: ' + c.sd + '/' + c.st + '. Ligações do Fala Comigo!: ' + c.ad + '/' + c.at + ' (obrigatório).', en: c.done ? 'You finished the sentences and all 12 calls in Fala Comigo!.' : 'Level sentences: ' + c.sd + '/' + c.st + '. Fala Comigo! calls: ' + c.ad + '/' + c.at + ' (required).' }));
     root.append(need);
   }
   function course() {

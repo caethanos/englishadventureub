@@ -49,5 +49,5 @@ Cada atividade concluída entra na trilha geral. Banco: migração `202612030000
 - Questionário inicial (`js/journey.js`): prioridade por contexto (família, escola, acadêmico, trabalho), nível estimado, tempo semanal. Gera a sequência das trilhas e o ritmo, com link de agendamento do instrutor.
 - Histórias da vida real A1/A2/B1 por contexto (`*-hist-*` em `tools/content.src.txt`).
 - Roleplay: escrever em português (3 parágrafos, 150 palavras), traduzir, ouvir em 5 sotaques, digitar, gravar, lacunas e feedback. Tradução automática usa o tradutor do navegador (Chrome); sem ele o aluno cola a tradução.
-- Falando com Alex: 12 roteiros (`tools/skills_c.py`). Obrigatória para concluir o curso.
+- Fala Comigo!: 12 roteiros (`tools/skills_c.py`). Obrigatória para concluir o curso.
 - Nivelamento: 4 seções de 8 min (leitura, escuta, escrita, fala), 70% em cada para subir de nível (`tools/skills_d.py`).

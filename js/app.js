@@ -25,7 +25,10 @@
   const pct = x => Math.round(x * 100) + '%';
   const say = t => { const l = $('live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); };
 
-  const PASS = 0.9;
+  const PASS = 0.9, HARD = { B2: 0.93, C1: 0.95, C2: 0.97 };
+  // B2 em diante: o texto fica escondido (ditado) e a nota exigida é maior
+  const hideNow = () => !!(item && HARD[item.track.level]) || !!P.prefs.hide;
+  const passFor = () => (item && HARD[item.track.level]) || PASS;
   const ACC = [
     { k: 'US', lang: 'en-US', name: 'Americano', en: 'American', f: '🇺🇸' }, { k: 'UK', lang: 'en-GB', name: 'Britânico', en: 'British', f: '🇬🇧' },
     { k: 'AU', lang: 'en-AU', name: 'Australiano', en: 'Australian', f: '🇦🇺' }, { k: 'ZA', lang: 'en-ZA', name: 'Sul-africano', en: 'South African', f: '🇿🇦' },
@@ -194,10 +197,10 @@
     });
   }
   function applyHide() {
-    const hide = !!P.prefs.hide;
-    $('hide').checked = hide;
+    const hide = hideNow();
+    $('hide').checked = hide; $('hide').disabled = !!(item && HARD[item.track.level]);
     $('textblock').hidden = hide && !checked;
-    $('hiddennote').hidden = !(hide && !checked);
+    $('hiddennote').hidden = !(hide && !checked); if (item && HARD[item.track.level]) $('hiddennote').textContent = 'Dictation mode: the text is hidden and you need ' + Math.round(HARD[item.track.level] * 100) + '%. Listen and type what you hear. / Modo ditado: o texto fica escondido e você precisa de ' + Math.round(HARD[item.track.level] * 100) + '%.';
     $('strip').hidden = !(hide || checked);
   }
   function renderStrip(ops) {
@@ -225,7 +228,7 @@
   function wordIndexAt(ci) { let w = 0; for (let i = 0; i < starts.length; i++) if (starts[i] <= ci) w = i; return w; }
   function markSpeaking(i) {
     document.querySelectorAll('#sentence .w').forEach((b, k) => b.classList.toggle('on', k === i));
-    if (!checked && P.prefs.hide) [...$('strip').children].forEach((t, k) => t.classList.toggle('speaking', k === i));
+    if (!checked && hideNow()) [...$('strip').children].forEach((t, k) => t.classList.toggle('speaking', k === i));
   }
   function playCurrent() {
     speak(item.en, accentObj(), P.prefs.speed, { word: ci => markSpeaking(wordIndexAt(ci)), end: () => markSpeaking(-1) });
@@ -234,7 +237,7 @@
     if (checked) { if (!$('next').hidden) goNext(); return; }
     const U = norm($('inp').value).split(' ').filter(Boolean);
     if (!U.length) { say('Digite a frase antes de verificar.'); $('inp').focus(); return; }
-    const T = norm(item.en).split(' '), r = align(T, U), pass = r.acc >= PASS, hidden = !!P.prefs.hide;
+    const T = norm(item.en).split(' '), r = align(T, U), pass = r.acc >= passFor(), hidden = hideNow();
     const missed = r.ops.filter(o => o.k === 'wrong' || o.k === 'missing').map(o => o.t);
     recordAttempt(item.id, r.acc, hintsUsed, hidden, $('inp').value, missed);
     // revela o texto e as palavras coloridas
@@ -265,9 +268,9 @@
     if (i >= T.length) { say('A frase já está completa. Clique em Verificar.'); return; }
     hint = hint.i === i ? { i, n: Math.min(hint.n + 1, T[i].length) } : { i, n: 1 };
     hintsUsed++;
-    if (P.prefs.hide) { $('strip').hidden = false; renderStrip(); }
+    if (hideNow()) { $('strip').hidden = false; renderStrip(); }
     say('Dica: a palavra ' + (i + 1) + ' começa com ' + T[i].slice(0, hint.n));
-    if (!P.prefs.hide) $('wordinfo').textContent = 'Dica: a palavra ' + (i + 1) + ' começa com “' + T[i].slice(0, hint.n) + '”.';
+    if (!hideNow()) $('wordinfo').textContent = 'Dica: a palavra ' + (i + 1) + ' começa com “' + T[i].slice(0, hint.n) + '”.';
   }
 
   /* ---------- gravar tentativa (local + banco) ---------- */
@@ -287,7 +290,7 @@
   function recordAttempt(sid, acc, hints, hidden, typed, missed) {
     const pr = P.prog[sid] = P.prog[sid] || { att: 0, best: 0, last: 0, done: false, blind: false };
     pr.att++; pr.best = Math.max(pr.best, acc); pr.last = acc;
-    if (acc >= PASS) { pr.done = true; if (hidden) pr.blind = true; }
+    if (acc >= passFor()) { pr.done = true; if (hidden) pr.blind = true; }
     P.attempts.unshift({ t: Date.now(), sid, acc, accent: accentObj().k, hints, hidden });
     if (P.attempts.length > 400) P.attempts.length = 400;
     missed.forEach(w => { P.missed[w] = (P.missed[w] || 0) + 1; });
@@ -559,12 +562,15 @@
     updateVoiceNote();
   }
   function showView(v) {
+    if (v === 'place' && mode !== 'user') { window.NFX.loginModal('Level test'); return; }
+    closeDrawer();
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
     ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place', 'teach'].forEach(x => { $('v-' + x).hidden = (x !== v); });
-    if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home' && window.SKUI) { window.SKUI.home($('home-root'), displayName().split(' ')[0]); window.JRN.homeExtra($('home-root')); }
+    if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home') window.NFX.home($('home-root'));
     if (v === 'onb') window.JRN.onboard($('onb-root'), () => { renderSide(); showView('home'); });
     if (v === 'teach' && ACCT.instructor) window.ACC2.teacher($('teach-root'));
-    if (v === 'place') window.JRN.placement($('place-root')); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
+    if (v === 'place') window.JRN.placement($('place-root'));
+    if (v === 'prog') window.NFX.radarInto($('radar-slot')); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
   }
 
   /* ---------- login e carregamento ---------- */
@@ -580,6 +586,13 @@
   }
   async function signOut() { if (sb) await sb.auth.signOut(); user = null; showGate(); }
 
+  function nextTrackToDo() {
+    for (const t of window.JRN.order(DATA.tracks.filter(openTrack))) if (trackStat(t).done < t.sentences.length) return t;
+    return null;
+  }
+  function openSentenceTrack(id) { const t = DATA.tracks.find(x => x.id === id); if (!t || !openTrack(t)) return; userActed = true; showView('study'); loadSentence(firstOpen(t).id, true); persistPrefs(); }
+  const closeDrawer = () => { const sd = document.querySelector('aside.side'); if (sd) sd.classList.remove('open'); const bg = $('drawer-bg'); if (bg) bg.hidden = true; };
+  function toggleDrawer() { const sd = document.querySelector('aside.side'), on = !sd.classList.contains('open'); sd.classList.toggle('open', on); $('drawer-bg').hidden = !on; if (on) renderSide(); }
   function enterApp() {
     $('gate').hidden = true; $('app').hidden = false;
     $('btn-out').hidden = mode !== 'user'; $('btn-in').hidden = mode === 'user'; $('tab-teach').hidden = !ACCT.instructor;
@@ -637,7 +650,7 @@
     $('play').onclick = () => { userActed = true; playCurrent(); };
     $('check').onclick = verify; $('hint').onclick = giveHint; $('skip').onclick = goNext; $('next').onclick = goNext;
     $('hide').onchange = e => { P.prefs.hide = e.target.checked; try { localStorage.setItem('eaub-hide', e.target.checked ? '1' : '0'); } catch (x) { /* ok */ } persistPrefs(); applyHide(); renderStrip(); };
-    $('inp').addEventListener('input', () => { if (!checked) { hint.i = -1; if (P.prefs.hide) renderStrip(); } });
+    $('inp').addEventListener('input', () => { if (!checked) { hint.i = -1; if (hideNow()) renderStrip(); } });
     $('inp').addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); playCurrent(); }
       else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); verify(); }
@@ -654,6 +667,7 @@
     $('fs-minus').onclick = () => { zoom = Math.max(0.95, +(zoom - 0.12).toFixed(2)); applyLook(); };
     $('theme').onclick = () => { th = th === 'dark' ? 'light' : 'dark'; applyLook(); };
     document.querySelectorAll('nav.tabs button').forEach(b => { b.onclick = () => showView(b.dataset.v); });
+    $('menu-btn').onclick = toggleDrawer; $('drawer-bg').onclick = closeDrawer; document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
     document.addEventListener('pointerdown', () => { userActed = true; }, { once: true });
     document.addEventListener('keydown', () => { userActed = true; }, { once: true });
     if (synth) synth.onvoiceschanged = updateVoiceNote;
@@ -739,7 +753,7 @@
     translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, rpc: (n, a) => sb.rpc(n, a), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
-    data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack: () => { showView('study'); }, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
+    data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
     allWords: () => { const m = new Set(); ALL.forEach(s => s.w.forEach(w => m.add(w))); return m; }
   };
   document.querySelectorAll('[data-en]').forEach(n => bi(n, n.dataset.en, n.textContent.trim().replace(/^[^\p{L}]+/u, '')));

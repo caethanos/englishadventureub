@@ -1,0 +1,124 @@
+/* Tela inicial estilo vitrine: destaque do que fazer agora, radar de progresso e fileiras rolantes. */
+(function () {
+  'use strict';
+  const A = () => window.EAUB, el = (...a) => A().el(...a);
+  const pt = t => el('small', { class: 'pt', text: t });
+  const HUE = { roleplay: 330, alex: 8, vocab: 200, listen: 170, write: 45, speak: 275, cert: 220, gringo: 120, neuro: 300, exam: 20, hang: 350, cul: 285, esp: 150, aca: 215, pro: 30, fam: 340, esc: 55, geral: 195 };
+  const LOCKED_SKILLS = ['roleplay', 'alex'];
+  const isGuest = () => !A().uid();
+  const sk = () => A().data().tracks, st = () => A().content().tracks;
+
+  const sentStat = t => { const P = A().P(); const done = t.sentences.filter(s => P.prog[s.id] && P.prog[s.id].done).length; return { done, total: t.sentences.length }; };
+  const skillStat = t => { const P = A().P(); return { done: t.items.filter(i => P.skill[i.id] && P.skill[i.id].done).length, total: t.items.length }; };
+  const frac = x => (x.total ? x.done / x.total : 0);
+
+  /* ---------- modal simples ---------- */
+  function modal(title, body, actions) {
+    const bg = el('div', { class: 'modal-bg', role: 'dialog', 'aria-modal': 'true' }), box = el('div', { class: 'modal' });
+    const close = () => bg.remove();
+    box.append(el('h2', { class: 'sk-h' }, ...title), ...body, el('div', { class: 'actions' }, ...actions(close), el('button', { class: 'ghost small', type: 'button', onclick: close }, 'Close', pt('Fechar'))));
+    bg.append(box); bg.onclick = e => { if (e.target === bg) close(); }; document.body.append(bg);
+    const f = box.querySelector('button'); if (f) f.focus(); return close;
+  }
+  function loginModal(what) {
+    modal([what, pt('Entre para liberar')], [el('p', { text: 'Entre com sua conta Google para liberar esta atividade e guardar seu progresso.', en: 'Sign in with Google to unlock this activity and save your progress.' })],
+      () => [el('button', { class: 'primary', type: 'button', onclick: () => A().signIn() }, 'Sign in with Google', pt('Entrar com Google'))]);
+  }
+  function levelModal(level) {
+    modal(['Level ' + level, pt('Nível ' + level)], [el('p', { text: 'Quer pular de etapa? Faça o teste de nivelamento ou libere tudo com o acesso premium.', en: 'Want to skip ahead? Take the placement test or unlock everything with premium access.' })],
+      close => [el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().showView('place'); } }, 'Take the placement test', pt('Fazer o teste de nivelamento')),
+        A().acct.premium === 'requested' ? el('p', { class: 'note', text: 'Pedido de premium enviado. Seu instrutor vai entrar em contato.', en: 'Premium request sent. Your instructor will contact you.' })
+          : el('button', { class: 'ghost', type: 'button', onclick: async e => { e.target.disabled = true; const { error } = await A().rpc('request_premium'); if (!error) A().acct.premium = 'requested'; close(); A().showView('home'); } }, '⭐ Activate premium access', pt('Ativar acesso premium'))]);
+  }
+
+  /* ---------- cartão ---------- */
+  function card(o) {
+    const hue = HUE[o.hue] != null ? HUE[o.hue] : 200;
+    const b = el('button', { class: 'poster' + (o.locked ? ' locked' : '') + (o.required ? ' req' : ''), type: 'button', style: '--h:' + hue, onclick: o.onclick, 'aria-label': (o.locked ? 'Locked: ' : '') + o.title },
+      el('span', { class: 'p-ic', 'aria-hidden': 'true', text: o.locked ? '🔒' : o.icon }),
+      o.chip ? el('span', { class: 'p-chip', text: o.chip }) : null,
+      el('span', { class: 'p-t', text: o.title }),
+      el('span', { class: 'p-s', text: o.sub || '' }));
+    if (o.frac != null && !o.locked) { const m = el('span', { class: 'p-bar' }, el('i')); m.firstChild.style.width = Math.round(o.frac * 100) + '%'; b.append(m); }
+    return b;
+  }
+  function row(en, ptt, cards, id) {
+    const r = el('section', { class: 'nrow', 'aria-label': en });
+    const track = el('div', { class: 'nscroll' }, cards);
+    const go = d => track.scrollBy({ left: d * track.clientWidth * 0.8, behavior: 'smooth' });
+    r.append(el('div', { class: 'nrow-h' }, el('h2', null, en, pt(ptt)), el('div', { class: 'narrows' }, el('button', { type: 'button', 'aria-label': 'Previous', onclick: () => go(-1) }, '‹'), el('button', { type: 'button', 'aria-label': 'Next', onclick: () => go(1) }, '›'))), track);
+    if (id) r.id = id; return r;
+  }
+
+  /* ---------- radar ---------- */
+  function radarData() {
+    const by = k => sk().find(t => t.kind === k), f = k => (by(k) ? frac(skillStat(by(k))) : 0), o = A().overall();
+    return [['Vocabulary', 'Vocabulário', f('vocab')], ['Listening', 'Escuta', f('listen')], ['Typing', 'Digitação', o.st ? o.sd / o.st : 0], ['Writing', 'Escrita', f('write')], ['Speaking', 'Fala', f('speak')], ['Real calls', 'Ligações', f('alex')]];
+  }
+  function radar(size) {
+    const D = radarData(), n = D.length, c = size / 2, R = size * 0.34, ns = 'http://www.w3.org/2000/svg';
+    const mk = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const svg = mk('svg', { viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': 'Progress radar: ' + D.map(d => d[0] + ' ' + Math.round(d[2] * 100) + '%').join(', '), class: 'radar' });
+    const pt2 = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [c + Math.cos(a) * r, c + Math.sin(a) * r]; };
+    [0.25, 0.5, 0.75, 1].forEach(g => svg.append(mk('polygon', { points: D.map((_, i) => pt2(i, R * g).join(',')).join(' '), class: 'rd-grid' })));
+    D.forEach((_, i) => { const [x, y] = pt2(i, R); svg.append(mk('line', { x1: c, y1: c, x2: x, y2: y, class: 'rd-grid' })); });
+    svg.append(mk('polygon', { points: D.map((d, i) => pt2(i, R * Math.max(0.03, d[2])).join(',')).join(' '), class: 'rd-area' }));
+    D.forEach((d, i) => { const [x, y] = pt2(i, R * Math.max(0.03, d[2])); svg.append(mk('circle', { cx: x, cy: y, r: 4, class: 'rd-dot' })); const [lx, ly] = pt2(i, R + 26); const t = mk('text', { x: lx, y: ly, class: 'rd-lab', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = d[0]; svg.append(t); });
+    return svg;
+  }
+  function radarCard() {
+    const D = radarData();
+    return el('div', { class: 'card radarcard' }, el('h2', { class: 'sk-h' }, 'My progress', pt('Meu progresso')), radar(300),
+      el('ul', { class: 'rd-leg' }, D.map(d => el('li', null, el('b', { text: Math.round(d[2] * 100) + '%' }), ' ' + d[0], pt(d[1])))));
+  }
+  function radarInto(slot) { if (!slot) return; slot.textContent = ''; slot.append(radarCard()); }
+
+  /* ---------- o que fazer agora ---------- */
+  function todo() {
+    const list = [], P = A().P(), g = isGuest(), c = window.JRN.course();
+    if (!P.prefs.onb) list.push({ icon: '🧭', title: 'Build your plan', sub: 'Monte seu plano · 3 perguntas', chip: 'Start here', hue: 'geral', required: true, onclick: () => A().showView('onb') });
+    if (!g && !A().acct.contactDone && P.prefs.onb) list.push({ icon: '📇', title: 'Save your contact', sub: 'Salve seu contato para o instrutor', chip: 'Required', hue: 'pro', required: true, onclick: () => document.querySelector('.contact') && document.querySelector('.contact').scrollIntoView({ behavior: 'smooth' }) });
+    const next = A().nextTrackToDo && A().nextTrackToDo();
+    if (next) { const s = sentStat(next); list.push({ icon: '📖', title: next.title, sub: next.level + ' · ' + s.done + '/' + s.total, chip: window.JRN.isPriority(next) ? '⭐ Priority' : 'Next', hue: next.ctx, frac: frac(s), required: true, onclick: () => A().openSentenceTrack(next.id) }); }
+    const alex = sk().find(t => t.kind === 'alex');
+    if (alex && c.ad < c.at) { const s = skillStat(alex); list.push({ icon: '📞', title: 'Fala Comigo!', sub: s.done + '/' + s.total + ' calls · required', chip: 'Required', hue: 'alex', frac: frac(s), locked: g, required: true, onclick: () => g ? loginModal('Fala Comigo!') : window.SKUI.open(alex.id) }); }
+    return list;
+  }
+
+  function home(root) {
+    root.textContent = ''; root.classList.add('nfx');
+    const P = A().P(), name = (A().displayName ? A().displayName() : '').split(' ')[0], g = isGuest();
+    const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening', greetPt = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+    const list = todo(), first = list[0];
+    const hero = el('section', { class: 'hero', style: '--h:' + (first && HUE[first.hue] != null ? HUE[first.hue] : 200) });
+    hero.append(el('p', { class: 'hero-hi' }, greet + (name && name !== 'aluno' ? ', ' + name : '') + '! 👋', pt(greetPt + '!')));
+    if (first) {
+      hero.append(el('div', { class: 'hero-tag', text: first.chip }), el('h1', { class: 'hero-t', text: first.title }), el('p', { class: 'hero-s', text: first.sub }),
+        el('div', { class: 'actions' }, el('button', { class: 'primary big', type: 'button', onclick: first.onclick }, '▶ ' + (first.frac ? 'Continue' : 'Start'), pt(first.frac ? 'Continuar' : 'Começar')), el('button', { class: 'ghost', type: 'button', onclick: () => document.getElementById('nfx-rows').scrollIntoView({ behavior: 'smooth' }) }, 'Browse everything', pt('Ver tudo'))));
+    } else hero.append(el('h1', { class: 'hero-t' }, 'You are all caught up! 🎉', pt('Você está em dia!')), el('p', { class: 'hero-s', text: 'Escolha qualquer trilha abaixo ou faça o teste de nivelamento.' }));
+    root.append(hero);
+    const extra = el('div', { class: 'nfx-extra' }); window.JRN.homeExtra(extra);
+    root.append(el('div', { class: 'nfx-two' }, el('div', null, extra), radarCard()));
+    if (list.length > 1 || (list.length === 1 && false)) root.append(row('Required for you', 'Obrigatórias para você', list.map(card), 'nfx-req'));
+    const rows = el('div', { id: 'nfx-rows' }); root.append(rows);
+
+    // continuar de onde parou
+    // plano do aluno
+    const open = st().filter(t => A().levelAccess(t.level) === 'open');
+    const plan = window.JRN.order(open).slice(0, 10).map(t => { const s = sentStat(t); return card({ icon: { cul: '🎭', esp: '⚽', aca: '🎓', pro: '💼', familia: '🏠', escola: '🏫', academico: '🎓', profissional: '💼' }[t.ctx] || '📖', title: t.title.replace(/^História: |^Chunks: /, ''), sub: t.level + ' · ' + s.done + '/' + s.total, hue: t.ctx === 'cultura' ? 'cul' : t.ctx === 'esporte' ? 'esp' : t.ctx === 'academico' ? 'aca' : t.ctx === 'profissional' ? 'pro' : t.ctx === 'familia' ? 'fam' : t.ctx === 'escola' ? 'esc' : 'geral', frac: frac(s), chip: window.JRN.isPriority(t) ? '⭐' : (s.done === s.total ? '✓' : ''), onclick: () => A().openSentenceTrack(t.id) }); });
+    if (plan.length) rows.append(row('Your plan', 'Seu plano', plan));
+    // habilidades
+    const skills = sk().map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return card({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total + ' · ' + window.SKUI.KIND[t.kind], hue: t.kind, frac: frac(s), locked: lock, required: !!t.required, chip: t.required ? 'Required' : '', onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
+    rows.append(row('Skill tracks', 'Trilhas de habilidade', skills));
+    // níveis
+    A().LV_ORDER.forEach(L => {
+      const acc = A().levelAccess(L), tracks = st().filter(t => t.level === L);
+      if (!tracks.length) return;
+      const cs = tracks.map(t => { const s = sentStat(t), lock = acc !== 'open'; return card({ icon: { cultura: '🎭', esporte: '⚽', academico: '🎓', profissional: '💼', familia: '🏠', escola: '🏫' }[t.ctx] || '📖', title: t.title.replace(/^História: |^Chunks: /, ''), sub: s.done + '/' + s.total + ' sentences', hue: t.ctx === 'cultura' ? 'cul' : t.ctx === 'esporte' ? 'esp' : t.ctx === 'academico' ? 'aca' : t.ctx === 'profissional' ? 'pro' : t.ctx === 'familia' ? 'fam' : t.ctx === 'escola' ? 'esc' : 'geral', frac: frac(s), locked: lock, onclick: () => lock ? (isGuest() ? loginModal('Level ' + L) : levelModal(L)) : A().openSentenceTrack(t.id) }); });
+      rows.append(row('Level ' + L + (acc === 'open' ? '' : ' · Premium'), 'Nível ' + L + (acc === 'open' ? '' : ' · Premium'), cs));
+    });
+    // teste de nível
+    rows.append(row('Level test', 'Teste de nivelamento', [card({ icon: '🚀', title: 'Skip ahead', sub: 'Pular de etapa · 32 min · 4 skills', hue: 'exam', locked: g, chip: 'Test', onclick: () => g ? loginModal('Level test') : A().showView('place') })]));
+  }
+  window.NFX = { home, radarInto, modal, loginModal };
+})();
