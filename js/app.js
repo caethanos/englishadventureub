@@ -689,7 +689,8 @@
         if (st === 429) return { error: 'Muitas traduções em pouco tempo. Espere um minuto e tente de novo.' };
         if (st === 413) return { error: 'O texto é grande demais. Divida em partes menores.', code: 'long' };
         if (error.name === 'FunctionsFetchError') return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' };
-        return { error: 'Não foi possível traduzir agora. Tente de novo em instantes.' };
+        let msg = ''; try { const j = await error.context.json(); msg = j && j.error ? String(j.error).slice(0, 160) : ''; } catch (x) { /* ok */ }
+        return { error: 'Não foi possível traduzir agora.' + (msg ? ' Motivo: ' + msg : ' Tente de novo em instantes.') };
       }
       if (data && data.error) return { error: String(data.error).slice(0, 200) };
       if (!data || typeof data.translation !== 'string' || !data.translation.trim()) return { error: 'O serviço de tradução respondeu vazio. Isso costuma ser problema na chave ou na cota do Gemini, no painel do Supabase.' };
