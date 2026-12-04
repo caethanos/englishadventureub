@@ -2,6 +2,8 @@ import json, sys
 sys.path.insert(0, 'tools')
 from skills_a import LISTEN, WRITE, SPEAK, GRINGO, HANG
 from skills_b import CERT, NEURO, EXAMS
+from skills_c import ALEX
+from skills_d import PLACE, ROLE
 tr = json.load(open('content/tracks.json', encoding='utf-8'))
 words = {}
 for t in tr['tracks']:
@@ -28,10 +30,12 @@ tracks = [
  {"id": "k-gringo", "kind": "gringo", "title": "Entendendo Gringos", "desc": "Gírias, contrações da fala e sotaques que não aparecem nos livros.", "items": gr},
  {"id": "k-neuro", "kind": "neuro", "title": "Neurociência do Aprendizado", "desc": "Como estudar para lembrar por mais tempo.", "items": NEURO},
  {"id": "k-exam", "kind": "exam", "title": "Simulados de Exames", "desc": "Provas com tempo e nota, no estilo dos exames oficiais.", "items": EXAMS},
+ {"id": "k-role", "kind": "roleplay", "title": "Roleplay", "desc": "Escreva em português, veja em inglês, ouça nos sotaques, digite e fale.", "items": ROLE},
+ {"id": "k-alex", "kind": "alex", "title": "Falando com Alex", "desc": "12 ligações para resolver problemas de compra. Obrigatória para concluir o curso.", "required": True, "items": ALEX},
  {"id": "k-hang", "kind": "hang", "title": "Resenha com a Galera", "desc": "Conversas de amigos: ouça, escolha um papel e responda.", "items": HANG, "soon": "Em breve: sala para conversar com outros alunos."},
 ]
 for t in tracks:
     for it in t['items']:
         it['track'] = t['id']
-json.dump({"level": "A1", "tracks": tracks}, open('content/skills.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({"level": "A1", "place": PLACE, "tracks": tracks}, open('content/skills.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 for t in tracks: print(t['id'], len(t['items']))

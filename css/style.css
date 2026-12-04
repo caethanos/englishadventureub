@@ -222,3 +222,14 @@ button{min-height:44px}
 .track .ic{margin-right:6px}
 .opt,.ghost,.primary{font-size:1.05rem}
 .opts{max-width:680px}
+
+/* jornada */
+.qrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:10px 0}.qrow>b{min-width:170px}
+.cando{display:flex;gap:10px;align-items:flex-start;margin:10px 0;line-height:1.4}.cando input{width:22px;height:22px;margin-top:2px}
+.plan{margin-top:14px}.plancard{margin-bottom:0}.card.ok{border-color:var(--ok)}
+.calbtn{display:inline-flex;align-items:center;text-decoration:none;color:var(--text)}
+.rp-nav button[disabled]{opacity:.5}.para{border-top:1px solid var(--line);padding:12px 0}
+.ital{font-style:italic}.expl{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.cloze{line-height:2.4;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap}
+.gap{background:var(--panel);border:2px solid var(--accent);border-radius:8px;padding:2px 8px;font-size:1rem;margin:0 2px;text-align:center}.gap.okg{border-color:var(--ok)}.gap.badg{border-color:var(--bad)}
+.phonebar{background:var(--panel2);border-radius:12px;padding:10px 14px}.lore{margin-top:12px;border-color:var(--accent)}

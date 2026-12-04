@@ -380,3 +380,99 @@ I prefer tea to coffee because coffee makes me nervous. | Eu prefiro chá a caf�
 She wants to become a pilot, but she is afraid of heights. | Ela quer se tornar piloto, mas tem medo de altura. | become=tornar-se; pilot=piloto; afraid=com medo; heights=altura
 Do you agree with me, or do you have a different idea? | Você concorda comigo, ou tem uma ideia diferente? | agree=concordar; different=diferente; idea=ideia
 Tomorrow I must wake up early, so I will go to bed now. | Amanhã eu preciso acordar cedo, então vou para a cama agora. | must=precisar/dever
+
+## a1-hist-fam|A1|História: Domingo em família|Vocabulário da vida em casa, com a família
+My family lives in a small house near the park. | Minha família mora em uma casa pequena perto do parque. | family=família; house=casa; near=perto de
+On Sunday, my grandmother cooks rice, beans and chicken. | No domingo, minha avó cozinha arroz, feijão e frango. | grandmother=avó; cooks=cozinha
+My father washes the car and my brother helps him. | Meu pai lava o carro e meu irmão ajuda ele. | washes=lava; helps=ajuda
+I set the table and my mother brings the juice. | Eu arrumo a mesa e minha mãe traz o suco. | set the table=arrumar a mesa; brings=traz
+We eat together and we talk about the week. | Nós comemos juntos e conversamos sobre a semana. | together=juntos; talk=conversar
+After lunch, I wash the dishes and then we watch a movie. | Depois do almoço, eu lavo a louça e depois assistimos a um filme. | dishes=louça; watch=assistir
+
+## a1-hist-esc|A1|História: Meu primeiro dia na escola|Vocabulário da sala de aula e dos colegas
+Today is my first day at a new school. | Hoje é meu primeiro dia em uma escola nova. | new=novo; first=primeiro
+The teacher says, "Good morning, class." | A professora diz: "Bom dia, turma." | teacher=professor(a); class=turma
+My desk is next to the window. | Minha carteira fica ao lado da janela. | desk=carteira; window=janela
+I open my notebook and write my name. | Eu abro meu caderno e escrevo meu nome. | notebook=caderno; write=escrever
+At break time, a girl asks, "Do you want to play?" | No recreio, uma menina pergunta: "Você quer brincar?" | break time=recreio; play=brincar
+Now I have a new friend and I am not afraid. | Agora tenho uma nova amiga e não tenho medo. | afraid=com medo; friend=amigo
+
+## a1-hist-aca|A1|História: Na biblioteca da universidade|Vocabulário para começar a estudar
+I am a student at the university. | Eu sou estudante na universidade. | student=estudante; university=universidade
+Every day I go to the library after class. | Todos os dias vou à biblioteca depois da aula. | library=biblioteca; every day=todos os dias
+I need a book about history for my homework. | Preciso de um livro de história para minha tarefa. | homework=tarefa de casa; need=precisar
+The librarian says, "You can borrow it for one week." | A bibliotecária diz: "Você pode pegar emprestado por uma semana." | borrow=pegar emprestado; librarian=bibliotecário(a)
+I read the book and take notes on my computer. | Eu leio o livro e faço anotações no computador. | notes=anotações; computer=computador
+On Friday, I give the book back. | Na sexta-feira, devolvo o livro. | give back=devolver
+
+## a1-hist-pro|A1|História: Meu primeiro emprego|Vocabulário do trabalho no dia a dia
+I have a new job in a small shop. | Tenho um emprego novo em uma loja pequena. | job=emprego; shop=loja
+My boss is kind and my coworkers are friendly. | Minha chefe é gentil e meus colegas de trabalho são simpáticos. | boss=chefe; coworkers=colegas de trabalho
+I start work at nine and finish at five. | Começo o trabalho às nove e termino às cinco. | start=começar; finish=terminar
+I help customers and answer the phone. | Eu ajudo os clientes e atendo o telefone. | customers=clientes; answer=atender
+At lunch, I eat a sandwich with my team. | No almoço, como um sanduíche com minha equipe. | team=equipe; lunch=almoço
+I like my job because I learn something every day. | Gosto do meu trabalho porque aprendo algo todo dia. | learn=aprender; because=porque
+
+## a2-hist-fam|A2|História: Uma semana corrida em casa|Vocabulário da rotina da família
+Last week was very busy for my family. | A semana passada foi muito corrida para a minha família. | busy=ocupado; last week=semana passada
+My sister had a fever, so my mother stayed home with her. | Minha irmã teve febre, então minha mãe ficou em casa com ela. | fever=febre; stayed=ficou
+I cooked dinner for the first time and I burned the rice. | Cozinhei o jantar pela primeira vez e queimei o arroz. | burned=queimou; first time=primeira vez
+My father called a plumber because the sink was leaking. | Meu pai chamou um encanador porque a pia estava vazando. | plumber=encanador; leaking=vazando
+On Saturday, we cleaned the house and everyone helped. | No sábado, limpamos a casa e todos ajudaram. | cleaned=limpou; everyone=todos
+We were tired, but we felt proud of our work. | Estávamos cansados, mas nos sentimos orgulhosos do nosso trabalho. | proud=orgulhoso; felt=sentiu
+
+## a2-hist-esc|A2|História: Um projeto em grupo|Vocabulário de escola e trabalhos
+Our teacher asked us to make a poster about the environment. | Nossa professora pediu que fizéssemos um cartaz sobre o meio ambiente. | poster=cartaz; environment=meio ambiente
+I worked with two classmates, Lia and Pedro. | Trabalhei com dois colegas de classe, Lia e Pedro. | classmates=colegas de classe
+We met at the library and shared the tasks. | Nos encontramos na biblioteca e dividimos as tarefas. | shared=dividiu; tasks=tarefas
+Pedro forgot his part, so we helped him finish it. | Pedro esqueceu a parte dele, então o ajudamos a terminar. | forgot=esqueceu; finish=terminar
+On Monday, we presented the poster in front of the class. | Na segunda, apresentamos o cartaz diante da turma. | presented=apresentou; in front of=diante de
+The teacher said it was a great project, and we got a good grade. | A professora disse que foi um ótimo projeto, e tiramos uma boa nota. | grade=nota; project=projeto
+
+## a2-hist-aca|A2|História: Preparando uma prova|Vocabulário de estudo e exames
+I have an important exam next month. | Tenho uma prova importante no mês que vem. | exam=prova; important=importante
+I made a study plan and I put it on the wall. | Fiz um plano de estudos e o coloquei na parede. | study plan=plano de estudos; wall=parede
+Every night I review my notes for thirty minutes. | Toda noite reviso minhas anotações por trinta minutos. | review=revisar; notes=anotações
+When I don't understand a topic, I ask my professor for help. | Quando não entendo um assunto, peço ajuda ao meu professor. | topic=assunto; professor=professor
+I also practice with old exams to learn the format. | Também pratico com provas antigas para conhecer o formato. | practice=praticar; format=formato
+The day before the exam, I sleep early and I feel calm. | No dia anterior à prova, durmo cedo e me sinto calmo. | calm=calmo; early=cedo
+
+## a2-hist-pro|A2|História: Uma reunião no trabalho|Vocabulário profissional básico
+Yesterday I had my first meeting with a client. | Ontem tive minha primeira reunião com um cliente. | meeting=reunião; client=cliente
+I prepared a short presentation and sent it by email. | Preparei uma apresentação curta e enviei por e-mail. | presentation=apresentação; sent=enviou
+The client asked about the price and the delivery date. | O cliente perguntou sobre o preço e a data de entrega. | price=preço; delivery=entrega
+I did not know the answer, so I said, "Let me check and I will call you back." | Eu não sabia a resposta, então disse: "Deixe-me verificar e eu retorno a ligação." | check=verificar; call back=retornar a ligação
+After the meeting, my manager said I did a good job. | Depois da reunião, meu gerente disse que fiz um bom trabalho. | manager=gerente
+I wrote a report and we agreed to meet again next week. | Escrevi um relatório e combinamos nos encontrar de novo na semana que vem. | report=relatório; agreed=concordou
+
+## b1-hist-fam|B1|História: Cuidando de quem amamos|Vocabulário de família, saúde e decisões
+When my grandfather got sick, our whole family had to change its routine. | Quando meu avô ficou doente, toda a nossa família teve que mudar de rotina. | got sick=ficou doente; routine=rotina
+We took turns staying with him at the hospital. | Nos revezamos para ficar com ele no hospital. | took turns=revezar-se
+The doctor explained that he needed rest and a special diet. | O médico explicou que ele precisava de repouso e de uma dieta especial. | rest=repouso; diet=dieta
+It was hard to see him weak, but he kept joking with us. | Foi difícil vê-lo fraco, mas ele continuava brincando conosco. | weak=fraco; kept=continuou
+Little by little, he recovered, and we felt grateful for every small improvement. | Aos poucos, ele se recuperou, e ficamos gratos por cada pequena melhora. | recovered=recuperou; grateful=grato; improvement=melhora
+That experience taught me that being together matters more than being perfect. | Essa experiência me ensinou que estar juntos importa mais do que ser perfeito. | taught=ensinou; matters=importa
+
+## b1-hist-esc|B1|História: Um aluno que quase desistiu|Vocabulário de escola, esforço e apoio
+Marcos was a student who struggled with math and almost gave up. | Marcos era um aluno que tinha dificuldade em matemática e quase desistiu. | struggled=teve dificuldade; gave up=desistiu
+His teacher noticed that he was embarrassed to ask questions. | A professora percebeu que ele tinha vergonha de fazer perguntas. | noticed=percebeu; embarrassed=envergonhado
+She offered extra classes after school and encouraged him to keep trying. | Ela ofereceu aulas extras depois da escola e o incentivou a continuar tentando. | encouraged=incentivou; extra=extra
+At first, he made many mistakes, but he learned from each one. | No começo, ele cometeu muitos erros, mas aprendeu com cada um. | mistakes=erros; learned=aprendeu
+By the end of the year, his grades had improved a lot. | No fim do ano, suas notas tinham melhorado muito. | improved=melhorou; by the end=até o fim
+He told us that support and patience made all the difference. | Ele nos disse que apoio e paciência fizeram toda a diferença. | support=apoio; patience=paciência
+
+## b1-hist-aca|B1|História: Minha primeira pesquisa acadêmica|Vocabulário acadêmico e de pesquisa
+For my final project, I decided to research how sleep affects memory. | Para meu projeto final, decidi pesquisar como o sono afeta a memória. | research=pesquisar; affects=afeta
+I read several articles and compared their main conclusions. | Li vários artigos e comparei suas principais conclusões. | articles=artigos; compared=comparou; conclusions=conclusões
+My advisor suggested that I should include a small survey. | Meu orientador sugeriu que eu incluísse uma pequena pesquisa de opinião. | advisor=orientador; survey=questionário; suggested=sugeriu
+I collected the answers and organized them in a table. | Coletei as respostas e as organizei em uma tabela. | collected=coletou; organized=organizou
+The results showed that students who slept well remembered more. | Os resultados mostraram que os alunos que dormiam bem lembravam mais. | results=resultados; showed=mostrou
+When I presented my work, I was nervous, but the audience asked interesting questions. | Quando apresentei meu trabalho, fiquei nervoso, mas a plateia fez perguntas interessantes. | audience=plateia; nervous=nervoso
+
+## b1-hist-pro|B1|História: Resolvendo um problema com um cliente|Vocabulário profissional com situações reais
+A customer called us because her order had arrived damaged. | Uma cliente ligou porque seu pedido chegou danificado. | order=pedido; damaged=danificado
+I apologized and asked for the order number and some photos. | Pedi desculpas e solicitei o número do pedido e algumas fotos. | apologized=pediu desculpas; photos=fotos
+While I was checking the system, she kept asking how long it would take. | Enquanto eu verificava o sistema, ela perguntava quanto tempo levaria. | system=sistema; how long=quanto tempo
+I explained that we would send a replacement within three days. | Expliquei que enviaríamos uma substituição em até três dias. | replacement=substituição; within=em até
+I also offered a discount on her next purchase to make up for the delay. | Também ofereci um desconto na próxima compra para compensar o atraso. | discount=desconto; delay=atraso; make up for=compensar
+She thanked me, and my manager praised the way I handled the situation. | Ela me agradeceu, e meu gerente elogiou a forma como lidei com a situação. | praised=elogiou; handled=lidou

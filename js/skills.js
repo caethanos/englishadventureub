@@ -9,9 +9,9 @@
   const today = () => dstr(new Date());
   const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
   const INTERVAL = { 1: 0, 2: 1, 3: 2, 4: 4, 5: 8 };
-  const ICON = { vocab: '🔤', listen: '👂', write: '✍️', speak: '🗣️', cert: '🎓', gringo: '😎', neuro: '🧠', exam: '⏱️', hang: '🍕' };
-  const SIMPLE = { vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos' };
-  const KIND_LABEL = { vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas' };
+  const ICON = { roleplay: '🎭', alex: '📞', vocab: '🔤', listen: '👂', write: '✍️', speak: '🗣️', cert: '🎓', gringo: '😎', neuro: '🧠', exam: '⏱️', hang: '🍕' };
+  const SIMPLE = { roleplay: 'Escreva, traduza, ouça e fale', alex: 'Resolva problemas por telefone (obrigatória)', vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos' };
+  const KIND_LABEL = { roleplay: 'sessões', alex: 'ligações', vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas' };
   const PASS = { listen: 0.66, cert: 0.5, neuro: 0.5, gringo: 0.8, exam: 0.6, speak: 0.8, hang: 0.75 };
   let cur = null, timers = [], recStream = null;
 
@@ -36,7 +36,7 @@
       const s = stat(t), done = s.done === s.total, isCur = cur && cur.track.id === t.id && !$('v-skill').hidden;
       const m = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); m.firstChild.style.width = (s.done / s.total * 100) + '%';
       L.append(el('button', { class: 'track' + (isCur ? ' cur' : '') + (done ? ' done' : ''), type: 'button', 'aria-current': isCur ? 'true' : 'false', onclick: () => open(t.id) },
-        el('div', { class: 'row1' }, el('span', { class: 'name', text: ICON[t.kind] + ' ' + t.title }), el('span', { class: 'chip2 ' + (done ? 'done' : isCur ? 'cur' : ''), text: done ? 'Concluída' : isCur ? 'Atual' : 'A fazer' })),
+        el('div', { class: 'row1' }, el('span', { class: 'name', text: ICON[t.kind] + ' ' + t.title }), el('span', { class: 'chip2 ' + (done ? 'done' : isCur ? 'cur' : ''), text: done ? 'Concluída' : isCur ? 'Atual' : t.required ? 'Obrigatória' : 'A fazer' })),
         m, el('div', { class: 'mini', text: s.done + '/' + s.total + ' ' + KIND_LABEL[t.kind] })));
     });
   }
@@ -61,7 +61,7 @@
     root.append(steps);
     const area = el('div', { class: 'sk-area' }); root.append(area);
     const h = it.title || it.sit; if (h) area.append(el('h2', { class: 'sk-h', text: h }));
-    ({ vocab, listen, write, speak, cert, neuro, gringo, exam, hang })[t.kind](area, it, t);
+    Object.assign({ vocab, listen, write, speak, cert, neuro, gringo, exam, hang }, window.JRN ? window.JRN.kinds : {})[t.kind](area, it, t);
   }
   const goNext = () => { const t = cur.track, i = t.items.indexOf(cur.item); const nx = t.items.slice(i + 1).find(x => !prog(x.id).done) || t.items.find(x => !prog(x.id).done) || t.items[(i + 1) % t.items.length]; open(t.id, nx.id); };
   const nextBtn = () => el('button', { class: 'primary', type: 'button', text: 'Próxima atividade', onclick: goNext });
@@ -331,5 +331,6 @@
         el('span', { class: 'stars', 'aria-label': s.done + ' de ' + s.total + ' feitos', text: '★'.repeat(n) + '☆'.repeat(5 - n) + '  ' + s.done + '/' + s.total }))); });
     root.append(g);
   }
+  window.SKH = { say, accBar, quiz, finish, nextBtn, render, el };
   window.SKUI = { side, open, stop, title, home };
 })();

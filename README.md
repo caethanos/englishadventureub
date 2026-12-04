@@ -44,3 +44,10 @@ netlify.toml
 Conteúdo em `tools/skills_a.py` e `tools/skills_b.py`; gere `content/skills.json` com `python3 tools/build_skills.py` (depois de `build_content.py`).
 Vocabulário (cartões com repetição espaçada), Escuta, Escrita, Fala, Certificados Internacionais, Entendendo Gringos, Neurociência do Aprendizado, Simulados de Exames e Resenha com a Galera (diálogos; sala entre alunos fica para a fase 2).
 Cada atividade concluída entra na trilha geral. Banco: migração `20261203000003_skills.sql` (já aplicada no projeto).
+
+## Jornada do aluno
+- Questionário inicial (`js/journey.js`): prioridade por contexto (família, escola, acadêmico, trabalho), nível estimado, tempo semanal. Gera a sequência das trilhas e o ritmo, com link de agendamento do instrutor.
+- Histórias da vida real A1/A2/B1 por contexto (`*-hist-*` em `tools/content.src.txt`).
+- Roleplay: escrever em português (3 parágrafos, 150 palavras), traduzir, ouvir em 5 sotaques, digitar, gravar, lacunas e feedback. Tradução automática usa o tradutor do navegador (Chrome); sem ele o aluno cola a tradução.
+- Falando com Alex: 12 roteiros (`tools/skills_c.py`). Obrigatória para concluir o curso.
+- Nivelamento: 4 seções de 8 min (leitura, escuta, escrita, fala), 70% em cada para subir de nível (`tools/skills_d.py`).

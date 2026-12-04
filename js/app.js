@@ -28,7 +28,7 @@
     { k: 'IN', lang: 'en-IN', name: 'Indiano', f: '🇮🇳' }
   ];
   const SPEEDS = [{ r: 0.6, n: 'Lenta' }, { r: 0.85, n: 'Normal' }, { r: 1.05, n: 'Rápida' }];
-  const LEVEL_NAMES = { A1: 'A1 · Inglês de sobrevivência', A2: 'A2 · Consolidação' };
+  const LEVEL_NAMES = { A1: 'A1 · Inglês de sobrevivência', A2: 'A2 · Consolidação', B1: 'B1 · Independência' };
 
   /* ---------- conteúdo ---------- */
   let DATA = null, BYID = {}, TRACK_OF = {}, ALL = [];
@@ -82,7 +82,7 @@
     return { done: done + kd, total: ALL.length + kt, sd: done, st: ALL.length, kd, kt, words: learned.size };
   }
   function firstOpen(track) { return track.sentences.find(s => !isDone(s.id)) || track.sentences[0]; }
-  function firstOpenAny() { return ALL.find(s => !isDone(s.id)) || null; }
+  function firstOpenAny() { for (const t of window.JRN.order(DATA.tracks)) { const s = t.sentences.find(x => !isDone(x.id)); if (s) return s; } return null; }
   function nextTrackId(curTrack) {
     const i = DATA.tracks.indexOf(curTrack);
     for (let k = 1; k < DATA.tracks.length; k++) {
@@ -283,7 +283,7 @@
     clearTimeout(prefTimer);
     prefTimer = setTimeout(async () => {
       const t = item && item.track;
-      const { error } = await sb.from('profiles').update({ accent: P.prefs.accent, speed: P.prefs.speed, current_track: t ? t.id : null, updated_at: new Date().toISOString() }).eq('id', user.id);
+      const { error } = await sb.from('profiles').update({ accent: P.prefs.accent, speed: P.prefs.speed, current_track: t ? t.id : null, onboarding: P.prefs.onb || null, placed_level: P.prefs.placed || null, updated_at: new Date().toISOString() }).eq('id', user.id);
       if (error) setSync('err', 'Não consegui salvar suas preferências');
     }, 600);
   }
@@ -390,10 +390,11 @@
 
     const L = $('tracklist'); L.textContent = '';
     const curT = item ? item.track : null, nxt = curT ? nextTrackId(curT) : null;
-    Object.keys(DATA.goals).forEach(level => {
+    const LV = Object.keys(DATA.goals), e0 = Math.max(0, LV.indexOf(window.JRN.effLevel()));
+    LV.slice(e0).concat(LV.slice(0, e0)).forEach(level => {
       const ls = levelStat(level);
       L.append(el('div', { class: 'lvlhead' }, el('h3', { text: LEVEL_NAMES[level] || level }), el('span', { class: 'mini', text: ls.done + '/' + ls.total + ' frases' })));
-      DATA.tracks.filter(t => t.level === level).forEach(t => {
+      window.JRN.order(DATA.tracks.filter(t => t.level === level)).forEach(t => {
         const st = trackStat(t), done = st.done === st.total, isCur = curT && t.id === curT.id;
         const chip = isCur ? ['cur', 'Atual'] : done ? ['done', 'Concluída'] : t.id === nxt ? ['next', 'Próxima'] : ['', 'A fazer'];
         const meter = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); meter.firstChild.style.width = (st.done / st.total * 100) + '%';
@@ -401,7 +402,7 @@
           class: 'track' + (isCur ? ' cur' : '') + (done ? ' done' : ''), type: 'button', 'aria-current': isCur ? 'true' : 'false',
           onclick: () => { userActed = true; showView('study'); loadSentence(firstOpen(t).id, true); persistPrefs(); }
         },
-          el('div', { class: 'row1' }, el('span', { class: 'name', text: t.title }), el('span', { class: 'chip2 ' + chip[0], text: chip[1] })),
+          el('div', { class: 'row1' }, el('span', { class: 'name', text: (window.JRN.isPriority(t) ? '⭐ ' : '') + t.title }), el('span', { class: 'chip2 ' + chip[0], text: chip[1] })),
           meter,
           el('div', { class: 'mini', text: st.done + '/' + st.total + ' frases · ' + st.learned + ' palavras' })));
       });
@@ -523,8 +524,10 @@
   }
   function showView(v) {
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
-    ['home', 'study', 'prog', 'recs', 'skill'].forEach(x => { $('v-' + x).hidden = (x !== v); });
-    if (v !== 'skill') window.SKUI && window.SKUI.stop(); if (v === 'home' && window.SKUI) window.SKUI.home($('home-root'), displayName().split(' ')[0]); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
+    ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place'].forEach(x => { $('v-' + x).hidden = (x !== v); });
+    if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home' && window.SKUI) { window.SKUI.home($('home-root'), displayName().split(' ')[0]); window.JRN.homeExtra($('home-root')); }
+    if (v === 'onb') window.JRN.onboard($('onb-root'), () => { renderSide(); showView('home'); });
+    if (v === 'place') window.JRN.placement($('place-root')); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
   }
 
   /* ---------- login e carregamento ---------- */
@@ -546,7 +549,7 @@
     const av = $('avatar'), url = user && user.user_metadata && user.user_metadata.avatar_url;
     if (url && /^https:\/\//.test(url)) { av.src = url; av.hidden = false; } else av.hidden = true;
     const cur = P.prefs.cur && BYID[P.prefs.cur] ? P.prefs.cur : ALL[0].id;
-    renderControls(); loadSentence(cur, false); renderSide(); showView('home');
+    renderControls(); loadSentence(cur, false); renderSide(); showView(P.prefs.onb ? 'home' : 'onb');
   }
   function enterGuest() {
     mode = 'guest'; user = null; loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
@@ -578,7 +581,7 @@
       P.recs = rc.data.map(recFromRow);
       kp.data.forEach(r => { P.skill[r.item_id] = { done: r.done, best: Number(r.best_score), last: Number(r.last_score), att: r.attempts }; });
       sc.data.forEach(r => { P.srs[r.word] = { box: r.box, due: r.due, reps: r.reps, lapses: r.lapses }; });
-      if (prof) { P.prefs.accent = prof.accent; P.prefs.speed = Number(prof.speed); }
+      if (prof) { P.prefs.accent = prof.accent; P.prefs.speed = Number(prof.speed); P.prefs.onb = prof.onboarding || null; P.prefs.placed = prof.placed_level || null; }
       const tr = prof && DATA.tracks.find(t => t.id === prof.current_track);
       P.prefs.cur = firstOpen(tr || DATA.tracks[0]).id;
       try { P.prefs.hide = localStorage.getItem('eaub-hide') === '1'; } catch (e) { /* ok */ }
@@ -668,7 +671,10 @@
     if (!(await idbPut(id, blob))) throw new Error('storage');
     P.recs.unshift({ id, item: itemId, ts: Date.now(), size: blob.size, mime, local: true, score }); saveGuest(); return 'local';
   }
+  function saveOnb(o) { P.prefs.onb = o; if (mode === 'user') { persistPrefs(); } else saveGuest(); renderSide(); }
+  function setPlaced(L) { P.prefs.placed = L; const o = P.prefs.onb; if (o) { o.level = L; o.plan = window.JRN.replan(o); } if (mode === 'user') persistPrefs(); else saveGuest(); renderSide(); }
   window.EAUB = {
+    content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack: () => { showView('study'); }, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
     allWords: () => { const m = new Set(); ALL.forEach(s => s.w.forEach(w => m.add(w))); return m; }
