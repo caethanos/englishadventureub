@@ -136,14 +136,16 @@
     area.append(el('p', { class: 'note', text: 'Sugestão de tema: ' + it.suggest }), nav, body);
     const go = n => { st.step = Math.max(st.step, n); stopAll(); save(); show(n); };
     function show(n) {
-      nav.textContent = ''; NAMES.forEach((x, i) => nav.append(el('button', { type: 'button', 'aria-pressed': String(i + 1 === n), disabled: i + 1 > st.step ? '' : undefined, text: (i + 1 > st.step ? '🔒 ' : '') + x, onclick: () => show(i + 1) })));
-      body.textContent = ''; [s1, s2, s3, s4, s5, s6][n - 1]();
+      nav.textContent = ''; NAMES.forEach((x, i) => nav.append(el('button', { type: 'button', 'aria-pressed': String(i + 1 === n), text: x, onclick: () => show(i + 1) })));
+      body.textContent = '';
+      if (n >= 3 && !st.en.trim()) { body.append(el('p', { class: 'note warn', text: 'Primeiro traduza seu texto na etapa 2.' }), el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Ir para a etapa 2', onclick: () => show(2) }))); return; }
+      [s1, s2, s3, s4, s5, s6][n - 1]();
     }
     function s1() {
-      body.append(el('p', { text: 'Escreva em português sobre um assunto seu: no mínimo 3 parágrafos (separe com uma linha em branco) e 150 caracteres.' }));
+      body.append(el('p', { text: 'Escreva em português sobre um assunto seu: no mínimo 150 caracteres e no máximo 150 palavras.' }));
       const ta = el('textarea', { rows: 10, 'aria-label': 'Seu texto em português', placeholder: 'Escreva aqui…' }); ta.value = st.pt;
       const info = el('p', { class: 'mini', 'aria-live': 'polite' }), btn = el('button', { class: 'primary', type: 'button', text: 'Continuar para a tradução' });
-      const upd = () => { st.pt = ta.value; const w = ta.value.trim().length, p = paras(ta.value).length; info.textContent = w + ' caracteres (mínimo 150) · ' + p + ' parágrafos (mínimo 3)'; info.className = 'mini ' + (w >= 150 && p >= 3 ? 'okc' : ''); btn.disabled = !(w >= 150 && p >= 3); save(); };
+      const upd = () => { st.pt = ta.value; const c = ta.value.trim().length, w = wc(ta.value), good = c >= 150 && w <= 150; info.textContent = c + ' caracteres (mínimo 150) · ' + w + ' palavras (máximo 150)'; info.className = 'mini ' + (good ? 'okc' : w > 150 ? 'badc' : ''); btn.disabled = !good; save(); };
       ta.oninput = upd; btn.onclick = () => go(2); body.append(ta, info, el('div', { class: 'actions' }, btn)); upd();
     }
     function s2() {
@@ -171,9 +173,9 @@
       body.append(el('p', { class: 'mini', text: 'Sotaques: o texto é o mesmo e o áudio muda na próxima etapa (americano, britânico, australiano, sul-africano e indiano).' }));
     }
     function s3() {
-      body.append(el('p', { text: 'Ouça cada parágrafo. Para liberar a próxima etapa, ouça todos em pelo menos 2 sotaques diferentes.' }), H().accBar());
+      body.append(el('p', { text: 'Ouça cada parágrafo no sotaque que quiser. Compare à vontade.' }), H().accBar());
       const list = paras(st.en), status = el('p', { class: 'mini', 'aria-live': 'polite' }), next = el('button', { class: 'primary', type: 'button', text: 'Continuar para digitar' });
-      const chk = () => { const okAll = list.every((_, i) => Object.keys(st.heard[i] || {}).length >= 2); next.disabled = !okAll; status.textContent = okAll ? 'Tudo ouvido. Pode continuar.' : 'Ainda faltam parágrafos para ouvir em 2 sotaques.'; };
+      const chk = () => { status.textContent = ''; };
       list.forEach((p, i) => body.append(el('div', { class: 'para' }, el('p', { text: p }), el('div', { class: 'seg' }, A().ACC.map(a => el('button', { type: 'button', text: a.f + ' ' + a.name, onclick: () => { A().speakLang(p, a.lang, A().P().prefs.speed); st.heard[i] = Object.assign(st.heard[i] || {}, { [a.k]: 1 }); save(); chk(); } }))))));
       next.onclick = () => go(4); body.append(status, el('div', { class: 'actions' }, next)); chk();
     }
