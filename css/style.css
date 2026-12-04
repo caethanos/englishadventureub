@@ -233,3 +233,6 @@ button{min-height:44px}
 .cloze{line-height:2.4;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap}
 .gap{background:var(--panel);border:2px solid var(--accent);border-radius:8px;padding:2px 8px;font-size:1rem;margin:0 2px;text-align:center}.gap.okg{border-color:var(--ok)}.gap.badg{border-color:var(--bad)}
 .phonebar{background:var(--panel2);border-radius:12px;padding:10px 14px}.lore{margin-top:12px;border-color:var(--accent)}
+.tr2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.trlab{display:block;font-weight:800;margin-bottom:6px}
+@media(max-width:760px){.tr2{grid-template-columns:1fr}}
+.expl:empty{display:none}

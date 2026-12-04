@@ -147,24 +147,28 @@
       ta.oninput = upd; btn.onclick = () => go(2); body.append(ta, info, el('div', { class: 'actions' }, btn)); upd();
     }
     function s2() {
-      const box = el('div'); body.append(el('p', { text: 'Seu texto vira inglês. Revise com calma: você pode corrigir qualquer parte.' }), box);
-      const ta = el('textarea', { rows: 10, 'aria-label': 'Texto em inglês' }), note = el('p', { class: 'note' }), info = el('div', { class: 'expl' }), ok = el('button', { class: 'primary', type: 'button', text: 'Usar este texto e ouvir' });
-      ta.value = st.en; const again = el('button', { class: 'ghost', type: 'button', text: '🔄 Traduzir de novo' }); box.append(note, ta, info, el('div', { class: 'actions' }, again, ok));
-      const explain = () => { const e = A().norm(ta.value).split(' ').filter(Boolean), keys = [...new Set(e.filter(w => w.length > 5))].slice(0, 6); info.textContent = ''; if (!e.length) return;
-        info.append(el('p', { text: 'Standard English: this text has ' + paras(ta.value).length + ' paragraphs and about ' + e.length + ' words. Key words: ' + keys.join(', ') + '.' }), el('p', { class: 'ital', text: 'Português: este texto tem ' + paras(ta.value).length + ' parágrafos e cerca de ' + e.length + ' palavras. Palavras-chave: ' + keys.join(', ') + '.' })); };
-      ta.oninput = () => { st.en = ta.value; save(); explain(); ok.disabled = wc(ta.value) < 20; };
-      ok.onclick = () => { st.en = ta.value; go(3); };
+      body.append(el('p', { text: 'À esquerda, seu texto em português. À direita, a tradução em inglês.' }));
+      const pt = el('textarea', { rows: 12, id: 'tr-pt', 'aria-label': 'Texto em português', placeholder: 'Escreva ou cole aqui o texto em português…', maxlength: String(A().MAX_TR * 5) }), en = el('textarea', { rows: 12, id: 'tr-en', 'aria-label': 'Tradução em inglês', placeholder: 'A tradução aparece aqui.' });
+      pt.value = st.pt; en.value = st.en;
+      const cnt = el('div', { class: 'mini', 'aria-live': 'polite' }), note = el('p', { class: 'note', 'aria-live': 'polite' }), info = el('div', { class: 'expl' });
+      const go2 = el('button', { class: 'primary', type: 'button', text: '🌐 Traduzir' }), ok = el('button', { class: 'primary', type: 'button', text: 'Usar a tradução e ouvir' });
+      body.append(el('div', { class: 'tr2' }, el('div', null, el('label', { for: 'tr-pt', class: 'trlab', text: '🇧🇷 Português' }), pt, cnt), el('div', null, el('label', { for: 'tr-en', class: 'trlab', text: '🇺🇸 English' }), en)), note, el('div', { class: 'actions' }, go2, ok), info);
+      const longest = () => Math.max(0, ...paras(pt.value).map(x => x.length));
+      const upd = () => { const n = pt.value.length, L = longest(); cnt.textContent = n + ' caracteres' + (L > A().MAX_TR ? ' · um parágrafo passa de ' + A().MAX_TR + ' caracteres, divida em partes menores' : ''); cnt.className = 'mini ' + (L > A().MAX_TR ? 'badc' : ''); go2.disabled = !pt.value.trim() || L > A().MAX_TR; ok.disabled = wc(en.value) < 3; };
+      const explain = () => { const e = A().norm(en.value).split(' ').filter(Boolean), keys = [...new Set(e.filter(w => w.length > 5))].slice(0, 6); info.textContent = ''; if (!e.length) return;
+        info.append(el('p', { text: 'Standard English: this text has ' + paras(en.value).length + ' paragraphs and about ' + e.length + ' words. Key words: ' + keys.join(', ') + '.' }), el('p', { class: 'ital', text: 'Português: este texto tem ' + paras(en.value).length + ' parágrafos e cerca de ' + e.length + ' palavras. Palavras-chave: ' + keys.join(', ') + '.' })); };
+      pt.oninput = () => { st.pt = pt.value; save(); upd(); };
+      en.oninput = () => { st.en = en.value; save(); upd(); explain(); };
       const run = async () => {
-        note.className = 'note'; note.textContent = '⏳ Traduzindo… aguarde alguns segundos.'; again.disabled = true; ta.disabled = true;
-        const r = await translate(st.pt); again.disabled = false; ta.disabled = false;
-        if (r.text) { st.en = r.text; ta.value = r.text; save(); note.textContent = 'Tradução pronta. Revise com calma antes de continuar.'; }
-        else { note.className = 'note warn'; note.textContent = r.error + (r.code === 'login' || r.code === 'long' ? '' : ' Você também pode colar a tradução manualmente abaixo.'); }
-        ta.oninput(); explain();
+        note.className = 'note'; note.textContent = '⏳ Traduzindo… aguarde alguns segundos.'; go2.disabled = true; pt.disabled = true;
+        const r = await translate(pt.value); pt.disabled = false;
+        if (r.text) { st.en = r.text; en.value = r.text; save(); note.textContent = 'Tradução pronta. Você pode ajustar o inglês antes de continuar.'; }
+        else { note.className = 'note warn'; note.textContent = r.error + (r.code === 'login' || r.code === 'long' ? '' : ' Você também pode escrever ou colar a tradução no campo da direita.'); }
+        upd(); explain();
       };
-      again.onclick = run;
-      if (!st.en) run(); else { note.textContent = 'Tradução salva. Você pode ajustar ou traduzir de novo.'; explain(); }
-      ok.disabled = wc(ta.value) < 20;
-      body.append(el('p', { class: 'mini', text: 'Sotaques: o texto é o mesmo e o áudio muda na próxima etapa (americano, britânico, australiano, sul-africano e indiano). Variações regionais do texto escrito ainda não estão disponíveis.' }));
+      go2.onclick = run; ok.onclick = () => { st.en = en.value; go(3); };
+      upd(); explain(); if (!st.en && pt.value.trim() && !go2.disabled) run();
+      body.append(el('p', { class: 'mini', text: 'Sotaques: o texto é o mesmo e o áudio muda na próxima etapa (americano, britânico, australiano, sul-africano e indiano).' }));
     }
     function s3() {
       body.append(el('p', { text: 'Ouça cada parágrafo. Para liberar a próxima etapa, ouça todos em pelo menos 2 sotaques diferentes.' }), H().accBar());
