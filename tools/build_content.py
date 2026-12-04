@@ -18,7 +18,7 @@ for line in src:
     sid = f"{cur['id']}-{len(cur['sentences'])+1:02d}"
     cur['sentences'].append(dict(id=sid, en=en, pt=pt, v=v, w=norm(en).split(' ')))
 seen = {}
-for lvl in ['A1', 'A2', 'B1']:
+for lvl in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']:
     s = set()
     for t in tracks:
         if t['level'] != lvl: continue
@@ -26,9 +26,11 @@ for lvl in ['A1', 'A2', 'B1']:
     seen[lvl] = s
 CTX = {'fam': 'familia', 'esc': 'escola', 'aca': 'academico', 'pro': 'profissional'}
 for t in tracks:
-    m = re.match(r'^[ab]\d-hist-(\w+)$', t['id'])
+    m = re.match(r'^[abc]\d-hist-(\w+)$', t['id'])
     t['ctx'] = CTX.get(m.group(1), 'geral') if m else 'geral'
-out = dict(goals=dict(A1=1000, A2=2000, B1=3000), tracks=tracks)
+    m2 = re.match(r'^[abc]\d-chk-(\w+)$', t['id'])
+    if m2: t['ctx'] = {'cul': 'cultura', 'esp': 'esporte', 'aca': 'academico', 'pro': 'profissional'}[m2.group(1)]
+out = dict(goals=dict(A1=1000, A2=2000, B1=3000, B2=4000, C1=6000, C2=8000), tracks=tracks)
 json.dump(out, open('content/tracks.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 a1, a2 = seen['A1'], seen['A2']
 print('sentences', sum(len(t['sentences']) for t in tracks))

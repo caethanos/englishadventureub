@@ -115,7 +115,9 @@
     area.append(el('p', { class: 'mini', text: 'Cada cartão volta em intervalos crescentes. O baralho conclui quando todos chegam à caixa 3 (acertos em dias diferentes). Agora: ' + mastered() + ' de ' + cards.length + ' cartões na caixa 3 ou mais.', en: 'Each card returns at growing intervals. The deck is done when every card reaches box 3 (correct on different days). Now: ' + mastered() + ' of ' + cards.length + ' cards in box 3 or higher.' }), accBar());
     const stage = el('div', { class: 'fc' }); area.append(stage);
     const fin = () => { const sc = mastered() / cards.length; finish(sc, mastered() === cards.length, {}); };
-    (function show(revealed) {
+    const optsOf = {};
+    const optionsFor = c => optsOf[c.w] || (optsOf[c.w] = (() => { const pool = [...new Set(cards.filter(x => x.w !== c.w && x.pt !== c.pt).map(x => x.pt))].sort(() => Math.random() - 0.5).slice(0, 3); return pool.concat([c.pt]).sort(() => Math.random() - 0.5); })());
+    (function show(revealed, pick) {
       stage.textContent = '';
       if (!queue.length) {
         const done = mastered() === cards.length;
@@ -126,7 +128,14 @@
       }
       const c = cards.find(x => x.w === queue[0]);
       stage.append(el('div', { class: 'fc-w', text: c.w }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir', onclick: () => say(c.w, 0.8) }));
-      if (!revealed) { stage.append(el('p', { class: 'mini', text: 'Pense no significado antes de virar.', en: 'Think of the meaning before you flip.' }), el('button', { class: 'primary', type: 'button', text: 'Virar cartão', en: 'Flip card', onclick: () => { say(c.w, 0.8); show(true); } })); return; }
+      if (!revealed) {
+        stage.append(el('p', { class: 'enun', text: 'Qual é o significado? Escolha uma opção para ver a resposta.', en: 'What does it mean? Pick one to see the answer.' }));
+        const box = el('div', { class: 'opts', role: 'group', 'aria-label': 'Meanings' });
+        optionsFor(c).forEach(o => box.append(el('button', { class: 'opt', type: 'button', text: o, onclick: () => { say(c.w, 0.8); show(true, { chosen: o, ok: o === c.pt }); } })));
+        box.append(el('button', { class: 'opt dunno', type: 'button', onclick: () => { say(c.w, 0.8); show(true, { chosen: null, ok: false }); } }, 'I don’t know', el('small', { class: 'pt', text: 'Não sei' })));
+        stage.append(box); return;
+      }
+      stage.append(el('p', { class: 'sk-score ' + (pick && pick.ok ? 'ok' : 'bad'), role: 'status', text: pick && pick.ok ? 'Certo! Você escolheu o significado correto.' : (pick && pick.chosen ? 'Quase. Você escolheu “' + pick.chosen + '”.' : 'Sem problema, veja a resposta.'), en: pick && pick.ok ? 'Correct!' : (pick && pick.chosen ? 'Not quite. You chose “' + pick.chosen + '”.' : 'No problem, here is the answer.') }));
       stage.append(el('div', { class: 'fc-pt', text: c.pt }), el('p', { class: 'fc-ex', text: c.ex }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir a frase', onclick: () => say(c.ex, A().P().prefs.speed) }));
       const grade = right => {
         const old = S()[c.w] || { box: 1, reps: 0, lapses: 0 }, box = right ? Math.min(5, old.box + (S()[c.w] ? 1 : 1)) : 1;
@@ -135,7 +144,7 @@
         if (!queue.length) fin();
         show(false);
       };
-      stage.append(el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: 'Errei', onclick: () => grade(false) }), el('button', { class: 'primary', type: 'button', text: 'Acertei', onclick: () => grade(true) })));
+      stage.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', onclick: () => grade(!!(pick && pick.ok)) }, 'Next card', el('small', { class: 'pt', text: 'Próximo cartão' }))));
       stage.append(el('p', { class: 'mini', text: 'Faltam ' + queue.length + ' nesta sessão.', en: queue.length + ' left in this session.' }));
     })(false);
   }

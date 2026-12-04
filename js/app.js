@@ -32,7 +32,7 @@
     { k: 'IN', lang: 'en-IN', name: 'Indiano', en: 'Indian', f: '🇮🇳' }
   ];
   const SPEEDS = [{ r: 0.6, n: 'Lenta' }, { r: 0.85, n: 'Normal' }, { r: 1.05, n: 'Rápida' }];
-  const LEVEL_NAMES = { A1: 'A1 · Inglês de sobrevivência', A2: 'A2 · Consolidação', B1: 'B1 · Independência' };
+  const LEVEL_NAMES = { A1: 'A1 · Inglês de sobrevivência', A2: 'A2 · Consolidação', B1: 'B1 · Independência', B2: 'B2 · Avançado', C1: 'C1 · Proficiência operacional', C2: 'C2 · Maestria' };
 
   /* ---------- conteúdo ---------- */
   let DATA = null, BYID = {}, TRACK_OF = {}, ALL = [];
@@ -73,6 +73,17 @@
     t.sentences.forEach(s => { s.w.forEach(w => all.add(w)); if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } });
     return { done, total: t.sentences.length, learned: learned.size, words: all.size };
   }
+  /* ---------- acesso por nível ---------- */
+  const LV_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], CORE = ['A1', 'A2', 'B1'];
+  const ACCT = { premium: 'none', contactDone: false, visits: 0, instructor: false };
+  // 'open' | 'locked' (mostra o CTA) | 'hidden' (visitante não vê B2, C1, C2)
+  function levelAccess(l) {
+    const i = LV_ORDER.indexOf(l); if (i <= 2) return 'open';
+    if (mode !== 'user') return 'hidden';
+    if (ACCT.premium === 'active') return 'open';
+    const pl = P.prefs.placed; return pl && LV_ORDER.indexOf(pl) >= i ? 'open' : 'locked';
+  }
+  const openTrack = t => levelAccess(t.level) === 'open';
   function levelStat(level) {
     const learned = new Set(); let done = 0, total = 0;
     DATA.tracks.filter(t => t.level === level).forEach(t => t.sentences.forEach(s => { total++; if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } }));
@@ -80,18 +91,19 @@
   }
   function overall() {
     const learned = new Set(); let done = 0;
-    ALL.forEach(s => { if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } });
+    let cs = 0, ct = 0, tot = 0;
+    ALL.forEach(s => { if (CORE.includes(s.track.level)) { ct++; if (isDone(s.id)) cs++; } if (!openTrack(s.track)) return; tot++; if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } });
     let kd = 0, kt = 0;
     SKD.tracks.forEach(t => t.items.forEach(i => { kt++; if (P.skill[i.id] && P.skill[i.id].done) kd++; }));
-    return { done: done + kd, total: ALL.length + kt, sd: done, st: ALL.length, kd, kt, words: learned.size };
+    return { done: done + kd, total: tot + kt, sd: done, st: tot, cs, ct, kd, kt, words: learned.size };
   }
   function firstOpen(track) { return track.sentences.find(s => !isDone(s.id)) || track.sentences[0]; }
-  function firstOpenAny() { for (const t of window.JRN.order(DATA.tracks)) { const s = t.sentences.find(x => !isDone(x.id)); if (s) return s; } return null; }
+  function firstOpenAny() { for (const t of window.JRN.order(DATA.tracks.filter(openTrack))) { const s = t.sentences.find(x => !isDone(x.id)); if (s) return s; } return null; }
   function nextTrackId(curTrack) {
     const i = DATA.tracks.indexOf(curTrack);
     for (let k = 1; k < DATA.tracks.length; k++) {
       const t = DATA.tracks[(i + k) % DATA.tracks.length];
-      if (trackStat(t).done < t.sentences.length) return t.id;
+      if (openTrack(t) && trackStat(t).done < t.sentences.length) return t.id;
     }
     return null;
   }
@@ -218,16 +230,6 @@
   function playCurrent() {
     speak(item.en, accentObj(), P.prefs.speed, { word: ci => markSpeaking(wordIndexAt(ci)), end: () => markSpeaking(-1) });
   }
-  function compareAccents() {
-    let i = 0; $('cmp').disabled = true;
-    const next = () => {
-      if (i >= ACC.length) { $('cmp').disabled = false; $('cmp').textContent = 'Comparar os 5 sotaques'; return; }
-      const a = ACC[i++]; $('cmp').textContent = 'Tocando: ' + a.f + ' ' + a.name;
-      speak(item.en, a, P.prefs.speed, { end: next });
-    };
-    next();
-  }
-
   function verify() {
     if (checked) { if (!$('next').hidden) goNext(); return; }
     const U = norm($('inp').value).split(' ').filter(Boolean);
@@ -393,6 +395,15 @@
   }
 
   /* ---------- barra lateral: trilhas ---------- */
+  function lockedCta(level) {
+    const st = ACCT.premium;
+    return el('div', { class: 'lockcta' },
+      el('b', { text: 'Quer pular de etapa?', en: 'Want to skip ahead?' }), el('p', { class: 'mini', text: 'Quer pular de etapa? Faça o teste de nivelamento e, se passar nas 4 habilidades, o nível ' + level + ' abre.', en: 'Take the placement test. Pass all 4 skills and ' + level + ' opens.' }),
+      el('button', { class: 'primary small', type: 'button', onclick: () => showView('place') }, 'Take the placement test', el('small', { class: 'pt', text: 'Fazer o teste de nivelamento' })),
+      el('p', { class: 'mini', text: 'Ou libere toda a plataforma agora com o acesso premium.', en: 'Or unlock the whole platform with premium access.' }),
+      st === 'requested' ? el('p', { class: 'note', role: 'status', text: 'Pedido enviado. Seu instrutor vai entrar em contato para liberar.', en: 'Request sent. Your instructor will contact you to unlock it.' })
+        : el('button', { class: 'ghost small', type: 'button', onclick: async e => { e.target.disabled = true; const { error } = await sb.rpc('request_premium'); if (!error) { ACCT.premium = 'requested'; } renderSide(); if (error) say('Não foi possível enviar o pedido agora.'); } }, '⭐ Activate premium access', el('small', { class: 'pt', text: 'Ativar acesso premium' })));
+  }
   function renderSide() {
     const g = $('general'); g.textContent = '';
     const o = overall(), p = o.total ? o.done / o.total : 0;
@@ -400,7 +411,7 @@
       el('div', { class: 'pct' }, pct(p), el('small', { text: o.sd + '/' + o.st + ' frases · ' + o.kd + '/' + o.kt + ' atividades' })));
     const m = el('div', { class: 'meter' }, el('b')); m.firstChild.style.width = (p * 100) + '%'; g.append(m);
     g.append(el('div', { class: 'mini', text: o.words + ' palavras aprendidas no total' }));
-    Object.keys(DATA.goals).forEach(l => {
+    Object.keys(DATA.goals).filter(l => levelAccess(l) === 'open').forEach(l => {
       const s = levelStat(l), mm = el('div', { class: 'meter' }, el('b')); mm.firstChild.style.width = Math.min(100, s.learned / s.goal * 100) + '%';
       g.append(el('div', { class: 'mini', style: 'margin-top:10px', text: l + ': ' + s.learned + ' de ' + s.goal + ' palavras' }), mm);
     });
@@ -408,14 +419,20 @@
     const L = $('tracklist'); L.textContent = '';
     const curT = item ? item.track : null, nxt = curT ? nextTrackId(curT) : null;
     const LV = Object.keys(DATA.goals), e0 = Math.max(0, LV.indexOf(window.JRN.effLevel()));
+    const openKey = curT ? curT.level : window.JRN.effLevel();
+    let hiddenAny = false;
     LV.slice(e0).concat(LV.slice(0, e0)).forEach(level => {
-      const ls = levelStat(level);
-      L.append(el('div', { class: 'lvlhead' }, el('h3', { text: LEVEL_NAMES[level] || level }), el('span', { class: 'mini', text: ls.done + '/' + ls.total + ' frases' })));
+      const acc = levelAccess(level);
+      if (acc === 'hidden') { hiddenAny = true; return; }
+      const ls = levelStat(level), det = el('details', { class: 'lvl-dd' + (acc === 'locked' ? ' locked' : '') });
+      if (level === openKey && acc === 'open') det.open = true;
+      det.append(el('summary', null, el('span', { class: 'lvl-name', text: LEVEL_NAMES[level] || level }), acc === 'locked' ? el('span', { class: 'chip2 prem', text: 'Premium' }) : el('span', { class: 'mini', text: ls.done + '/' + ls.total })));
+      if (acc === 'locked') { det.append(lockedCta(level)); L.append(det); return; }
       window.JRN.order(DATA.tracks.filter(t => t.level === level)).forEach(t => {
         const st = trackStat(t), done = st.done === st.total, isCur = curT && t.id === curT.id;
         const chip = isCur ? ['cur', 'Atual'] : done ? ['done', 'Concluída'] : t.id === nxt ? ['next', 'Próxima'] : ['', 'A fazer'];
         const meter = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); meter.firstChild.style.width = (st.done / st.total * 100) + '%';
-        L.append(el('button', {
+        det.append(el('button', {
           class: 'track' + (isCur ? ' cur' : '') + (done ? ' done' : ''), type: 'button', 'aria-current': isCur ? 'true' : 'false',
           onclick: () => { userActed = true; showView('study'); loadSentence(firstOpen(t).id, true); persistPrefs(); }
         },
@@ -423,7 +440,9 @@
           meter,
           el('div', { class: 'mini', text: st.done + '/' + st.total + ' frases · ' + st.learned + ' palavras' })));
       });
+      L.append(det);
     });
+    if (hiddenAny) L.append(el('div', { class: 'card lockcta' }, el('b', { text: 'Níveis B2, C1 e C2', en: 'Levels B2, C1 and C2' }), el('p', { class: 'mini', text: 'Entre com sua conta Google para ver os níveis B2, C1 e C2.', en: 'Sign in with Google to see levels B2, C1 and C2.' }), el('button', { class: 'primary small', type: 'button', onclick: signIn }, 'Sign in', el('small', { class: 'pt', text: 'Entrar' }))));
     if (window.SKUI) window.SKUI.side(L);
   }
 
@@ -534,16 +553,17 @@
   /* ---------- controles ---------- */
   function renderControls() {
     const a = $('accents'); a.textContent = '';
-    ACC.forEach(x => a.append(el('button', { type: 'button', 'aria-pressed': String(x.k === P.prefs.accent), text: x.f + ' ' + x.name, onclick: () => { P.prefs.accent = x.k; userActed = true; persistPrefs(); renderControls(); playCurrent(); } })));
+    ACC.forEach(x => a.append(el('button', { type: 'button', 'aria-pressed': String(x.k === P.prefs.accent), onclick: () => { P.prefs.accent = x.k; userActed = true; persistPrefs(); renderControls(); playCurrent(); } }, x.f + ' ' + x.en, el('small', { class: 'pt', text: x.name }))));
     const s = $('speeds'); s.textContent = '';
     SPEEDS.forEach(x => s.append(el('button', { type: 'button', 'aria-pressed': String(Math.abs(x.r - P.prefs.speed) < 0.01), text: x.n, onclick: () => { P.prefs.speed = x.r; userActed = true; persistPrefs(); renderControls(); playCurrent(); } })));
     updateVoiceNote();
   }
   function showView(v) {
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
-    ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place'].forEach(x => { $('v-' + x).hidden = (x !== v); });
+    ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place', 'teach'].forEach(x => { $('v-' + x).hidden = (x !== v); });
     if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home' && window.SKUI) { window.SKUI.home($('home-root'), displayName().split(' ')[0]); window.JRN.homeExtra($('home-root')); }
     if (v === 'onb') window.JRN.onboard($('onb-root'), () => { renderSide(); showView('home'); });
+    if (v === 'teach' && ACCT.instructor) window.ACC2.teacher($('teach-root'));
     if (v === 'place') window.JRN.placement($('place-root')); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
   }
 
@@ -562,14 +582,14 @@
 
   function enterApp() {
     $('gate').hidden = true; $('app').hidden = false;
-    $('btn-out').hidden = mode !== 'user'; $('btn-in').hidden = mode === 'user';
+    $('btn-out').hidden = mode !== 'user'; $('btn-in').hidden = mode === 'user'; $('tab-teach').hidden = !ACCT.instructor;
     const av = $('avatar'), url = user && user.user_metadata && user.user_metadata.avatar_url;
     if (url && /^https:\/\//.test(url)) { av.src = url; av.hidden = false; } else av.hidden = true;
     const cur = P.prefs.cur && BYID[P.prefs.cur] ? P.prefs.cur : ALL[0].id;
     renderControls(); loadSentence(cur, false); renderSide(); showView(P.prefs.onb ? 'home' : 'onb');
   }
   function enterGuest() {
-    mode = 'guest'; user = null; loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
+    mode = 'guest'; user = null; Object.assign(ACCT, { premium: 'none', contactDone: false, visits: 0, instructor: false }); loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
   }
   async function enterUser(u) {
     user = u; mode = 'user'; setSync('local', 'Carregando seus dados…');
@@ -602,6 +622,8 @@
       const tr = prof && DATA.tracks.find(t => t.id === prof.current_track);
       P.prefs.cur = firstOpen(tr || DATA.tracks[0]).id;
       try { P.prefs.hide = localStorage.getItem('eaub-hide') === '1'; } catch (e) { /* ok */ }
+      Object.assign(ACCT, { premium: (prof && prof.premium) || 'none', contactDone: !!(prof && prof.contact_done), visits: 0, instructor: false });
+      try { const v = await sb.rpc('register_visit'); if (!v.error) ACCT.visits = Number(v.data) || 0; const i = await sb.rpc('is_instructor'); ACCT.instructor = !i.error && i.data === true; } catch (e) { /* ok */ }
       loadPending(); setSync('db', 'Conectado: ' + displayName());
       enterApp(); flushPending();
     } catch (e) {
@@ -613,7 +635,6 @@
   /* ---------- inicialização ---------- */
   function bind() {
     $('play').onclick = () => { userActed = true; playCurrent(); };
-    $('cmp').onclick = () => { userActed = true; compareAccents(); };
     $('check').onclick = verify; $('hint').onclick = giveHint; $('skip').onclick = goNext; $('next').onclick = goNext;
     $('hide').onchange = e => { P.prefs.hide = e.target.checked; try { localStorage.setItem('eaub-hide', e.target.checked ? '1' : '0'); } catch (x) { /* ok */ } persistPrefs(); applyHide(); renderStrip(); };
     $('inp').addEventListener('input', () => { if (!checked) { hint.i = -1; if (P.prefs.hide) renderStrip(); } });
@@ -715,7 +736,7 @@
     } catch (e) { return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' }; }
   }
   window.EAUB = {
-    translate: translateRemote, MAX_TR,
+    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, rpc: (n, a) => sb.rpc(n, a), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack: () => { showView('study'); }, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },

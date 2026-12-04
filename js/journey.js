@@ -7,7 +7,7 @@
   const pad = n => String(n).padStart(2, '0');
   const CAL = 'https://cal.com/lockinaprendaingles/small-talking';
   const CTX = [{ k: 'familia', n: 'Família e casa', ic: '🏠' }, { k: 'escola', n: 'Escola', ic: '🎒' }, { k: 'academico', n: 'Vida acadêmica', ic: '🎓' }, { k: 'profissional', n: 'Trabalho', ic: '💼' }];
-  const LEVELS = ['A1', 'A2', 'B1'];
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
   const calLink = txt => el('a', { class: 'ghost calbtn', href: CAL, target: '_blank', rel: 'noopener', text: txt || '📅 Agendar conversa de 15 minutos com o Lorekeeper' });
   let timers = [], recStream = null;
@@ -63,7 +63,11 @@
         el('ol', { class: 'sk-list' }, ranked.filter(c => ans.ctx[c.k] > 0).map((c, i) => el('li', { text: (i + 1) + 'º ' + c.ic + ' ' + c.n + ' (' + ['', 'prioridade baixa', 'prioridade média', 'prioridade alta'][ans.ctx[c.k]] + ')' }))),
         el('p', { text: 'Ritmo sugerido: ' + perWeek + ' atividades por semana (cerca de ' + Math.round(ans.minutes / perWeek) + ' minutos cada) e uma conversa de 15 minutos com o instrutor Lorekeeper ' + every + '. Meta: ' + ans.months + ' meses.' }),
         el('p', { class: 'mini', text: 'Para concluir o curso, todas as 12 ligações da trilha “Falando com Alex” são obrigatórias.', en: 'To finish the course, all 12 calls in “Talking with Alex” are required.' }),
-        el('div', { class: 'actions' }, calLink(), el('button', { class: 'primary', type: 'button', text: 'Começar meu plano', en: 'Start my plan', onclick: () => { A().saveOnb({ ctx: ans.ctx, level, minutes: ans.minutes, months: ans.months, plan, at: Date.now() }); done(); } })));
+        el('div', { class: 'actions' }, calLink()))
+      const start = () => { A().saveOnb({ ctx: ans.ctx, level, minutes: ans.minutes, months: ans.months, plan, at: Date.now() }); done(); };
+      const startBtn = el('button', { class: 'primary', type: 'button', onclick: start }, 'Start my plan', el('small', { class: 'pt', text: 'Começar meu plano' }));
+      if (A().uid() && !A().acct.contactDone && window.ACC2) { startBtn.disabled = true; window.ACC2.contactForm(out, () => { startBtn.disabled = false; }); out.append(el('p', { class: 'mini', text: 'Salve seu contato para liberar o botão abaixo.', en: 'Save your contact details to enable the button below.' })); }
+      out.append(el('div', { class: 'actions' }, startBtn));
       out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
@@ -75,6 +79,8 @@
     if (!o) box.append(el('b', { text: '🧭 Monte seu plano de estudos', en: '🧭 Build your study plan' }), el('p', { class: 'mini', text: 'Responda 3 perguntas e a plataforma escolhe a sequência certa para você.', en: 'Answer 3 questions and the platform picks the right order for you.' }), el('button', { class: 'primary', type: 'button', text: 'Responder agora', onclick: () => A().showView('onb') }));
     else box.append(el('b', { text: '🧭 Seu plano · nível ' + effLevel() }), el('p', { class: 'mini', text: 'Prioridade: ' + CTX.filter(x => (o.ctx[x.k] || 0) >= 2).map(x => x.ic + ' ' + x.n).join(', ') + '.' }), el('div', { class: 'actions' }, calLink('📅 Agendar aula de 15 min'), el('button', { class: 'ghost', type: 'button', text: 'Refazer o questionário', onclick: () => A().showView('onb') }), el('button', { class: 'ghost', type: 'button', text: '🚀 Teste de nivelamento', onclick: () => A().showView('place') })));
     root.append(box);
+    if (A().uid() && !A().acct.contactDone && o && window.ACC2) window.ACC2.contactForm(root);
+    if (window.ACC2) window.ACC2.tour(root);
     const need = el('div', { class: 'card ' + (c.done ? 'ok' : '') }, el('b', { text: c.done ? '🎓 Curso concluído! Parabéns!' : '🎯 Para concluir o curso', en: c.done ? '🎓 Course complete! Congratulations!' : '🎯 To finish the course' }),
       el('p', { class: 'mini', text: c.done ? 'Você terminou as frases e as 12 ligações com o Alex.' : 'Frases de nível: ' + c.sd + '/' + c.st + '. Ligações com o Alex: ' + c.ad + '/' + c.at + ' (obrigatório).', en: c.done ? 'You finished the sentences and all 12 calls with Alex.' : 'Level sentences: ' + c.sd + '/' + c.st + '. Calls with Alex: ' + c.ad + '/' + c.at + ' (required).' }));
     root.append(need);
@@ -82,7 +88,7 @@
   function course() {
     const o = A().overall(), sk = A().data().tracks.find(t => t.kind === 'alex'), P = A().P();
     const ad = sk.items.filter(i => P.skill[i.id] && P.skill[i.id].done).length;
-    return { sd: o.sd, st: o.st, ad, at: sk.items.length, done: o.sd === o.st && ad === sk.items.length };
+    return { sd: o.cs, st: o.ct, ad, at: sk.items.length, done: o.cs === o.ct && ad === sk.items.length };
   }
 
   /* ---------- reconhecimento de voz e gravação ---------- */
@@ -238,7 +244,7 @@
 
   /* ---------- nivelamento (4 habilidades, 32 minutos) ---------- */
   function placement(root) {
-    stopAll(); root.textContent = ''; const D = A().data().place, cur = effLevel(), targets = LEVELS.filter(L => LEVELS.indexOf(L) > LEVELS.indexOf(cur) && D[L]);
+    stopAll(); root.textContent = ''; const D = A().data().place, cur = effLevel(), targets = LEVELS.filter(L => LEVELS.indexOf(L) > LEVELS.indexOf(cur) && D[L] && (A().uid() || LEVELS.indexOf(L) <= 2));
     root.append(el('h1', { class: 'hello', text: '🚀 Teste de nivelamento', en: '🚀 Placement test' }));
     if (!targets.length) { root.append(el('p', { class: 'hello-sub', text: 'Você já está no nível mais alto disponível (' + cur + ').' })); return; }
     root.append(el('p', { class: 'hello-sub', text: 'Seu nível hoje: ' + cur + '. Passe nas 4 habilidades para subir de nível.', en: 'Your level today: ' + cur + '. Pass all 4 skills to move up.' }),

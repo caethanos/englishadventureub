@@ -244,3 +244,33 @@ button small.pt,.tab small.pt,[role=tab] small.pt{display:block}
 .flags button{text-align:center}
 .rp-nav button{text-align:center}
 small.pt{color:inherit}
+
+/* níveis em dropdown, CTA, contato, tour, painel do professor */
+.lvl-dd{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--panel)}
+.lvl-dd>summary{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 14px;cursor:pointer;font-weight:700;list-style:none}
+.lvl-dd>summary::-webkit-details-marker{display:none}
+.lvl-dd>summary::after{content:'▾';margin-left:6px;opacity:.6}
+.lvl-dd[open]>summary::after{content:'▴'}
+.lvl-dd>.track{margin:6px 10px}
+.lvl-dd>.track:last-child{margin-bottom:10px}
+.chip2.prem{background:var(--accent,#c96f00);color:#fff;border-color:transparent}
+.lockcta{padding:12px 14px;display:grid;gap:8px}
+.lockcta .mini{margin:0}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opts .opt{text-align:left}
+.ct-grid{display:grid;gap:10px;margin:10px 0}
+.ct-grid label,.contact label{display:grid;gap:4px;font-weight:600}
+.ct-grid input,.contact input[type=text],.contact input[type=email],.contact input[type=tel]{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:inherit}
+.contact .cando{display:flex;gap:8px;align-items:flex-start}
+.tourcard{border-left:4px solid var(--accent,#c96f00)}
+.tdots{display:flex;gap:6px;margin:8px 0}
+.tdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tdots i.on{background:var(--accent,#c96f00)}
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tstat{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.tstat b{display:block;font-size:1.8rem}
+.tlist{display:grid;gap:8px;margin:12px 0}
+.trow{text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);display:grid;gap:6px}
+.tmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tdetail{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.trec{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}

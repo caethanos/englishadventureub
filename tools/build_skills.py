@@ -4,6 +4,8 @@ from skills_a import LISTEN, WRITE, SPEAK, GRINGO, HANG
 from skills_b import CERT, NEURO, EXAMS
 from skills_c import ALEX
 from skills_d import PLACE, ROLE
+from skills_e import PLACE_HI
+PLACE.update(PLACE_HI)
 tr = json.load(open('content/tracks.json', encoding='utf-8'))
 words = {}
 for t in tr['tracks']:
