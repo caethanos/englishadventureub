@@ -9,6 +9,8 @@
   const today = () => dstr(new Date());
   const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
   const INTERVAL = { 1: 0, 2: 1, 3: 2, 4: 4, 5: 8 };
+  const ICON = { vocab: '🔤', listen: '👂', write: '✍️', speak: '🗣️', cert: '🎓', gringo: '😎', neuro: '🧠', exam: '⏱️', hang: '🍕' };
+  const SIMPLE = { vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos' };
   const KIND_LABEL = { vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas' };
   const PASS = { listen: 0.66, cert: 0.5, neuro: 0.5, gringo: 0.8, exam: 0.6, speak: 0.8, hang: 0.75 };
   let cur = null, timers = [], recStream = null;
@@ -34,7 +36,7 @@
       const s = stat(t), done = s.done === s.total, isCur = cur && cur.track.id === t.id && !$('v-skill').hidden;
       const m = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); m.firstChild.style.width = (s.done / s.total * 100) + '%';
       L.append(el('button', { class: 'track' + (isCur ? ' cur' : '') + (done ? ' done' : ''), type: 'button', 'aria-current': isCur ? 'true' : 'false', onclick: () => open(t.id) },
-        el('div', { class: 'row1' }, el('span', { class: 'name', text: t.title }), el('span', { class: 'chip2 ' + (done ? 'done' : isCur ? 'cur' : ''), text: done ? 'Concluída' : isCur ? 'Atual' : 'A fazer' })),
+        el('div', { class: 'row1' }, el('span', { class: 'name', text: ICON[t.kind] + ' ' + t.title }), el('span', { class: 'chip2 ' + (done ? 'done' : isCur ? 'cur' : ''), text: done ? 'Concluída' : isCur ? 'Atual' : 'A fazer' })),
         m, el('div', { class: 'mini', text: s.done + '/' + s.total + ' ' + KIND_LABEL[t.kind] })));
     });
   }
@@ -63,7 +65,7 @@
   }
   const goNext = () => { const t = cur.track, i = t.items.indexOf(cur.item); const nx = t.items.slice(i + 1).find(x => !prog(x.id).done) || t.items.find(x => !prog(x.id).done) || t.items[(i + 1) % t.items.length]; open(t.id, nx.id); };
   const nextBtn = () => el('button', { class: 'primary', type: 'button', text: 'Próxima atividade', onclick: goNext });
-  const finish = (score, pass, data) => A().skillSave(cur.item.id, cur.track.id, score, pass, data);
+  const finish = (score, pass, data) => { if (pass) { const a = document.querySelector('#sk-root .sk-area'); if (a && !a.querySelector('.praise')) a.prepend(el('div', { class: 'praise', role: 'status', text: '⭐ Muito bem! Atividade concluída.' })); } return A().skillSave(cur.item.id, cur.track.id, score, pass, data); };
   const accBar = () => {
     const b = el('div', { class: 'seg', role: 'group', 'aria-label': 'Sotaque' });
     const paint = () => { b.textContent = ''; A().ACC.forEach(x => b.append(el('button', { type: 'button', 'aria-pressed': String(x.k === A().accent().k), text: x.f + ' ' + x.name, onclick: () => { A().setAccent(x.k); paint(); } }))); };
@@ -316,5 +318,18 @@
     area.append(modes, body); paint();
   }
 
-  window.SKUI = { side, open, stop, title };
+  function home(root, name) {
+    root.textContent = '';
+    const A_ = A(), hour = new Date().getHours(), greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+    root.append(el('div', null, el('h1', { class: 'hello', text: greet + (name && name !== 'aluno' ? ', ' + name : '') + '! 👋' }), el('p', { class: 'hello-sub', text: 'O que vamos aprender hoje?' })));
+    const nextT = tracks().find(t => stat(t).done < stat(t).total);
+    root.append(el('button', { class: 'bigbtn', type: 'button', onclick: () => { if (!A_.nextSentence()) open(nextT.id); } }, el('span', { class: 'ic', text: '▶️' }), el('span', null, el('b', { text: 'Continuar de onde parei' }), el('small', { text: 'Frases do inglês do dia a dia, uma de cada vez' }))));
+    root.append(el('h2', { class: 'sk-h', text: 'Escolha uma atividade' }));
+    const g = el('div', { class: 'tiles' });
+    tracks().forEach(t => { const s = stat(t), done = s.done === s.total, n = Math.min(5, Math.round(s.done / s.total * 5));
+      g.append(el('button', { class: 'tile' + (done ? ' done' : ''), type: 'button', onclick: () => open(t.id) }, el('span', { class: 'ic', text: ICON[t.kind] }), el('b', { text: t.title }), el('span', { class: 'd', text: SIMPLE[t.kind] }),
+        el('span', { class: 'stars', 'aria-label': s.done + ' de ' + s.total + ' feitos', text: '★'.repeat(n) + '☆'.repeat(5 - n) + '  ' + s.done + '/' + s.total }))); });
+    root.append(g);
+  }
+  window.SKUI = { side, open, stop, title, home };
 })();

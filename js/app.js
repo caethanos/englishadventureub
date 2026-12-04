@@ -82,6 +82,7 @@
     return { done: done + kd, total: ALL.length + kt, sd: done, st: ALL.length, kd, kt, words: learned.size };
   }
   function firstOpen(track) { return track.sentences.find(s => !isDone(s.id)) || track.sentences[0]; }
+  function firstOpenAny() { return ALL.find(s => !isDone(s.id)) || null; }
   function nextTrackId(curTrack) {
     const i = DATA.tracks.indexOf(curTrack);
     for (let k = 1; k < DATA.tracks.length; k++) {
@@ -522,8 +523,8 @@
   }
   function showView(v) {
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
-    ['study', 'prog', 'recs', 'skill'].forEach(x => { $('v-' + x).hidden = (x !== v); });
-    if (v !== 'skill') window.SKUI && window.SKUI.stop(); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
+    ['home', 'study', 'prog', 'recs', 'skill'].forEach(x => { $('v-' + x).hidden = (x !== v); });
+    if (v !== 'skill') window.SKUI && window.SKUI.stop(); if (v === 'home' && window.SKUI) window.SKUI.home($('home-root'), displayName().split(' ')[0]); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
   }
 
   /* ---------- login e carregamento ---------- */
@@ -545,7 +546,7 @@
     const av = $('avatar'), url = user && user.user_metadata && user.user_metadata.avatar_url;
     if (url && /^https:\/\//.test(url)) { av.src = url; av.hidden = false; } else av.hidden = true;
     const cur = P.prefs.cur && BYID[P.prefs.cur] ? P.prefs.cur : ALL[0].id;
-    renderControls(); loadSentence(cur, false); renderSide(); showView('study');
+    renderControls(); loadSentence(cur, false); renderSide(); showView('home');
   }
   function enterGuest() {
     mode = 'guest'; user = null; loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
@@ -604,6 +605,13 @@
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
     $('btn-google').onclick = signIn; $('btn-in').onclick = signIn; $('btn-out').onclick = signOut;
     $('btn-guest').onclick = enterGuest;
+    const root = document.documentElement; let zoom = 1.12, th = 'dark';
+    try { zoom = Number(localStorage.getItem('eaub-zoom')) || 1.12; th = localStorage.getItem('eaub-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch (e) { /* ok */ }
+    const applyLook = () => { root.style.setProperty('--zoom', zoom); root.dataset.theme = th; try { localStorage.setItem('eaub-zoom', zoom); localStorage.setItem('eaub-theme', th); } catch (e) { /* ok */ } };
+    applyLook();
+    $('fs-plus').onclick = () => { zoom = Math.min(1.6, +(zoom + 0.12).toFixed(2)); applyLook(); };
+    $('fs-minus').onclick = () => { zoom = Math.max(0.95, +(zoom - 0.12).toFixed(2)); applyLook(); };
+    $('theme').onclick = () => { th = th === 'dark' ? 'light' : 'dark'; applyLook(); };
     document.querySelectorAll('nav.tabs button').forEach(b => { b.onclick = () => showView(b.dataset.v); });
     document.addEventListener('pointerdown', () => { userActed = true; }, { once: true });
     document.addEventListener('keydown', () => { userActed = true; }, { once: true });
@@ -662,7 +670,7 @@
   }
   window.EAUB = {
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
-    data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
+    data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack: () => { showView('study'); }, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
     allWords: () => { const m = new Set(); ALL.forEach(s => s.w.forEach(w => m.add(w))); return m; }
   };
   boot();

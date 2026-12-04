@@ -30,10 +30,12 @@
   <header class="top">
     <div class="brand">English <span>Adventure</span> UB</div>
     <nav class="tabs" role="tablist" aria-label="Seções">
-      <button role="tab" aria-selected="true" data-v="study">Estudar</button>
-      <button role="tab" aria-selected="false" data-v="prog">Minha evolução</button>
-      <button role="tab" aria-selected="false" data-v="recs">Gravações</button>
+      <button role="tab" aria-selected="true" data-v="home">🏠 Início</button>
+      <button role="tab" aria-selected="false" data-v="study">📖 Estudar</button>
+      <button role="tab" aria-selected="false" data-v="prog">⭐ Minha evolução</button>
+      <button role="tab" aria-selected="false" data-v="recs">🎙️ Gravações</button>
     </nav>
+    <div class="tools" role="group" aria-label="Leitura"><button id="fs-minus" type="button" aria-label="Diminuir letras">A−</button><button id="fs-plus" type="button" aria-label="Aumentar letras">A+</button><button id="theme" type="button" aria-label="Trocar entre tema claro e escuro">☀️/🌙</button></div>
     <div class="who">
       <div class="sync local" id="sync" role="status"><i></i><span>Visitante</span></div>
       <img id="avatar" class="avatar" alt="" hidden width="32" height="32" referrerpolicy="no-referrer">
@@ -54,7 +56,9 @@
 
     <div class="content">
       <!-- ESTUDAR -->
-      <section class="view" id="v-study">
+      <section class="view" id="v-home"><div class="home" id="home-root"></div></section>
+
+      <section class="view" id="v-study" hidden>
         <div class="card">
           <div class="ctx">
             <div>
