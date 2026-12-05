@@ -32,7 +32,7 @@
   function side(L) {
     if (!tracks().length) return;
     const all = tracks().reduce((n, t) => { const s = stat(t); n.d += s.done; n.t += s.total; return n; }, { d: 0, t: 0 });
-    L.append(el('div', { class: 'lvlhead' }, el('h3', { text: 'Habilidades · A1', en: 'Skills · A1' }), el('span', { class: 'mini', text: all.d + '/' + all.t + ' atividades' })));
+    L.append(el('div', { class: 'lvlhead' }, el('h3', { text: 'Habilidades', en: 'Skills' }), el('span', { class: 'mini', text: all.d + '/' + all.t + ' atividades' })));
     tracks().forEach(t => {
       const s = stat(t), done = s.done === s.total, isCur = cur && cur.track.id === t.id && !$('v-skill').hidden;
       const m = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); m.firstChild.style.width = (s.done / s.total * 100) + '%';

@@ -11,7 +11,9 @@ for L, x in EXTRA.items():
     PLACE[L]['read'] += x['read']; PLACE[L]['listen'] += x['listen'] + x['video']; PLACE[L]['speak'] += x['speak']
 from skills_g import WRITE_HI, SPEAK_HI
 from skills_h import GUIDE, ECHO
-WRITE = WRITE + WRITE_HI; SPEAK = SPEAK + SPEAK_HI
+from skills_i import LISTEN_I, WRITE_I, SPEAK_I, ROLE_I, VOCAB_I
+LISTEN = LISTEN + LISTEN_I; ROLE = ROLE + ROLE_I
+WRITE = WRITE + WRITE_HI + WRITE_I; SPEAK = SPEAK + SPEAK_HI + SPEAK_I
 tr = json.load(open('content/tracks.json', encoding='utf-8'))
 words = {}
 for t in tr['tracks']:
@@ -25,12 +27,13 @@ for i in range(0, len(ws), 10):
     ch = ws[i:i+10]
     decks.append({"id": f"s-vocab-{i//10+1:02d}", "title": f"Cartões {i+1} a {i+len(ch)}",
                   "cards": [{"w": k, "pt": p, "ex": e} for k, (p, e) in ch]})
+decks = decks + VOCAB_I
 gr = []
 for i in range(0, len(GRINGO), 5):
     ch = GRINGO[i:i+5]
     gr.append({"id": f"s-gringo-{i//5+1:02d}", "title": f"Fala real {i//5+1}", "items": ch})
 tracks = [
- {"id": "k-vocab", "kind": "vocab", "title": "Vocabulário", "desc": "Cartões com repetição espaçada com as palavras do seu A1.", "items": decks},
+ {"id": "k-vocab", "kind": "vocab", "title": "Vocabulário", "desc": "Cartões com repetição espaçada, do A1 ao C2.", "items": decks},
  {"id": "k-listen", "kind": "listen", "title": "Escuta", "desc": "Ouça em vários sotaques e responda às perguntas.", "items": LISTEN},
  {"id": "k-write", "kind": "write", "title": "Escrita", "desc": "Escreva textos curtos guiados e veja a correção.", "items": WRITE},
  {"id": "k-speak", "kind": "speak", "title": "Fala", "desc": "Grave, compare com o modelo e receba a nota de pronúncia.", "items": SPEAK},
