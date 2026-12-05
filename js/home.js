@@ -4,7 +4,7 @@
   const A = () => window.EAUB, el = (...a) => A().el(...a);
   const pt = t => el('small', { class: 'pt', text: t });
   const HUE = { roleplay: 330, alex: 8, vocab: 200, listen: 170, write: 45, speak: 275, cert: 220, gringo: 120, neuro: 300, exam: 20, hang: 350, cul: 285, esp: 150, aca: 215, pro: 30, fam: 340, esc: 55, geral: 195 };
-  const LOCKED_SKILLS = ['roleplay', 'alex'];
+  const LOCKED_SKILLS = ['roleplay', 'alex', 'guide'];
   const isGuest = () => !A().uid();
   const sk = () => A().data().tracks, st = () => A().content().tracks;
 

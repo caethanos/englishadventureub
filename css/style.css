@@ -444,3 +444,16 @@ select{max-width:100%}
 .vid-cap{min-height:3em;margin:4px 0 8px;font-size:1rem}
 .vid-bar{height:5px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
 .vid-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+
+/* v5: video de neurociencia, Fala Guiada, envios */
+.neuro-card{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.neurovid .vid-ctl{justify-content:center;margin:0}
+.gsteps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.gs{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.85rem;font-weight:600}
+.gs.cur{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.gs.done{border-color:var(--ok);color:var(--ok)}.gs[disabled]{opacity:.45;cursor:not-allowed}
+.whisper{background:rgba(122,215,240,.08);border:1px dashed var(--near);border-radius:12px;padding:10px 12px;margin:8px 0}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.wchip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:600}.wchip:hover{border-color:var(--near)}.wchip small{display:block;font-size:.7rem;font-weight:400;color:var(--mute)}
+.gcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.gcols{grid-template-columns:1fr}}
+.gcol textarea{min-height:170px}.cam{width:100%;max-width:520px;border-radius:12px;background:#000;display:block;margin:8px 0}
+.growth{margin:6px 0}.vt{display:block;margin:6px 0}.subcard{margin:10px 0;padding:14px}.subs{margin-bottom:18px}

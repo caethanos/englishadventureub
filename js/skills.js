@@ -9,9 +9,9 @@
   const today = () => dstr(new Date());
   const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
   const INTERVAL = { 1: 0, 2: 1, 3: 2, 4: 4, 5: 8 };
-  const ICON = { roleplay: '🎭', alex: '📞', vocab: '🔤', listen: '👂', write: '✍️', speak: '🗣️', cert: '🎓', gringo: '😎', neuro: '🧠', exam: '⏱️', hang: '🍕' };
-  const SIMPLE = { roleplay: 'Escreva, traduza, ouça e fale', alex: 'Resolva problemas por telefone (obrigatória)', vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos' };
-  const KIND_LABEL = { roleplay: 'sessões', alex: 'ligações', vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas' };
+  const ICON = { roleplay: '🎭', alex: '📞', vocab: '🔤', listen: '👂', write: '✍️', speak: '🗣️', cert: '🎓', gringo: '😎', neuro: '🧠', exam: '⏱️', hang: '🍕', guide: '🤫', echo: '🪜' };
+  const SIMPLE = { roleplay: 'Escreva, traduza, ouça e fale', alex: 'Resolva problemas por telefone (obrigatória)', vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos', guide: 'Crie seu texto, fale e envie ao instrutor', echo: 'Ouça, entenda e fale, degrau por degrau' };
+  const KIND_LABEL = { roleplay: 'sessões', alex: 'ligações', vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas', guide: 'roteiros', echo: 'textos' };
   const PASS = { listen: 0.66, cert: 0.5, neuro: 0.5, gringo: 0.8, exam: 0.6, speak: 0.8, hang: 0.75 };
   let cur = null, timers = [], recStream = null;
 
@@ -24,6 +24,7 @@
   function stop() {
     timers.forEach(clearInterval); timers = [];
     try { A().stopSpeech(); } catch (e) { /* ok */ }
+    if (window.GUIDE) window.GUIDE.stop(); if (window.NEURO) window.NEURO.stop();
     if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
   }
 
@@ -45,7 +46,7 @@
   function open(trackId, itemId) {
     stop();
     const t = trackById(trackId); if (!t) return;
-    if (!A().uid() && ['roleplay', 'alex'].includes(t.kind)) { window.NFX.loginModal(t.title); return; }
+    if (!A().uid() && ['roleplay', 'alex', 'guide'].includes(t.kind)) { window.NFX.loginModal(t.title); return; }
     const okItems = t.items.filter(A().itemOpen);
     let it = (itemId && t.items.find(i => i.id === itemId)) || okItems.find(i => !prog(i.id).done) || okItems[0];
     if (!A().itemOpen(it)) { if (!A().uid()) window.NFX.loginModal('Level ' + it.level); else window.NFX.levelModal(it.level); return; }
@@ -58,6 +59,7 @@
     root.append(el('div', { class: 'ctx' }, el('div', null, el('div', { class: 't' }, t.title, el('span', { class: 'lvl', text: it.level || 'A1' })), el('div', { class: 'p', text: t.desc })),
       el('div', { class: 'p', text: (t.items.indexOf(it) + 1) + ' de ' + t.items.length })));
     if (t.items.length > 1) { const sel = el('select', { class: 'act-sel', 'aria-label': 'Choose activity / Escolher atividade' }, t.items.map(x => el('option', { value: x.id, text: (A().itemOpen(x) ? '' : '🔒 ') + (prog(x.id).done ? '✓ ' : '') + (x.title || x.sit || x.id) }))); sel.value = it.id; sel.onchange = () => open(t.id, sel.value); root.append(sel); }
+    if (window.NEURO) window.NEURO.intro(root, t);
     if (t.soon) root.append(el('p', { class: 'note', text: t.soon }));
     const steps = el('div', { class: 'steps', role: 'group', 'aria-label': 'Atividades' });
     if (t.items.length <= 40) t.items.forEach((x, i) => steps.append(el('button', { type: 'button', class: 'step' + (x === it ? ' cur' : '') + (prog(x.id).done ? ' done' : ''), text: String(i + 1), title: x.title || x.sit || '', onclick: () => open(t.id, x.id) })));

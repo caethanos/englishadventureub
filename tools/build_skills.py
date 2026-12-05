@@ -10,6 +10,7 @@ from skills_f import EXTRA
 for L, x in EXTRA.items():
     PLACE[L]['read'] += x['read']; PLACE[L]['listen'] += x['listen'] + x['video']; PLACE[L]['speak'] += x['speak']
 from skills_g import WRITE_HI, SPEAK_HI
+from skills_h import GUIDE, ECHO
 WRITE = WRITE + WRITE_HI; SPEAK = SPEAK + SPEAK_HI
 tr = json.load(open('content/tracks.json', encoding='utf-8'))
 words = {}
@@ -33,6 +34,8 @@ tracks = [
  {"id": "k-listen", "kind": "listen", "title": "Escuta", "desc": "Ouça em vários sotaques e responda às perguntas.", "items": LISTEN},
  {"id": "k-write", "kind": "write", "title": "Escrita", "desc": "Escreva textos curtos guiados e veja a correção.", "items": WRITE},
  {"id": "k-speak", "kind": "speak", "title": "Fala", "desc": "Grave, compare com o modelo e receba a nota de pronúncia.", "items": SPEAK},
+ {"id": "k-guide", "kind": "guide", "title": "Fala Guiada", "desc": "Crie seu texto com ajuda do sussurro, melhore, grave a fala e envie ao instrutor, com vídeo final.", "items": GUIDE},
+ {"id": "k-echo", "kind": "echo", "title": "Ouça, Entenda e Fale", "desc": "Textos que crescem a cada degrau: ouça, entenda e grave sua leitura.", "items": ECHO},
  {"id": "k-cert", "kind": "cert", "title": "Certificados Internacionais", "desc": "TOEFL, IELTS, Cambridge, Duolingo e TOEIC explicados.", "items": CERT},
  {"id": "k-gringo", "kind": "gringo", "title": "Entendendo Gringos", "desc": "Gírias, contrações da fala e sotaques que não aparecem nos livros.", "items": gr},
  {"id": "k-neuro", "kind": "neuro", "title": "Neurociência do Aprendizado", "desc": "Como estudar para lembrar por mais tempo.", "items": NEURO},

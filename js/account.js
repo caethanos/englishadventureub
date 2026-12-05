@@ -59,6 +59,23 @@
   /* ---------- painel do professor ---------- */
   const csv = (rows, cols) => '﻿' + [cols.map(c => c[1]).join(';')].concat(rows.map(r => cols.map(c => '"' + String(r[c[0]] == null ? '' : r[c[0]]).replace(/"/g, '""') + '"').join(';'))).join('\n');
   const download = (name, text) => { const u = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+  async function subsBlock(host, rows, onSaved) {
+    if (!rows.length) { host.append(el('p', { class: 'mini', text: 'Nenhum envio ainda.' })); return; }
+    const sign = async (path, tag, mime) => { const r = await A().storage().from('submissions').createSignedUrl(path, 900); return r.data && r.data.signedUrl ? el(tag, { controls: '', src: r.data.signedUrl, class: tag === 'video' ? 'cam' : '', playsinline: '' }) : el('span', { class: 'mini', text: 'Arquivo indisponível' }); };
+    rows.forEach(s => {
+      const c = el('div', { class: 'card subcard' }), ttl = window.SKUI ? window.SKUI.title(s.item_id) : s.item_id;
+      c.append(el('b', { text: (s.student ? s.student + ' · ' : '') + ttl }), el('span', { class: 'chip2 ' + (s.status === 'reviewed' ? 'done' : 'next'), text: s.status === 'reviewed' ? 'Avaliado' : 'Para avaliar' }), el('span', { class: 'mini', text: ' ' + fdate(s.updated_at) + (s.stt_score != null ? ' · pronúncia ' + Math.round(s.stt_score * 100) + '%' : '') }));
+      if (s.draft) c.append(el('p', { class: 'mini', text: 'Texto do aluno' }), el('p', { class: 'sk-read', text: s.draft }));
+      if (s.improved) c.append(el('p', { class: 'mini', text: 'Versão melhorada que ele falou' }), el('p', { class: 'sk-read', text: s.improved }));
+      const media = el('div', { class: 'actions' });
+      if (s.audio_path) media.append(el('button', { class: 'ghost small', type: 'button', onclick: async e => { const a = await sign(s.audio_path, 'audio'); e.target.replaceWith(a); } }, '▶ Ouvir áudio'));
+      if (s.video_path) media.append(el('button', { class: 'ghost small', type: 'button', onclick: async e => { const v = await sign(s.video_path, 'video'); e.target.replaceWith(v); } }, '🎥 Ver vídeo'));
+      c.append(media);
+      const ta = el('textarea', { rows: 3, 'aria-label': 'Feedback', placeholder: 'Escreva o feedback para o aluno (pronúncia, vocabulário, o que treinar)…' }); ta.value = s.feedback || '';
+      const msg = el('span', { class: 'mini' }), b = el('button', { class: 'primary small', type: 'button', onclick: async () => { b.disabled = true; const r = await A().rpc('teacher_feedback', { p_id: s.id, p_text: ta.value }); b.disabled = false; if (r.error) { msg.textContent = 'Erro ao salvar.'; return; } s.status = 'reviewed'; s.feedback = ta.value; msg.textContent = 'Feedback enviado ✓'; if (onSaved) onSaved(); } }, 'Enviar feedback');
+      c.append(ta, el('div', { class: 'actions' }, b, msg)); host.append(c);
+    });
+  }
   async function teacher(root) {
     root.textContent = '';
     root.append(el('h1', { class: 'hello', text: '👩‍🏫 Painel do professor', en: '👩‍🏫 Teacher panel' }), el('p', { class: 'mini', text: 'Carregando alunos…' }));
@@ -69,6 +86,8 @@
     const rows = data || [], now = Date.now(), wk = rows.filter(r => r.last_attempt && now - new Date(r.last_attempt).getTime() < 7 * 864e5).length, req = rows.filter(r => r.premium === 'requested').length, idle = rows.filter(r => !r.last_attempt || now - new Date(r.last_attempt).getTime() > 14 * 864e5).length;
     const stat = (n, en, p) => el('div', { class: 'tstat' }, el('b', { text: String(n) }), el('span', null, en, pt(p)));
     root.append(el('div', { class: 'tstats' }, stat(rows.length, 'Students', 'Alunos'), stat(wk, 'Active in 7 days', 'Ativos em 7 dias'), stat(idle, 'Inactive 14+ days', 'Parados há 14+ dias'), stat(req, 'Premium requests', 'Pedidos de premium')));
+    const subs = await A().rpc('teacher_submissions', {}); const pend = (subs.data || []).filter(x => x.status === 'sent');
+    if (pend.length || (subs.data || []).length) { const hb = el('div', { class: 'subs' }, el('h2', { class: 'sk-h', text: '📬 Envios dos alunos' }), el('p', { class: 'mini', text: pend.length + ' para avaliar · ' + (subs.data || []).length + ' no total' })); const lst = el('div'); hb.append(lst); root.append(hb); subsBlock(lst, (subs.data || []).slice(0, 30)); }
     const q = el('input', { type: 'search', placeholder: 'Search name or email / Buscar nome ou e-mail', 'aria-label': 'Search' }), flt = el('select', { 'aria-label': 'Filter' }, [['all', 'All students / Todos'], ['requested', 'Premium requested / Pediram premium'], ['idle', 'Inactive / Parados'], ['alex', 'Alex calls pending / Alex pendente']].map(([v, t]) => el('option', { value: v, text: t })));
     const exp = el('button', { class: 'ghost small', type: 'button' }, '⬇ Students CSV', pt('Baixar alunos'));
     const mkt = el('button', { class: 'ghost small', type: 'button' }, '✉ Email list CSV', pt('Baixar lista de e-mails'));
@@ -98,6 +117,7 @@
         el('div', { class: 'actions' }, r.premium === 'active' ? el('button', { class: 'ghost small', type: 'button', onclick: () => set('none') }, 'Remove premium', pt('Remover premium')) : el('button', { class: 'primary small', type: 'button', onclick: () => set('active') }, 'Activate premium', pt('Ativar premium'))));
       if (o.ctx) det.append(el('p', { class: 'mini', text: 'Priorities: ' + Object.keys(o.ctx).filter(k => o.ctx[k] >= 2).join(', ') + '.' }));
       if (d.weak_words.length) det.append(el('p', { class: 'mini', text: 'Words to review: ' + d.weak_words.map(w => w.word + ' (' + w.misses + ')').join(', ') }));
+      const sr = await A().rpc('teacher_submissions', { p_user: r.user_id }); if ((sr.data || []).length) { det.append(el('h3', { class: 'sk-h3', text: 'Envios da Fala Guiada' })); const sh = el('div'); det.append(sh); subsBlock(sh, sr.data); }
       det.append(el('h3', { class: 'sk-h3', text: 'Recent sentence attempts' }), el('ul', { class: 'sk-list' }, d.attempts.slice(0, 10).map(a => el('li', { text: a.sentence_id + ' · ' + Math.round(a.accuracy * 100) + '% · ' + a.accent + ' · ' + fdate(a.created_at) }))));
       det.append(el('h3', { class: 'sk-h3', text: 'Skill activities' }), el('ul', { class: 'sk-list' }, d.skills.slice(0, 15).map(a => el('li', { text: a.item_id + ' · best ' + Math.round(a.best_score * 100) + '% · ' + (a.done ? 'done' : 'in progress') + ' · ' + a.attempts + ' tries' }))));
       if (d.recordings.length) {
