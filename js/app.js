@@ -581,7 +581,7 @@
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
     ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place', 'teach'].forEach(x => { $('v-' + x).hidden = (x !== v); });
     if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home') window.NFX.home($('home-root'));
-    if (v === 'onb') window.JRN.onboard($('onb-root'), () => { renderSide(); showView('home'); });
+    if (v === 'onb') { skipOnb(); window.JRN.onboard($('onb-root'), () => { renderSide(); showView('home'); }); }
     if (v === 'teach' && ACCT.instructor) window.ACC2.teacher($('teach-root'));
     if (v === 'place') window.JRN.placement($('place-root'));
     if (v === 'prog') window.NFX.radarInto($('radar-slot')); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
@@ -613,7 +613,7 @@
     const av = $('avatar'), url = user && user.user_metadata && user.user_metadata.avatar_url;
     if (url && /^https:\/\//.test(url)) { av.src = url; av.hidden = false; } else av.hidden = true;
     const cur = P.prefs.cur && BYID[P.prefs.cur] ? P.prefs.cur : ALL[0].id;
-    renderControls(); loadSentence(cur, false); renderSide(); showView(P.prefs.onb ? 'home' : 'onb');
+    renderControls(); loadSentence(cur, false); renderSide(); showView(P.prefs.onb || onbSeen() ? 'home' : 'onb');
   }
   function enterGuest() {
     mode = 'guest'; user = null; Object.assign(ACCT, { premium: 'none', contactDone: false, visits: 0, instructor: false }); loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
@@ -737,7 +737,10 @@
     if (!(await idbPut(id, blob))) throw new Error('storage');
     P.recs.unshift({ id, item: itemId, ts: Date.now(), size: blob.size, mime, local: true, score }); saveGuest(); return 'local';
   }
-  function saveOnb(o) { P.prefs.onb = o; if (mode === 'user') { persistPrefs(); } else saveGuest(); renderSide(); }
+  const onbKey = () => 'eaub-onb-' + (user ? user.id : 'guest');
+  function onbSeen() { try { return localStorage.getItem(onbKey()) === '1' || (mode === 'user' && ACCT.contactDone && !!P.prefs.placed); } catch (e) { return false; } }
+  function skipOnb() { try { localStorage.setItem(onbKey(), '1'); } catch (e) { /* ok */ } }
+  function saveOnb(o) { skipOnb(); P.prefs.onb = o; if (mode === 'user') { persistPrefs(); } else saveGuest(); renderSide(); }
   function setPlaced(L) { P.prefs.placed = L; const o = P.prefs.onb; if (o) { o.level = L; o.plan = window.JRN.replan(o); } if (mode === 'user') persistPrefs(); else saveGuest(); renderSide(); }
   /* tradução: Edge Function `translate` (a chave do modelo fica só nos Secrets do Supabase) */
   const MAX_TR = 2000;
@@ -764,6 +767,7 @@
     } catch (e) { return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' }; }
   }
   window.EAUB = {
+    skipOnb,
     stopSpeech,
     translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, rpc: (n, a) => sb.rpc(n, a), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
