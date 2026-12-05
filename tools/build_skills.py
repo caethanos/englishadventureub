@@ -9,6 +9,8 @@ PLACE.update(PLACE_HI)
 from skills_f import EXTRA
 for L, x in EXTRA.items():
     PLACE[L]['read'] += x['read']; PLACE[L]['listen'] += x['listen'] + x['video']; PLACE[L]['speak'] += x['speak']
+from skills_g import WRITE_HI, SPEAK_HI
+WRITE = WRITE + WRITE_HI; SPEAK = SPEAK + SPEAK_HI
 tr = json.load(open('content/tracks.json', encoding='utf-8'))
 words = {}
 for t in tr['tracks']:

@@ -18,7 +18,7 @@
   const tracks = () => A().data().tracks;
   const trackById = id => tracks().find(t => t.id === id);
   const prog = id => A().P().skill[id] || { done: false, best: 0, att: 0 };
-  const stat = t => ({ done: t.items.filter(i => prog(i.id).done).length, total: t.items.length });
+  const stat = t => { const o = t.items.filter(A().itemOpen); return { done: o.filter(i => prog(i.id).done).length, total: o.length }; };
   const title = id => { for (const t of tracks()) for (const i of t.items) if (i.id === id) return i.title || i.sit || i.id; return id; };
 
   function stop() {
@@ -46,26 +46,29 @@
     stop();
     const t = trackById(trackId); if (!t) return;
     if (!A().uid() && ['roleplay', 'alex'].includes(t.kind)) { window.NFX.loginModal(t.title); return; }
-    const it = (itemId && t.items.find(i => i.id === itemId)) || t.items.find(i => !prog(i.id).done) || t.items[0];
+    const okItems = t.items.filter(A().itemOpen);
+    let it = (itemId && t.items.find(i => i.id === itemId)) || okItems.find(i => !prog(i.id).done) || okItems[0];
+    if (!A().itemOpen(it)) { if (!A().uid()) window.NFX.loginModal('Level ' + it.level); else window.NFX.levelModal(it.level); return; }
     cur = { track: t, item: it };
     A().showView('skill'); render(); A().renderSide();
   }
   function render() {
     stop();
     const t = cur.track, it = cur.item, root = $('sk-root'); root.textContent = '';
-    root.append(el('div', { class: 'ctx' }, el('div', null, el('div', { class: 't' }, t.title, el('span', { class: 'lvl', text: 'A1' })), el('div', { class: 'p', text: t.desc })),
+    root.append(el('div', { class: 'ctx' }, el('div', null, el('div', { class: 't' }, t.title, el('span', { class: 'lvl', text: it.level || 'A1' })), el('div', { class: 'p', text: t.desc })),
       el('div', { class: 'p', text: (t.items.indexOf(it) + 1) + ' de ' + t.items.length })));
-    if (t.items.length > 1) { const sel = el('select', { class: 'act-sel', 'aria-label': 'Choose activity / Escolher atividade' }, t.items.map(x => el('option', { value: x.id, text: (prog(x.id).done ? '✓ ' : '') + (x.title || x.sit || x.id) }))); sel.value = it.id; sel.onchange = () => open(t.id, sel.value); root.append(sel); }
+    if (t.items.length > 1) { const sel = el('select', { class: 'act-sel', 'aria-label': 'Choose activity / Escolher atividade' }, t.items.map(x => el('option', { value: x.id, text: (A().itemOpen(x) ? '' : '🔒 ') + (prog(x.id).done ? '✓ ' : '') + (x.title || x.sit || x.id) }))); sel.value = it.id; sel.onchange = () => open(t.id, sel.value); root.append(sel); }
     if (t.soon) root.append(el('p', { class: 'note', text: t.soon }));
     const steps = el('div', { class: 'steps', role: 'group', 'aria-label': 'Atividades' });
-    if (t.items.length <= 30) t.items.forEach((x, i) => steps.append(el('button', { type: 'button', class: 'step' + (x === it ? ' cur' : '') + (prog(x.id).done ? ' done' : ''), text: String(i + 1), title: x.title || x.sit || '', onclick: () => open(t.id, x.id) })));
+    if (t.items.length <= 40) t.items.forEach((x, i) => steps.append(el('button', { type: 'button', class: 'step' + (x === it ? ' cur' : '') + (prog(x.id).done ? ' done' : ''), text: String(i + 1), title: x.title || x.sit || '', onclick: () => open(t.id, x.id) })));
     else root.append(el('div', { class: 'mini', text: prog(it.id).done ? 'Baralho concluído' : 'Baralho em andamento', en: prog(it.id).done ? 'Deck complete' : 'Deck in progress' }));
+    if (t.items.length <= 40) steps.querySelectorAll('.step').forEach((b, i) => { if (!A().itemOpen(t.items[i])) b.disabled = true; });
     root.append(steps);
     const area = el('div', { class: 'sk-area' }); root.append(area);
     const h = it.title || it.sit; if (h) area.append(el('h2', { class: 'sk-h', text: h }));
     Object.assign({ vocab, listen, write, speak, cert, neuro, gringo, exam, hang }, window.JRN ? window.JRN.kinds : {})[t.kind](area, it, t);
   }
-  const goNext = () => { const t = cur.track, i = t.items.indexOf(cur.item); const nx = t.items.slice(i + 1).find(x => !prog(x.id).done) || t.items.find(x => !prog(x.id).done) || t.items[(i + 1) % t.items.length]; open(t.id, nx.id); };
+  const goNext = () => { const t = cur.track, i = t.items.indexOf(cur.item); const ok = t.items.filter(A().itemOpen), nx = t.items.slice(i + 1).find(x => A().itemOpen(x) && !prog(x.id).done) || ok.find(x => !prog(x.id).done) || ok[(ok.indexOf(cur.item) + 1) % ok.length]; open(t.id, nx.id); };
   const nextBtn = () => el('button', { class: 'primary', type: 'button', text: 'Próxima atividade', onclick: goNext });
   const finish = (score, pass, data) => { if (pass) { const a = document.querySelector('#sk-root .sk-area'); if (a && !a.querySelector('.praise')) a.prepend(el('div', { class: 'praise', role: 'status', text: '⭐ Muito bem! Atividade concluída.' })); } return A().skillSave(cur.item.id, cur.track.id, score, pass, data); };
   // Bandeira + nome do sotaque. Ao tocar, o sotaque é escolhido e o texto é pronunciado nele.
@@ -183,7 +186,8 @@
       if (!/^[A-Z]/.test(txt)) tips.push('Comece o texto com letra maiúscula.');
       if (!/[.!?]$/.test(txt)) tips.push('Termine com ponto final, exclamação ou interrogação.');
       if (/\bi\b/.test(txt)) tips.push('O pronome “I” é sempre maiúsculo.');
-      const unk = [...new Set(words.filter(w => !known.has(w) && !/^\d+$/.test(w)))];
+      const unk = it.level ? [] : [...new Set(words.filter(w => !known.has(w) && !/^\d+$/.test(w)))];
+      if (it.level && words.length > 20 && new Set(words).size / words.length < 0.55) tips.push('Você repete muitas palavras. Varie o vocabulário com sinônimos.');
       unk.slice(0, 6).forEach(w => {
         let best = null, bd = 3; list.forEach(k => { const d = A().lev(w, k); if (d < bd) { bd = d; best = k; } });
         tips.push(best ? '“' + w + '” não está no seu vocabulário. Você quis dizer “' + best + '”?' : '“' + w + '” não está no seu vocabulário; confira a grafia.');
@@ -191,7 +195,7 @@
       if (tips.length) out.append(el('p', { class: 'mini', text: 'Dicas' }), el('ul', { class: 'sk-list' }, tips.map(t => el('li', { text: t }))));
       const n = checks.filter(c => c.ok).length, sc = n / checks.length, pass = n === checks.length;
       out.append(el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: pass ? 'Texto completo. Atividade concluída.' : 'Quase lá: complete os itens que faltam e corrija de novo.' }));
-      out.append(el('details', null, el('summary', { text: 'Ver um texto de exemplo' }), el('p', { class: 'sk-model', text: it.model }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir o exemplo', onclick: () => say(it.model, A().P().prefs.speed) })));
+      out.append(el('details', null, el('summary', { text: it.level ? 'Ver um exemplo resumido (o seu precisa ter ' + it.min + '+ palavras)' : 'Ver um texto de exemplo' }), el('p', { class: 'sk-model', text: it.model }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir o exemplo', onclick: () => say(it.model, A().P().prefs.speed) })));
       if (pass) out.append(nextBtn());
       finish(sc, pass, { w: words.length });
     };
@@ -206,10 +210,10 @@
     area.append(el('div', { class: 'actions' }, listen, rec), out);
     let mr = null, chunks = [], blob = null, sr = null, text = '', on = false;
     const evalScore = () => {
-      const U = A().norm(text).split(' ').filter(Boolean), r = A().align(A().norm(it.en).split(' '), U), pass = r.acc >= PASS.speak;
+      const U = A().norm(text).split(' ').filter(Boolean), r = A().align(A().norm(it.en).split(' '), U), pass = r.acc >= ({ B2: 0.85, C1: 0.88, C2: 0.9 }[it.level] || PASS.speak);
       out.textContent = '';
       const strip = el('div', { class: 'strip' }); r.ops.forEach(o => strip.append(el('span', { class: 'w ' + o.k, text: o.k === 'extra' ? o.u : o.t }))); 
-      out.append(el('p', { class: 'mini', text: 'Entendi: “' + text + '”' }), strip, el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + (pass ? '. Atividade concluída.' : '. Precisa de ' + pct(PASS.speak) + '. Ouça o modelo e tente de novo.') }));
+      out.append(el('p', { class: 'mini', text: 'Entendi: “' + text + '”' }), strip, el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + (pass ? '. Atividade concluída.' : '. Precisa de ' + pct(({ B2: 0.85, C1: 0.88, C2: 0.9 }[it.level] || PASS.speak)) + '. Ouça o modelo e tente de novo.') }));
       finish(r.acc, pass, {});
       if (blob) out.append(el('button', { class: 'ghost', type: 'button', text: 'Salvar gravação', onclick: async e => { e.target.disabled = true; try { const w = await A().skillRec(it.id, blob, r.acc, text); e.target.textContent = w === 'banco' ? 'Salva no seu banco' : 'Salva neste aparelho'; } catch (x) { e.target.disabled = false; out.append(el('p', { class: 'note warn', text: 'Não foi possível salvar: ' + (x.message || 'erro') })); } } }));
       if (blob) { const au = el('audio', { controls: '', src: URL.createObjectURL(blob) }); out.append(au); }

@@ -87,6 +87,7 @@
     const pl = P.prefs.placed; return pl && LV_ORDER.indexOf(pl) >= i ? 'open' : 'locked';
   }
   const openTrack = t => levelAccess(t.level) === 'open';
+  const itemOpen = it => !it.level || levelAccess(it.level) === 'open';
   function levelStat(level) {
     const learned = new Set(); let done = 0, total = 0;
     DATA.tracks.filter(t => t.level === level).forEach(t => t.sentences.forEach(s => { total++; if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } }));
@@ -97,7 +98,7 @@
     let cs = 0, ct = 0, tot = 0;
     ALL.forEach(s => { if (CORE.includes(s.track.level)) { ct++; if (isDone(s.id)) cs++; } if (!openTrack(s.track)) return; tot++; if (isDone(s.id)) { done++; s.w.forEach(w => learned.add(w)); } });
     let kd = 0, kt = 0;
-    SKD.tracks.forEach(t => t.items.forEach(i => { kt++; if (P.skill[i.id] && P.skill[i.id].done) kd++; }));
+    SKD.tracks.forEach(t => t.items.filter(itemOpen).forEach(i => { kt++; if (P.skill[i.id] && P.skill[i.id].done) kd++; }));
     return { done: done + kd, total: tot + kt, sd: done, st: tot, cs, ct, kd, kt, words: learned.size };
   }
   function firstOpen(track) { return track.sentences.find(s => !isDone(s.id)) || track.sentences[0]; }
@@ -767,6 +768,7 @@
     } catch (e) { return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' }; }
   }
   window.EAUB = {
+    itemOpen,
     skipOnb,
     stopSpeech,
     translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, rpc: (n, a) => sb.rpc(n, a), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),

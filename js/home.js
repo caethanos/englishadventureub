@@ -9,7 +9,7 @@
   const sk = () => A().data().tracks, st = () => A().content().tracks;
 
   const sentStat = t => { const P = A().P(); const done = t.sentences.filter(s => P.prog[s.id] && P.prog[s.id].done).length; return { done, total: t.sentences.length }; };
-  const skillStat = t => { const P = A().P(); return { done: t.items.filter(i => P.skill[i.id] && P.skill[i.id].done).length, total: t.items.length }; };
+  const skillStat = t => { const P = A().P(), o = t.items.filter(A().itemOpen); return { done: o.filter(i => P.skill[i.id] && P.skill[i.id].done).length, total: o.length }; };
   const frac = x => (x.total ? x.done / x.total : 0);
 
   /* ---------- modal simples ---------- */
@@ -127,5 +127,5 @@
     root.append(map);
     root.append(el('div', { class: 'nfx-two' }, extra, radarCard()));
   }
-  window.NFX = { home, radarInto, modal, loginModal };
+  window.NFX = { home, radarInto, modal, loginModal, levelModal };
 })();
