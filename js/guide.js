@@ -224,6 +224,36 @@
     fb(); paint();
   }
 
-  window.JRN = window.JRN || {}; window.JRN.kinds = Object.assign(window.JRN.kinds || {}, { guide, echo });
+
+  /* ---------- Correção pontual (B2 a C2) ---------- */
+  function fix(area, it) {
+    const H = () => window.SKH, nwf = t => (t.match(/[A-Za-z']+/g) || []).length;
+    const ta = el('textarea', { rows: 9, 'aria-label': 'Seu texto', placeholder: it.hint || 'Cole ou escreva aqui o texto que você quer que o instrutor corrija…' });
+    const cnt = el('p', { class: 'mini' }), msg = el('p', { class: 'note', 'aria-live': 'polite' }), hist = el('div');
+    let audio = null; const need = it.min || 40;
+    const upd = () => { cnt.textContent = nwf(ta.value) + ' palavras (mínimo ' + need + ')'; }; ta.oninput = upd; upd();
+    const rec = el('div'); recorder(rec, { target: ta.value || it.task, label: '🎙️ Gravar a leitura (opcional)', maxSec: 150, onDone: r => { audio = r; } });
+    const send = el('button', { class: 'primary', type: 'button', text: '📤 Enviar para correção (resposta em até 48 h)', onclick: async () => {
+      if (!A().uid()) { window.NFX.loginModal(it.title); return; }
+      if (nwf(ta.value) < need) { msg.textContent = 'Escreva pelo menos ' + need + ' palavras.'; return; }
+      send.disabled = true; msg.textContent = 'Enviando…';
+      try {
+        const id = it.id + '-' + Date.now().toString(36); let p = null, m = null;
+        if (audio && audio.blob) { m = (audio.blob.type || 'audio/webm').split(';')[0]; p = A().uid() + '/' + Date.now() + '-' + id + '-fala.' + ext(m); const up = await A().storage().from('submissions').upload(p, audio.blob, { contentType: m }); if (up.error) throw up.error; }
+        const r = await A().rpc('save_submission', { p_item: id, p_draft: ta.value, p_improved: null, p_audio: p, p_audio_mime: m, p_score: audio && audio.acc != null ? Math.round(audio.acc * 1000) / 1000 : null, p_video: null, p_video_mime: null, p_send: true });
+        if (r.error) throw r.error; ta.value = ''; audio = null; upd(); msg.textContent = '✓ Enviado! Seu instrutor responde em até 48 horas. O feedback aparece logo abaixo.'; H().finish(1, true, { sent: 1 }); load();
+      } catch (e) { msg.textContent = 'Não foi possível enviar: ' + (e.message || 'erro') + '. Tente de novo.'; }
+      send.disabled = false;
+    } });
+    async function load() {
+      hist.textContent = ''; const r = await A().from('submissions').select('item_id,draft,status,feedback,updated_at').like('item_id', it.id + '-%').order('updated_at', { ascending: false }).limit(10);
+      const rows = r.data || []; if (!rows.length) return;
+      hist.append(el('h3', { class: 'sk-h3', text: 'Seus envios' }));
+      rows.forEach(x => { const c = el('div', { class: 'card subcard' }, el('span', { class: 'chip2 ' + (x.status === 'reviewed' ? 'done' : 'next'), text: x.status === 'reviewed' ? 'Corrigido' : 'Aguardando' }), el('span', { class: 'mini', text: ' ' + new Date(x.updated_at).toLocaleDateString('pt-BR') }), el('p', { class: 'sk-read', text: (x.draft || '').slice(0, 400) })); if (x.feedback) c.append(el('p', { class: 'mini', text: 'Feedback do instrutor' }), el('p', { class: 'sk-read', text: x.feedback })); hist.append(c); });
+    }
+    area.append(el('p', { text: it.task }), el('p', { class: 'mini', text: it.pt }), ta, cnt, rec, el('div', { class: 'actions' }, send), msg, hist); load();
+  }
+
+  window.JRN = window.JRN || {}; window.JRN.kinds = Object.assign(window.JRN.kinds || {}, { guide, echo, fix });
   window.GUIDE = { stop: stopMedia };
 })();

@@ -4,7 +4,7 @@
   const A = () => window.EAUB, el = (...a) => A().el(...a);
   const pt = t => el('small', { class: 'pt', text: t });
   const HUE = { roleplay: 330, alex: 8, vocab: 200, listen: 170, write: 45, speak: 275, cert: 220, gringo: 120, neuro: 300, exam: 20, hang: 350, cul: 285, esp: 150, aca: 215, pro: 30, fam: 340, esc: 55, geral: 195 };
-  const LOCKED_SKILLS = ['roleplay', 'alex', 'guide'];
+  const LOCKED_SKILLS = ['roleplay', 'alex', 'guide', 'fix'];
   const isGuest = () => !A().uid();
   const sk = () => A().data().tracks, st = () => A().content().tracks;
 
@@ -114,7 +114,7 @@
     const ICON_CTX = { cultura: '🎭', esporte: '⚽', academico: '🎓', profissional: '💼', familia: '🏠', escola: '🏫' };
     const HUE_CTX = { cultura: 'cul', esporte: 'esp', academico: 'aca', profissional: 'pro', familia: 'fam', escola: 'esc' };
     const map = el('section', { class: 'nmap', id: 'nfx-rows', 'aria-label': 'All tracks' }, el('h2', { class: 'nmap-h' }, 'All tracks', pt('Todas as trilhas')));
-    const skills = sk().map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return tile({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total, hue: t.kind, frac: frac(s), locked: lock, star: !!t.required, onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
+    const skills = sk().filter(t => skillStat(t).total > 0).map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return tile({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total, hue: t.kind, frac: frac(s), locked: lock, star: !!t.required, onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
     skills.push(tile({ icon: '🚀', title: 'Skip ahead', sub: 'Level test', hue: 'exam', locked: g, onclick: () => g ? loginModal('Level test') : A().showView('place') }));
         map.append(group('Skills', 'Habilidades', '', skills));
     A().LV_ORDER.forEach(L => {

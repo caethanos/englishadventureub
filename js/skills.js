@@ -9,9 +9,9 @@
   const today = () => dstr(new Date());
   const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
   const INTERVAL = { 1: 0, 2: 1, 3: 2, 4: 4, 5: 8 };
-  const ICON = { roleplay: '🎭', alex: '📞', vocab: '🔤', listen: '👂', write: '✍️', speak: '🗣️', cert: '🎓', gringo: '😎', neuro: '🧠', exam: '⏱️', hang: '🍕', guide: '🤫', echo: '🪜' };
-  const SIMPLE = { roleplay: 'Escreva, traduza, ouça e fale', alex: 'Resolva problemas por telefone (obrigatória)', vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos', guide: 'Crie seu texto, fale e envie ao instrutor', echo: 'Ouça, entenda e fale, degrau por degrau' };
-  const KIND_LABEL = { roleplay: 'sessões', alex: 'ligações', vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas', guide: 'roteiros', echo: 'textos' };
+  const ICON = { roleplay: '🎭', alex: '📞', vocab: '🔤', listen: '👂', write: '✍️', speak: '🗣️', cert: '🎓', gringo: '😎', neuro: '🧠', exam: '⏱️', hang: '🍕', guide: '🤫', echo: '🪜', fix: '🧑‍🏫' };
+  const SIMPLE = { roleplay: 'Escreva, traduza, ouça e fale', alex: 'Resolva problemas por telefone (obrigatória)', vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos', guide: 'Crie seu texto, fale e envie ao instrutor', echo: 'Ouça, entenda e fale, degrau por degrau', fix: 'Envie um texto seu e receba a correção do instrutor' };
+  const KIND_LABEL = { roleplay: 'sessões', alex: 'ligações', vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas', guide: 'roteiros', echo: 'textos', fix: 'pedidos' };
   const PASS = { listen: 0.66, cert: 0.5, neuro: 0.5, gringo: 0.8, exam: 0.6, speak: 0.8, hang: 0.75 };
   let cur = null, timers = [], recStream = null;
 
@@ -19,7 +19,7 @@
   const trackById = id => tracks().find(t => t.id === id);
   const prog = id => A().P().skill[id] || { done: false, best: 0, att: 0 };
   const stat = t => { const o = t.items.filter(A().itemOpen); return { done: o.filter(i => prog(i.id).done).length, total: o.length }; };
-  const title = id => { for (const t of tracks()) for (const i of t.items) if (i.id === id) return i.title || i.sit || i.id; return id; };
+  const title = id => { for (const t of tracks()) for (const i of t.items) if (i.id === id) return i.title || i.sit || i.id; const m = /^(s-fix-[a-z0-9]+)-/.exec(id); if (m) for (const t of tracks()) for (const i of t.items) if (i.id === m[1]) return i.title; return id; };
 
   function stop() {
     timers.forEach(clearInterval); timers = [];
@@ -34,7 +34,7 @@
     const all = tracks().reduce((n, t) => { const s = stat(t); n.d += s.done; n.t += s.total; return n; }, { d: 0, t: 0 });
     L.append(el('div', { class: 'lvlhead' }, el('h3', { text: 'Habilidades', en: 'Skills' }), el('span', { class: 'mini', text: all.d + '/' + all.t + ' atividades' })));
     tracks().forEach(t => {
-      const s = stat(t), done = s.done === s.total, isCur = cur && cur.track.id === t.id && !$('v-skill').hidden;
+      const s = stat(t); if (!s.total) return; const done = s.done === s.total, isCur = cur && cur.track.id === t.id && !$('v-skill').hidden;
       const m = el('div', { class: 'meter' + (done ? ' ok' : '') }, el('b')); m.firstChild.style.width = (s.done / s.total * 100) + '%';
       L.append(el('button', { class: 'track' + (isCur ? ' cur' : '') + (done ? ' done' : ''), type: 'button', 'aria-current': isCur ? 'true' : 'false', onclick: () => open(t.id) },
         el('div', { class: 'row1' }, el('span', { class: 'name', text: ICON[t.kind] + ' ' + t.title }), el('span', { class: 'chip2 ' + (done ? 'done' : isCur ? 'cur' : ''), text: done ? 'Concluída' : isCur ? 'Atual' : t.required ? 'Obrigatória' : 'A fazer' })),
@@ -46,7 +46,7 @@
   function open(trackId, itemId) {
     stop();
     const t = trackById(trackId); if (!t) return;
-    if (!A().uid() && ['roleplay', 'alex', 'guide'].includes(t.kind)) { window.NFX.loginModal(t.title); return; }
+    if (!A().uid() && ['roleplay', 'alex', 'guide', 'fix'].includes(t.kind)) { window.NFX.loginModal(t.title); return; }
     const okItems = t.items.filter(A().itemOpen);
     let it = (itemId && t.items.find(i => i.id === itemId)) || okItems.find(i => !prog(i.id).done) || okItems[0];
     if (!A().itemOpen(it)) { if (!A().uid()) window.NFX.loginModal('Level ' + it.level); else window.NFX.levelModal(it.level); return; }

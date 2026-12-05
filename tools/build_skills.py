@@ -11,6 +11,13 @@ for L, x in EXTRA.items():
     PLACE[L]['read'] += x['read']; PLACE[L]['listen'] += x['listen'] + x['video']; PLACE[L]['speak'] += x['speak']
 from skills_g import WRITE_HI, SPEAK_HI
 from skills_h import GUIDE, ECHO
+from skills_j import EXAMS_I
+FIX = [
+ {"id": "s-fix-b2", "level": "B2", "title": "B2 · Correção pontual", "task": "Send a text you wrote (an email, a report, a CV paragraph or an opinion) and get it corrected.", "pt": "Envie um texto seu (e-mail, relatório, parágrafo de currículo ou opinião) e receba a correção.", "min": 40},
+ {"id": "s-fix-c1", "level": "C1", "title": "C1 · Correção pontual", "task": "Send a professional text (proposal, cover letter, presentation script, essay) for detailed feedback on precision, register and structure.", "pt": "Envie um texto profissional (proposta, carta, roteiro de apresentação, ensaio) para feedback de precisão, registro e estrutura.", "min": 80},
+ {"id": "s-fix-c2", "level": "C2", "title": "C2 · Correção pontual", "task": "Send a text for fine-grained editing: nuance, collocations, tone and style, as a native editor would do.", "pt": "Envie um texto para edição fina: nuance, colocações, tom e estilo, como faria um editor nativo.", "min": 100},
+]
+EXAMS = EXAMS + EXAMS_I
 from skills_i import LISTEN_I, WRITE_I, SPEAK_I, ROLE_I, VOCAB_I
 LISTEN = LISTEN + LISTEN_I; ROLE = ROLE + ROLE_I
 WRITE = WRITE + WRITE_HI + WRITE_I; SPEAK = SPEAK + SPEAK_HI + SPEAK_I
@@ -39,6 +46,7 @@ tracks = [
  {"id": "k-speak", "kind": "speak", "title": "Fala", "desc": "Grave, compare com o modelo e receba a nota de pronúncia.", "items": SPEAK},
  {"id": "k-guide", "kind": "guide", "title": "Fala Guiada", "desc": "Crie seu texto com ajuda do sussurro, melhore, grave a fala e envie ao instrutor, com vídeo final.", "items": GUIDE},
  {"id": "k-echo", "kind": "echo", "title": "Ouça, Entenda e Fale", "desc": "Textos que crescem a cada degrau: ouça, entenda e grave sua leitura.", "items": ECHO},
+ {"id": "k-fix", "kind": "fix", "title": "Correção pontual", "desc": "Envie um texto seu (e a leitura em áudio, se quiser) e receba a correção do instrutor em até 48 horas.", "items": FIX},
  {"id": "k-cert", "kind": "cert", "title": "Certificados Internacionais", "desc": "TOEFL, IELTS, Cambridge, Duolingo e TOEIC explicados.", "items": CERT},
  {"id": "k-gringo", "kind": "gringo", "title": "Entendendo Gringos", "desc": "Gírias, contrações da fala e sotaques que não aparecem nos livros.", "items": gr},
  {"id": "k-neuro", "kind": "neuro", "title": "Neurociência do Aprendizado", "desc": "Como estudar para lembrar por mais tempo.", "items": NEURO},
