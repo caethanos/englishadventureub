@@ -11,7 +11,7 @@
   const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
   const calLink = txt => el('a', { class: 'ghost calbtn', href: CAL, target: '_blank', rel: 'noopener', text: txt || '📅 Agendar conversa de 15 minutos com o Lorekeeper' });
   let timers = [], recStream = null;
-  const stopAll = () => { timers.forEach(clearInterval); timers = []; try { speechSynthesis.cancel(); } catch (e) { /* ok */ } if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; } };
+  const stopAll = () => { timers.forEach(clearInterval); timers = []; try { A().stopSpeech(); } catch (e) { /* ok */ } if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; } };
 
   /* ---------- plano personalizado ---------- */
   const onb = () => A().P().prefs.onb || null;
@@ -242,13 +242,13 @@
     }
   }
 
-  /* ---------- nivelamento (4 habilidades, 32 minutos) ---------- */
+  /* ---------- nivelamento (4 habilidades, 10 minutos cada) ---------- */
   function placement(root) {
     stopAll(); root.textContent = ''; const D = A().data().place, cur = effLevel(), targets = LEVELS.filter(L => LEVELS.indexOf(L) > LEVELS.indexOf(cur) && D[L] && (A().uid() || LEVELS.indexOf(L) <= 2));
     root.append(el('h1', { class: 'hello', text: '🚀 Teste de nivelamento', en: '🚀 Placement test' }));
     if (!targets.length) { root.append(el('p', { class: 'hello-sub', text: 'Você já está no nível mais alto disponível (' + cur + ').' })); return; }
     root.append(el('p', { class: 'hello-sub', text: 'Seu nível hoje: ' + cur + '. Passe nas 4 habilidades para subir de nível.', en: 'Your level today: ' + cur + '. Pass all 4 skills to move up.' }),
-      el('ul', { class: 'sk-list' }, ['Leitura (8 min)', 'Escuta (8 min)', 'Escrita (8 min)', 'Fala (8 min)'].map(x => el('li', { text: x })), el('li', { text: 'Duração total: 32 minutos. Para passar, tire 70% ou mais em cada habilidade.' })), el('p', { class: 'mini', text: 'Faça em um lugar silencioso. A parte de fala precisa do microfone e do Chrome ou Edge.' }));
+      el('ul', { class: 'sk-list' }, ['Leitura (10 min)', 'Escuta com áudios e vídeos (10 min)', 'Escrita (10 min)', 'Fala (10 min)'].map(x => el('li', { text: x })), el('li', { text: 'Duração total: 40 minutos. Você pode entregar cada parte antes do tempo acabar. Para passar, tire 70% ou mais em cada habilidade.' })), el('p', { class: 'mini', text: 'Faça em um lugar silencioso, com som ligado. Os áudios e vídeos são fictícios e usam o vocabulário do nível. A parte de fala precisa do microfone e do Chrome ou Edge.' }));
     const pick = el('div', { class: 'seg' }); root.append(el('p', { class: 'enun', text: 'Quero fazer o teste para o nível:', en: 'I want to take the test for level:' }), pick);
     targets.forEach(L => pick.append(el('button', { type: 'button', text: L, onclick: () => run(L) })));
     const stage = el('div', { class: 'ex' }); root.append(stage);
@@ -258,7 +258,7 @@
       (function next() {
         stopAll(); stage.textContent = '';
         if (n >= secs.length) return fin();
-        const [name, fn] = secs[n]; let left = 8 * 60;
+        const [name, fn] = secs[n]; let left = 10 * 60;
         const clock = el('div', { class: 'clock', role: 'timer' }), box = el('div'); stage.append(el('h2', { class: 'sk-h', text: (n + 1) + ' de 4 · ' + name, en: (n + 1) + ' of 4 · ' + ({ Leitura: 'Reading', Escuta: 'Listening', Escrita: 'Writing', Fala: 'Speaking' }[name]) }), clock, box);
         let closed = false; const close = sc => { if (closed) return; closed = true; stopAll(); res[name] = sc; n++; next(); };
         const tick = () => { clock.textContent = 'Time / Tempo: ' + pad(Math.floor(left / 60)) + ':' + pad(left % 60); if (left-- <= 0) close(fn.partial ? fn.partial() : 0); };
@@ -275,7 +275,18 @@
     function mcq(items, kind) {
       const f = (box, close) => { const ans = new Array(items.length).fill(-1), plays = {}; let i = 0; if (kind === 'listen') box.append(H().accBar());
         const q = el('div'); box.append(q); const grade = () => items.reduce((a, it, k) => a + (ans[k] === it.a ? 1 : 0), 0) / items.length; f.partial = grade;
-        (function paint() { q.textContent = ''; const it = items[i]; q.append(el('p', { class: 'mini', text: 'Questão ' + (i + 1) + ' de ' + items.length }));
+        function vid(v, k) {
+        const sc = el('div', { class: 'vid-sc', 'aria-hidden': 'true' }), who = el('b', { class: 'vid-who' }), cap = el('p', { class: 'vid-cap', 'aria-live': 'polite' }), bar = el('i'), box2 = el('div', { class: 'vid' }, el('div', { class: 'vid-top', text: '🎬 ' + v.title + ' (vídeo fictício)' }), sc, who, cap, el('div', { class: 'vid-bar' }, bar));
+        let subs = false, line = '', run = 0; const left = () => 2 - (plays[k] || 0), btn = el('button', { class: 'ghost', type: 'button' }), sw = el('input', { type: 'checkbox' });
+        const upd = () => { btn.textContent = '▶ Assistir (' + left() + ' restantes)'; }; upd(); sc.textContent = '🎬';
+        sw.onchange = () => { subs = sw.checked; cap.textContent = subs ? line : ''; };
+        btn.onclick = () => { if (left() <= 0) return; plays[k] = (plays[k] || 0) + 1; upd(); const my = ++run; let n = 0;
+          (function nxt() { if (my !== run) return; if (n >= v.scenes.length) { who.textContent = ''; line = ''; cap.textContent = ''; bar.style.width = '100%'; return; }
+            const s = v.scenes[n++]; sc.textContent = s.e; box2.style.setProperty('--h', s.h); who.textContent = s.who; line = s.say; cap.textContent = subs ? line : ''; bar.style.width = Math.round(n / v.scenes.length * 100) + '%'; H().say(s.say, 0.9, nxt); })(); };
+        return el('div', null, box2, el('div', { class: 'actions' }, btn, el('label', { class: 'mini' }, sw, ' Legendas / Subtitles')));
+      }
+      (function paint() { q.textContent = ''; try { A().stopSpeech(); } catch (e) { /* ok */ } const it = items[i]; q.append(el('p', { class: 'mini', text: 'Questão ' + (i + 1) + ' de ' + items.length }));
+          if (it.video) q.append(vid(it.video, i));
           if (it.audio) q.append(el('button', { class: 'ghost', type: 'button', text: '🔊 Ouvir (' + (2 - (plays[i] || 0)) + ' restantes)', onclick: e => { if ((plays[i] || 0) >= 2) return; plays[i] = (plays[i] || 0) + 1; H().say(it.audio, 0.9); e.target.textContent = '🔊 Ouvir (' + (2 - plays[i]) + ' restantes)'; } }));
           if (it.text) q.append(el('p', { class: 'sk-read', text: it.text })); q.append(el('p', { class: 'sk-q', text: it.q }));
           const o = el('div', { class: 'opts' }); it.o.forEach((x, k) => o.append(el('button', { type: 'button', class: 'opt' + (ans[i] === k ? ' sel' : ''), text: x, onclick: () => { ans[i] = k; paint(); } }))); q.append(o);

@@ -51,3 +51,14 @@ Cada atividade concluída entra na trilha geral. Banco: migração `202612030000
 - Roleplay: escrever em português (3 parágrafos, 150 palavras), traduzir, ouvir em 5 sotaques, digitar, gravar, lacunas e feedback. Tradução automática usa o tradutor do navegador (Chrome); sem ele o aluno cola a tradução.
 - Fala Comigo!: 12 roteiros (`tools/skills_c.py`). Obrigatória para concluir o curso.
 - Nivelamento: 4 seções de 8 min (leitura, escuta, escrita, fala), 70% em cada para subir de nível (`tools/skills_d.py`).
+
+## Voz masculina própria
+
+A plataforma toca um mp3 seu quando ele existe e usa a voz do aparelho quando não existe.
+
+1. No seu computador: `export ELEVENLABS_API_KEY=...` e `export ELEVENLABS_VOICE_ID=...` (a chave fica só no seu computador, nunca no GitHub).
+2. `python3 tools/gen_voice.py --dry-run` mostra quantos textos e caracteres serão gerados.
+3. `python3 tools/gen_voice.py` gera os mp3 em `audio/voz/` e atualiza `audio/voz/manifest.json`.
+4. `git add audio && git commit -m "Voz" && git push`. O Netlify publica sozinho.
+
+Por padrão a voz vale para o sotaque americano (`accents` no manifest). Para valer em todos, coloque todos os códigos (`en-US`, `en-GB`, `en-AU`, `en-ZA`, `en-IN`).

@@ -127,11 +127,25 @@
     else { n.className = 'voice warn'; n.textContent = 'Seu aparelho não tem voz ' + a.name.toLowerCase() + ' (' + a.lang + '). Vai tocar na voz padrão em inglês; instale a voz nas configurações do sistema para ouvir o sotaque real.'; }
   }
   const live = [];
+  /* Voz própria: se existir um mp3 gravado para o texto (audio/voz/manifest.json), ele toca no lugar da voz do aparelho. */
+  const VOICE = { map: null, lang: ['en-US'], el: null };
+  const vkey = t => { let h = 0x811c9dc5; for (const c of String(t).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  fetch('audio/voz/manifest.json').then(r => (r.ok ? r.json() : null)).then(m => { if (m && m.clips) { VOICE.map = m.clips; if (m.accents) VOICE.lang = m.accents; } }).catch(() => { /* sem voz própria: segue com a voz do aparelho */ });
+  function stopSpeech() { speakToken++; if (VOICE.el) { try { VOICE.el.pause(); } catch (e) { /* ok */ } VOICE.el = null; } try { if (synth) synth.cancel(); } catch (e) { /* ok */ } const st = $('stage'); if (st) st.classList.remove('speaking'); }
+  function playClip(file, text, rate, hooks, my) {
+    const a = new Audio('audio/voz/' + file), stage = $('stage'); a.playbackRate = Math.max(0.6, Math.min(1.25, rate || 1)); VOICE.el = a;
+    const fin = () => { if (my !== speakToken) return; stage.classList.remove('speaking'); VOICE.el = null; if (hooks.end) hooks.end(); };
+    a.onplay = () => stage.classList.add('speaking'); a.onended = fin;
+    // se o arquivo falhar, cai para a voz do aparelho
+    a.onerror = () => { if (my !== speakToken) return; VOICE.el = null; VOICE.map = Object.assign({}, VOICE.map); delete VOICE.map[vkey(text)]; speak(text, accentObj(), rate, hooks); };
+    a.play().catch(() => a.onerror());
+  }
   function speak(text, acc, rate, hooks) {
-    if (!synth) { updateVoiceNote(); return; }
     hooks = hooks || {};
-    synth.cancel();
-    const my = ++speakToken;
+    stopSpeech(); const my = speakToken;
+    const clip = VOICE.map && VOICE.lang.indexOf(acc.lang) >= 0 && VOICE.map[vkey(text)];
+    if (clip) { playClip(clip, text, rate, hooks, my); return; }
+    if (!synth) { updateVoiceNote(); return; }
     // Textos longos são tocados em blocos (o Chrome corta falas longas); frases curtas seguem em um bloco só.
     let chunks = [text];
     if (text.length > 170) { chunks = []; let cur = ''; (text.match(/[^.!?\n]+[.!?]*\s*/g) || [text]).forEach(sn => { if (cur && (cur + sn).length > 170) { chunks.push(cur); cur = ''; } cur += sn; }); if (cur) chunks.push(cur); }
@@ -750,6 +764,7 @@
     } catch (e) { return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' }; }
   }
   window.EAUB = {
+    stopSpeech,
     translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, rpc: (n, a) => sb.rpc(n, a), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,

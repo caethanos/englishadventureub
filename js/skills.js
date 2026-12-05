@@ -23,7 +23,7 @@
 
   function stop() {
     timers.forEach(clearInterval); timers = [];
-    try { window.speechSynthesis.cancel(); } catch (e) { /* ok */ }
+    try { A().stopSpeech(); } catch (e) { /* ok */ }
     if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
   }
 

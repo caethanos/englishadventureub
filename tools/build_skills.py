@@ -6,6 +6,9 @@ from skills_c import ALEX
 from skills_d import PLACE, ROLE
 from skills_e import PLACE_HI
 PLACE.update(PLACE_HI)
+from skills_f import EXTRA
+for L, x in EXTRA.items():
+    PLACE[L]['read'] += x['read']; PLACE[L]['listen'] += x['listen'] + x['video']; PLACE[L]['speak'] += x['speak']
 tr = json.load(open('content/tracks.json', encoding='utf-8'))
 words = {}
 for t in tr['tracks']:

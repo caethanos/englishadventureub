@@ -42,6 +42,17 @@
     if (o.frac != null && !o.locked) { const m = el('span', { class: 'p-bar' }, el('i')); m.firstChild.style.width = Math.round(o.frac * 100) + '%'; b.append(m); }
     return b;
   }
+  function tile(o) {
+    const hue = HUE[o.hue] != null ? HUE[o.hue] : 200;
+    const b = el('button', { class: 'tile' + (o.locked ? ' locked' : '') + (o.star ? ' star' : '') + (o.done ? ' done' : ''), type: 'button', style: '--h:' + hue, onclick: o.onclick, title: o.title, 'aria-label': (o.locked ? 'Locked: ' : '') + o.title + (o.sub ? ', ' + o.sub : '') },
+      el('span', { class: 't-ic', 'aria-hidden': 'true', text: o.locked ? '🔒' : (o.done ? '✅' : o.icon) }),
+      el('span', { class: 't-tx' }, el('span', { class: 't-t', text: o.title }), el('span', { class: 't-s', text: (o.star ? '⭐ ' : '') + (o.sub || '') })));
+    if (o.frac != null && !o.locked) { const m = el('span', { class: 't-bar' }, el('i')); m.firstChild.style.width = Math.round(o.frac * 100) + '%'; b.append(m); }
+    return b;
+  }
+  function group(label, ptt, badge, tiles) {
+    return el('div', { class: 'ngroup' }, el('div', { class: 'ng-h' }, el('b', { class: 'ng-l', text: label }), el('small', { class: 'pt', text: ptt }), badge ? el('span', { class: 'ng-b', text: '🔒 ' + badge }) : null), el('div', { class: 'tiles' }, tiles));
+  }
   function row(en, ptt, cards, id) {
     const r = el('section', { class: 'nrow', 'aria-label': en });
     const track = el('div', { class: 'nscroll' }, cards);
@@ -66,9 +77,9 @@
     D.forEach((d, i) => { const [x, y] = pt2(i, R * Math.max(0.03, d[2])); svg.append(mk('circle', { cx: x, cy: y, r: 4, class: 'rd-dot' })); const [lx, ly] = pt2(i, R + 26); const t = mk('text', { x: lx, y: ly, class: 'rd-lab', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); t.textContent = d[0]; svg.append(t); });
     return svg;
   }
-  function radarCard() {
+  function radarCard(compact) {
     const D = radarData();
-    return el('div', { class: 'card radarcard' }, el('h2', { class: 'sk-h' }, 'My progress', pt('Meu progresso')), radar(300),
+    return el('div', { class: 'card radarcard' + (compact ? ' compact' : '') }, el('h2', { class: 'sk-h' }, 'My progress', pt('Meu progresso')), radar(compact ? 230 : 300),
       el('ul', { class: 'rd-leg' }, D.map(d => el('li', null, el('b', { text: Math.round(d[2] * 100) + '%' }), ' ' + d[0], pt(d[1])))));
   }
   function radarInto(slot) { if (!slot) return; slot.textContent = ''; slot.append(radarCard()); }
@@ -98,27 +109,23 @@
     } else hero.append(el('h1', { class: 'hero-t' }, 'You are all caught up! 🎉', pt('Você está em dia!')), el('p', { class: 'hero-s', text: 'Escolha qualquer trilha abaixo ou faça o teste de nivelamento.' }));
     root.append(hero);
     const extra = el('div', { class: 'nfx-extra' }); window.JRN.homeExtra(extra);
-    root.append(el('div', { class: 'nfx-two' }, el('div', null, extra), radarCard()));
-    if (list.length > 1 || (list.length === 1 && false)) root.append(row('Required for you', 'Obrigatórias para você', list.map(card), 'nfx-req'));
-    const rows = el('div', { id: 'nfx-rows' }); root.append(rows);
 
-    // continuar de onde parou
-    // plano do aluno
-    const open = st().filter(t => A().levelAccess(t.level) === 'open');
-    const plan = window.JRN.order(open).slice(0, 10).map(t => { const s = sentStat(t); return card({ icon: { cul: '🎭', esp: '⚽', aca: '🎓', pro: '💼', familia: '🏠', escola: '🏫', academico: '🎓', profissional: '💼' }[t.ctx] || '📖', title: t.title.replace(/^História: |^Chunks: /, ''), sub: t.level + ' · ' + s.done + '/' + s.total, hue: t.ctx === 'cultura' ? 'cul' : t.ctx === 'esporte' ? 'esp' : t.ctx === 'academico' ? 'aca' : t.ctx === 'profissional' ? 'pro' : t.ctx === 'familia' ? 'fam' : t.ctx === 'escola' ? 'esc' : 'geral', frac: frac(s), chip: window.JRN.isPriority(t) ? '⭐' : (s.done === s.total ? '✓' : ''), onclick: () => A().openSentenceTrack(t.id) }); });
-    if (plan.length) rows.append(row('Your plan', 'Seu plano', plan));
-    // habilidades
-    const skills = sk().map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return card({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total + ' · ' + window.SKUI.KIND[t.kind], hue: t.kind, frac: frac(s), locked: lock, required: !!t.required, chip: t.required ? 'Required' : '', onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
-    rows.append(row('Skill tracks', 'Trilhas de habilidade', skills));
-    // níveis
+    /* mapa: todas as trilhas numa tela */
+    const ICON_CTX = { cultura: '🎭', esporte: '⚽', academico: '🎓', profissional: '💼', familia: '🏠', escola: '🏫' };
+    const HUE_CTX = { cultura: 'cul', esporte: 'esp', academico: 'aca', profissional: 'pro', familia: 'fam', escola: 'esc' };
+    const map = el('section', { class: 'nmap', id: 'nfx-rows', 'aria-label': 'All tracks' }, el('h2', { class: 'nmap-h' }, 'All tracks', pt('Todas as trilhas')));
+    const skills = sk().map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return tile({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total, hue: t.kind, frac: frac(s), locked: lock, star: !!t.required, onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
+    skills.push(tile({ icon: '🚀', title: 'Skip ahead', sub: 'Level test', hue: 'exam', locked: g, onclick: () => g ? loginModal('Level test') : A().showView('place') }));
+        map.append(group('Skills', 'Habilidades', '', skills));
     A().LV_ORDER.forEach(L => {
       const acc = A().levelAccess(L), tracks = st().filter(t => t.level === L);
       if (!tracks.length) return;
-      const cs = tracks.map(t => { const s = sentStat(t), lock = acc !== 'open'; return card({ icon: { cultura: '🎭', esporte: '⚽', academico: '🎓', profissional: '💼', familia: '🏠', escola: '🏫' }[t.ctx] || '📖', title: t.title.replace(/^História: |^Chunks: /, ''), sub: s.done + '/' + s.total + ' sentences', hue: t.ctx === 'cultura' ? 'cul' : t.ctx === 'esporte' ? 'esp' : t.ctx === 'academico' ? 'aca' : t.ctx === 'profissional' ? 'pro' : t.ctx === 'familia' ? 'fam' : t.ctx === 'escola' ? 'esc' : 'geral', frac: frac(s), locked: lock, onclick: () => lock ? (isGuest() ? loginModal('Level ' + L) : levelModal(L)) : A().openSentenceTrack(t.id) }); });
-      rows.append(row('Level ' + L + (acc === 'open' ? '' : ' · Premium'), 'Nível ' + L + (acc === 'open' ? '' : ' · Premium'), cs));
+      const prio = new Set(window.JRN.order(tracks.filter(t => acc === 'open')).slice(0, 10).map(t => t.id));
+      const cs = tracks.map(t => { const s = sentStat(t), lock = acc !== 'open'; return tile({ icon: ICON_CTX[t.ctx] || '📖', title: t.title.replace(/^História: |^Chunks: /, ''), sub: s.done + '/' + s.total, hue: HUE_CTX[t.ctx] || 'geral', frac: frac(s), locked: lock, star: prio.has(t.id) && window.JRN.isPriority(t), done: s.total && s.done === s.total, onclick: () => lock ? (isGuest() ? loginModal('Level ' + L) : levelModal(L)) : A().openSentenceTrack(t.id) }); });
+      map.append(group(L, 'Nível ' + L, acc === 'open' ? '' : 'Premium', cs));
     });
-    // teste de nível
-    rows.append(row('Level test', 'Teste de nivelamento', [card({ icon: '🚀', title: 'Skip ahead', sub: 'Pular de etapa · 32 min · 4 skills', hue: 'exam', locked: g, chip: 'Test', onclick: () => g ? loginModal('Level test') : A().showView('place') })]));
+    root.append(map);
+    root.append(el('div', { class: 'nfx-two' }, extra, radarCard()));
   }
   window.NFX = { home, radarInto, modal, loginModal };
 })();
