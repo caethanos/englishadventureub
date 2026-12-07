@@ -21,8 +21,8 @@
     const f = box.querySelector('button'); if (f) f.focus(); return close;
   }
   function loginModal(what) {
-    modal([what, pt('Entre para liberar')], [el('p', { text: 'Entre com sua conta Google para liberar esta atividade e guardar seu progresso.', en: 'Sign in with Google to unlock this activity and save your progress.' })],
-      () => [el('button', { class: 'primary', type: 'button', onclick: () => A().signIn() }, 'Sign in with Google', pt('Entrar com Google'))]);
+    modal([what, pt('Entre para liberar')], [el('p', { text: 'Entre com sua conta para liberar esta atividade e guardar seu progresso. Você pode usar Google, Microsoft ou o seu e-mail.', en: 'Sign in to unlock this activity and save your progress. Use Google, Microsoft or your email.' })],
+      close => [el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().openLogin(); } }, 'Sign in', pt('Entrar'))]);
   }
   function levelModal(level) {
     modal(['Level ' + level, pt('Nível ' + level)], [el('p', { text: 'Quer pular de etapa? Faça o teste de nivelamento ou libere tudo com o acesso premium.', en: 'Want to skip ahead? Take the placement test or unlock everything with premium access.' })],
