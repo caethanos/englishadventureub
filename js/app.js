@@ -714,6 +714,7 @@
     if (mode === 'user') {
       const { error } = await sb.rpc('save_skill_result', { p_item: itemId, p_track: trackId, p_score: Math.round(score * 1000) / 1000, p_pass: !!pass, p_data: data || {} });
       if (error) setSync('err', 'Não consegui salvar a atividade no banco'); else setSync('db', 'Conectado: ' + displayName());
+      try { if (!error && window.RECALL) window.RECALL.log(trackId, itemId, score, null, { pass: !!pass }); } catch (e) { /* o registro nunca atrapalha a atividade */ }
     } else saveGuest();
     renderSide();
   }

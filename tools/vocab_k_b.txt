@@ -1,0 +1,429 @@
+## B1 | Carreira e emprego
+resume|currículo|I updated my resume last week.
+interview|entrevista|I have a job interview tomorrow.
+promotion|promoção|She got a promotion this year.
+colleague|colega|My colleague shares his notes.
+employer|empregador|My employer offers training.
+resign|pedir demissão|He decided to resign.
+retire|aposentar-se|My father will retire next year.
+skill|habilidade|Communication is a key skill.
+workload|carga de trabalho|My workload is heavy this month.
+part-time|meio período|She has a part-time job.
+## B1 | Educação
+degree|diploma, grau|She has a degree in law.
+scholarship|bolsa de estudos|He won a scholarship.
+subject|disciplina, assunto|History is my favorite subject.
+semester|semestre|The semester starts in March.
+graduate|formar-se|I graduate in December.
+attend|frequentar|I attend classes at night.
+research|pesquisa|She does research on climate.
+essay|redação, ensaio|I must write an essay.
+grade|nota|He got a good grade.
+tuition|mensalidade escolar|The tuition is expensive.
+## B1 | Saúde
+symptom|sintoma|A fever is a common symptom.
+cure|cura, curar|There is no cure for it yet.
+injury|lesão|He has a knee injury.
+prescription|receita médica|I need a prescription.
+allergy|alergia|I have an allergy to nuts.
+recover|recuperar-se|She is recovering well.
+treatment|tratamento|The treatment lasts six weeks.
+vaccine|vacina|The vaccine is free.
+diet|dieta|I am on a diet.
+stress|estresse|Stress affects my sleep.
+## B1 | Mídia e notícias
+headline|manchete|The headline surprised everyone.
+broadcast|transmitir|The game is broadcast live.
+journalist|jornalista|The journalist asked a hard question.
+article|artigo|I read an interesting article.
+rumor|boato|It is just a rumor.
+advertisement|propaganda|The advertisement is very funny.
+audience|público, audiência|The audience loved the show.
+channel|canal|I changed the channel.
+subscribe|assinar|I subscribe to this newsletter.
+review|resenha, avaliação|The review was very positive.
+## B1 | Meio ambiente
+pollution|poluição|Air pollution is a big problem.
+recycle|reciclar|We recycle paper and glass.
+waste|lixo, desperdício|Reduce food waste.
+climate|clima (global)|The climate is changing.
+energy|energia|Solar energy is clean.
+protect|proteger|We must protect the forest.
+resource|recurso|Water is a precious resource.
+damage|dano|The storm caused damage.
+endangered|em perigo de extinção|The tiger is endangered.
+renewable|renovável|Wind is a renewable source.
+## B1 | Relacionamentos
+trust|confiança, confiar|I trust my sister.
+argue|discutir|They argue about money.
+apologize|pedir desculpas|He apologized for being late.
+support|apoio|Thanks for your support.
+jealous|ciumento, com inveja|She felt jealous.
+lonely|solitário|He feels lonely in the city.
+get along|dar-se bem|We get along very well.
+break up|terminar (relacionamento)|They broke up last month.
+relationship|relacionamento|Honesty is key in a relationship.
+forgive|perdoar|I forgive you.
+## B1 | Moradia e comunidade
+tenant|inquilino|The tenant pays on time.
+furniture|mobília|We bought new furniture.
+repair|consertar|I need to repair the sink.
+utility|serviço (água, luz)|Utility bills are high.
+community|comunidade|Our community is very close.
+local|local, do bairro|I buy from local shops.
+resident|morador|Residents asked for more lights.
+mortgage|financiamento imobiliário|They pay a monthly mortgage.
+move out|mudar-se (sair)|We move out in June.
+decorate|decorar|I want to decorate the living room.
+## B1 | Finanças pessoais
+budget|orçamento pessoal|We keep a strict budget.
+debt|dívida|He is paying off his debt.
+interest|juros|The interest is too high.
+invest|investir|I invest a little each month.
+income|renda|Her income is stable.
+expense|despesa|Rent is my biggest expense.
+afford|ter condições de pagar|We can afford a small car.
+refund|reembolso|I asked for a refund.
+tax|imposto|I pay tax on my income.
+bargain|pechincha|This jacket was a bargain.
+## B1 | Viagem e turismo
+itinerary|roteiro|Our itinerary includes three cities.
+customs|alfândega|We went through customs.
+souvenir|lembrancinha|I bought a souvenir for you.
+sightseeing|passeio turístico|We spent the day sightseeing.
+accommodation|hospedagem|Accommodation is cheap here.
+cancel|cancelar|They canceled my flight.
+destination|destino|Rio is a popular destination.
+guidebook|guia de viagem|I bought a guidebook.
+board|embarcar|Passengers board at gate five.
+currency|moeda (dinheiro)|What is the local currency?
+## B1 | Internet e tecnologia
+browser|navegador|My browser is slow.
+link|link|Click the link below.
+network|rede|The network is down.
+backup|cópia de segurança|Make a backup of your files.
+settings|configurações|Open the settings menu.
+upload|enviar (arquivo)|I upload photos every week.
+virus|vírus|My computer has a virus.
+wireless|sem fio|We have wireless internet.
+device|dispositivo|This device is very light.
+cloud|nuvem (armazenamento)|My files are in the cloud.
+## B2 | Economia
+inflation|inflação|Inflation reduces our purchasing power.
+recession|recessão|The country entered a recession.
+export|exportar|Brazil exports coffee.
+import|importar|We import most of our electronics.
+growth|crescimento|Economic growth slowed down.
+unemployment|desemprego|Unemployment fell last year.
+supply|oferta|Supply is lower than demand.
+demand|demanda|Demand for housing is rising.
+shortage|escassez|There is a shortage of water.
+subsidy|subsídio|Farmers receive a subsidy.
+## B2 | Política e sociedade
+election|eleição|The election is next month.
+policy|política pública|The new policy helps families.
+reform|reforma|The reform changes the pension system.
+citizen|cidadão|Every citizen has rights.
+campaign|campanha|Her campaign focused on education.
+vote|voto, votar|Every vote counts.
+protest|protesto|Thousands joined the protest.
+inequality|desigualdade|Inequality is still very high.
+welfare|assistência social|The welfare system supports families.
+corruption|corrupção|The report exposed corruption.
+## B2 | Ciência e pesquisa
+hypothesis|hipótese|The hypothesis was proven wrong.
+experiment|experimento|The experiment lasted a year.
+sample|amostra|The sample included 500 people.
+findings|descobertas, resultados|The findings were surprising.
+theory|teoria|This theory explains the data.
+data|dados|We need more data.
+breakthrough|avanço|It was a major breakthrough.
+peer review|revisão por pares|The paper passed peer review.
+variable|variável|Control every variable.
+outcome|resultado|The outcome was positive.
+## B2 | Direito e regras
+law|lei|The law protects consumers.
+contract|contrato|Read the contract carefully.
+lawsuit|processo judicial|They filed a lawsuit.
+witness|testemunha|The witness told the truth.
+penalty|penalidade|The penalty is a heavy fine.
+regulation|regulamentação|New regulations start in May.
+comply|cumprir (normas)|All firms must comply.
+violate|violar|The company violated the rules.
+fine|multa|He paid a fine.
+verdict|veredito|The verdict surprised everyone.
+## B2 | Marketing e vendas
+brand|marca|It is a well-known brand.
+customer|cliente|The customer is always right.
+launch|lançar, lançamento|We launch the product in May.
+target|alvo, público-alvo|Our target is young adults.
+loyalty|fidelidade|Loyalty programs retain customers.
+competitor|concorrente|Our competitor lowered prices.
+slogan|slogan|Their slogan is easy to remember.
+market share|participação de mercado|We increased our market share.
+promote|promover|We promote the app online.
+sales pitch|discurso de vendas|He gave a great sales pitch.
+## B2 | Psicologia e comportamento
+motivation|motivação|Motivation drives results.
+anxiety|ansiedade|She feels anxiety before exams.
+habit|hábito|Good habits take time to form.
+attitude|atitude|He has a positive attitude.
+bias|viés|Everyone has some bias.
+cope|lidar com|How do you cope with stress?
+mindset|mentalidade|A growth mindset helps you learn.
+reaction|reação|Her reaction was calm.
+impulse|impulso|He bought it on impulse.
+self-esteem|autoestima|Praise builds self-esteem.
+## B2 | Cultura e artes
+exhibition|exposição|The exhibition opens on Friday.
+masterpiece|obra-prima|This film is a masterpiece.
+heritage|patrimônio|The old town is a heritage site.
+tradition|tradição|It is a family tradition.
+sculpture|escultura|The sculpture is made of bronze.
+plot|enredo|The plot is very complex.
+genre|gênero|Jazz is my favorite genre.
+critic|crítico|The critic loved the play.
+perform|apresentar-se|They perform tonight.
+audience|plateia|The audience stood and clapped.
+## B2 | Projetos e prazos
+milestone|marco|We reached an important milestone.
+scope|escopo|The scope of the project changed.
+bottleneck|gargalo|Approval is the main bottleneck.
+priority|prioridade|Safety is our top priority.
+resource|recurso (equipe, verba)|We lack resources for this phase.
+risk|risco|There is a risk of delay.
+outline|esboçar, esboço|Let me outline the plan.
+deadline|prazo final|We missed the deadline.
+workflow|fluxo de trabalho|The workflow is clear.
+handover|passagem de trabalho|The handover takes two days.
+## B2 | Conectivos e transições
+nevertheless|no entanto|It rained; nevertheless, we went out.
+moreover|além disso|Moreover, the price is fair.
+therefore|portanto|It failed; therefore, we changed it.
+whereas|enquanto (contraste)|He is quiet, whereas she is loud.
+despite|apesar de|We went out despite the rain.
+meanwhile|enquanto isso|Meanwhile, the team kept working.
+furthermore|ademais|Furthermore, it saves time.
+otherwise|caso contrário|Hurry up, otherwise we will be late.
+consequently|consequentemente|Consequently, sales dropped.
+in addition|além disso|In addition, we need a new plan.
+## C1 | Finanças corporativas
+revenue|receita|Revenue grew by ten percent.
+liability|passivo, responsabilidade|The firm has a large liability.
+asset|ativo|The building is our main asset.
+dividend|dividendo|Shareholders received a dividend.
+merger|fusão|The merger was approved.
+acquisition|aquisição|The acquisition cost two billion.
+equity|participação acionária|They sold part of their equity.
+liquidity|liquidez|The firm has strong liquidity.
+leverage|alavancagem|High leverage increases risk.
+audit|auditoria|The audit found no errors.
+## C1 | Governança e direito
+jurisdiction|jurisdição|The case is outside our jurisdiction.
+compliance|conformidade|Compliance is everyone's duty.
+liability|responsabilidade legal|The firm denies liability.
+clause|cláusula|Check clause seven.
+negligence|negligência|The court found negligence.
+precedent|precedente|This case sets a precedent.
+enforce|fazer cumprir|Authorities enforce the ban.
+dispute|disputa|They settled the dispute.
+arbitration|arbitragem|The parties chose arbitration.
+transparency|transparência|Transparency builds trust.
+## C1 | Inovação e tecnologia
+disruption|ruptura|Digital disruption affects banks.
+prototype|protótipo|We tested the prototype.
+algorithm|algoritmo|The algorithm ranks the results.
+automation|automação|Automation reduced costs.
+breakthrough|avanço decisivo|A breakthrough in battery design.
+integrate|integrar|We integrate the new software.
+obsolete|obsoleto|This model is already obsolete.
+innovate|inovar|We must innovate to survive.
+deploy|implantar|We deploy the update tonight.
+robust|robusto|The system is robust.
+## C1 | Ética e valores
+integrity|integridade|She acts with integrity.
+dilemma|dilema|It is a moral dilemma.
+fairness|justiça, equidade|Fairness matters to everyone.
+bias|parcialidade|The study shows gender bias.
+exploit|explorar (abusivamente)|They exploit cheap labor.
+conscience|consciência (moral)|His conscience bothered him.
+principle|princípio|He refused on principle.
+obligation|obrigação|We have a duty and an obligation.
+deceive|enganar|He tried to deceive them.
+justify|justificar|You cannot justify that.
+## C1 | Verbos de nuance
+advocate|defender (uma causa)|She advocates for clean water.
+curtail|reduzir, cortar|They curtailed spending.
+exacerbate|agravar|Delays exacerbate the issue.
+foster|fomentar|We foster creativity.
+hinder|atrapalhar|Noise hinders concentration.
+imply|implicar, sugerir|His silence implies consent.
+underscore|ressaltar|The report underscores the risk.
+warrant|justificar, merecer|The result warrants further study.
+yield|render, produzir|The test yielded good results.
+bolster|reforçar|New data bolster our case.
+## C1 | Adjetivos de nuance
+meticulous|meticuloso|He is a meticulous editor.
+prudent|prudente|It was a prudent decision.
+ambiguous|ambíguo|The contract is ambiguous.
+redundant|redundante|Several roles became redundant.
+feasible|viável|The plan is feasible.
+sluggish|lento, estagnado|The economy is sluggish.
+blatant|flagrante|It was a blatant lie.
+subtle|sutil|There is a subtle difference.
+volatile|volátil|The market is volatile.
+comprehensive|abrangente|We need a comprehensive review.
+## C1 | Phrasal verbs profissionais
+carry out|realizar|We carried out a survey.
+bring up|levantar (assunto)|She brought up an important issue.
+sort out|resolver|Let's sort out the problem.
+set up|montar, criar|They set up a new branch.
+step down|renunciar ao cargo|The CEO will step down.
+roll out|lançar gradualmente|We roll out the service next month.
+look into|investigar|We will look into it.
+back up|apoiar, comprovar|Data back up our claim.
+phase out|eliminar gradualmente|They phase out old models.
+draw up|elaborar (documento)|Lawyers drew up the contract.
+## C1 | Linguagem acadêmica
+argue|sustentar (tese)|The author argues that prices fall.
+contend|afirmar|Critics contend that it is unfair.
+cite|citar|You must cite your sources.
+hence|logo, daí|Costs rose, hence the delay.
+notion|noção|The notion is widely accepted.
+paradigm|paradigma|It changed the paradigm of teaching.
+premise|premissa|The premise is flawed.
+undermine|enfraquecer|New evidence undermines the theory.
+whereby|pelo qual|A system whereby anyone can vote.
+subsequently|subsequentemente|Subsequently, the law changed.
+## C1 | Mídia e opinião pública
+spin|enviesar a narrativa|The press office put a spin on it.
+coverage|cobertura|The coverage was balanced.
+bias|enviesamento|Readers noticed media bias.
+sensationalism|sensacionalismo|The paper is known for sensationalism.
+outlet|veículo de comunicação|Every news outlet reported it.
+retract|retratar-se|The paper retracted the story.
+leak|vazamento|The leak embarrassed the minister.
+poll|pesquisa de opinião|The poll shows a tight race.
+viral|viral|The video went viral.
+censorship|censura|Censorship limits free speech.
+## C1 | Mudança social
+urbanization|urbanização|Rapid urbanization strains cities.
+migration|migração|Migration changes the population.
+demographic|demográfico|A demographic shift is under way.
+integration|integração|Integration takes time.
+marginalized|marginalizado|Marginalized groups lack access.
+grassroots|de base popular|It is a grassroots movement.
+polarization|polarização|Political polarization is growing.
+advocacy|defesa de causas|Advocacy groups lobbied hard.
+gentrification|gentrificação|Gentrification raised the rents.
+resilience|resiliência|The town showed resilience.
+## C2 | Registro literário
+ephemeral|efêmero|Fame is ephemeral.
+ubiquity|ubiquidade|The ubiquity of screens worries me.
+sombre|sombrio|The mood was sombre.
+languid|lânguido|A languid afternoon in the garden.
+fervent|fervoroso|A fervent supporter of the arts.
+poignant|comovente|A poignant farewell scene.
+solitude|solidão (escolhida)|He sought solitude in the hills.
+wistful|saudoso, melancólico|She gave a wistful smile.
+serene|sereno|The lake was serene.
+luminous|luminoso|A luminous morning sky.
+## C2 | Retórica e persuasão
+cogent|convincente, coeso|She made a cogent argument.
+rebut|refutar|He rebutted every claim.
+eloquence|eloquência|His eloquence won the jury.
+polemic|polêmica, texto polêmico|The book is a fierce polemic.
+sophistry|sofisma|That is pure sophistry.
+exhort|exortar|The leader exhorted them to act.
+vindicate|reabilitar, justificar|The results vindicated her theory.
+equivocate|usar evasivas|The minister equivocated.
+cajole|persuadir com lábia|He cajoled her into agreeing.
+adjudicate|julgar|A panel will adjudicate.
+## C2 | Expressões idiomáticas
+at the end of the day|no fim das contas|At the end of the day, it is your choice.
+the tip of the iceberg|a ponta do iceberg|These cases are just the tip of the iceberg.
+a double-edged sword|uma faca de dois gumes|Fame is a double-edged sword.
+beat around the bush|enrolar, fazer rodeios|Stop beating around the bush.
+cut corners|economizar no essencial|They cut corners on safety.
+break the ice|quebrar o gelo|A joke helps break the ice.
+back to square one|voltar à estaca zero|We are back to square one.
+the last straw|a gota d'água|That was the last straw.
+a blessing in disguise|bênção disfarçada|Losing that job was a blessing in disguise.
+once in a blue moon|raramente|We meet once in a blue moon.
+## C2 | Colocações precisas
+mitigate risk|mitigar riscos|We mitigate risk with insurance.
+foster a sense of|criar um senso de|We foster a sense of belonging.
+draw a distinction|estabelecer distinção|Draw a distinction between the two.
+pose a threat|representar ameaça|The virus poses a threat.
+reach a consensus|chegar a consenso|The board reached a consensus.
+wield influence|exercer influência|She wields great influence.
+raise concerns|levantar preocupações|Doctors raised concerns about it.
+shed light on|esclarecer|The study sheds light on the issue.
+take into account|levar em conta|Take the cost into account.
+come to terms with|aceitar, conformar-se|He came to terms with the loss.
+## C2 | Palavras de alto registro
+perfunctory|superficial, feito por obrigação|He gave a perfunctory glance.
+sanguine|otimista|She is sanguine about the future.
+insidious|insidioso|An insidious disease.
+laconic|lacônico|A laconic reply.
+magnanimous|magnânimo|A magnanimous gesture.
+obsequious|bajulador|An obsequious waiter.
+recalcitrant|obstinado|A recalcitrant student.
+venerable|venerável|A venerable institution.
+tenacious|tenaz|A tenacious negotiator.
+fastidious|exigente, minucioso|He is fastidious about details.
+## C2 | Ironia e humor
+irony|ironia|The irony was not lost on us.
+sarcasm|sarcasmo|She replied with sarcasm.
+deadpan|expressão impassível|He told the joke deadpan.
+tongue-in-cheek|em tom de brincadeira|A tongue-in-cheek remark.
+wry|irônico, seco|He gave a wry smile.
+quip|tirada espirituosa|She made a quick quip.
+satire|sátira|The show is political satire.
+banter|brincadeira entre amigos|There was friendly banter.
+witty|espirituoso|A witty speaker.
+caustic|ácido, mordaz|A caustic review.
+## C2 | Crítica e avaliação
+scathing|contundente|A scathing review.
+cursory|superficial, rápido|A cursory reading is not enough.
+glaring|gritante|A glaring error.
+laudable|louvável|A laudable effort.
+derivative|pouco original|The plot feels derivative.
+overrated|superestimado|I think the film is overrated.
+commend|elogiar|The judge commended her work.
+censure|censurar|The board censured him.
+trite|banal, clichê|A trite ending.
+incisive|incisivo|An incisive analysis.
+## C2 | Linguagem jurídica formal
+notwithstanding|não obstante|Notwithstanding the delay, we proceed.
+hereby|por meio deste|I hereby resign.
+thereof|do mesmo|The terms thereof are binding.
+aforementioned|supracitado|The aforementioned clause applies.
+pursuant to|em conformidade com|Pursuant to the contract, you must pay.
+void|nulo|The agreement is void.
+stipulate|estipular|The contract stipulates a fee.
+indemnify|indenizar|The firm will indemnify the buyer.
+forfeit|perder o direito a|He forfeited his deposit.
+waive|renunciar a|She waived her right to appeal.
+## C2 | Economia sofisticada
+fiscal|fiscal|The fiscal deficit is growing.
+monetary|monetário|Monetary policy aims to control prices.
+austerity|austeridade|Austerity measures hit the poor.
+stagnation|estagnação|The economy faces stagnation.
+speculation|especulação|Speculation pushed prices up.
+default|calote, inadimplir|The state may default on its debt.
+bubble|bolha|A housing bubble burst.
+hedge|proteger-se (financeiro)|Investors hedge against inflation.
+collateral|garantia|The loan needs collateral.
+arbitrage|arbitragem financeira|Traders profit from arbitrage.
+## C2 | Tom e atitude
+aloof|distante|He remained aloof.
+condescending|condescendente|Her tone was condescending.
+deferential|deferente|He was deferential to his elders.
+dismissive|desdenhoso|A dismissive wave of the hand.
+earnest|sincero, sério|An earnest young man.
+flippant|leviano|A flippant answer.
+guarded|reservado|He was guarded in interviews.
+jaded|desiludido, cansado|A jaded traveler.
+nonchalant|despreocupado|She was nonchalant about the result.
+sullen|mal-humorado|A sullen silence.

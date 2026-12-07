@@ -35,6 +35,11 @@ for i in range(0, len(ws), 10):
     decks.append({"id": f"s-vocab-{i//10+1:02d}", "title": f"Cartões {i+1} a {i+len(ch)}",
                   "cards": [{"w": k, "pt": p, "ex": e} for k, (p, e) in ch]})
 decks = decks + VOCAB_I
+from skills_k import build_vocab_k
+_k, _rep = build_vocab_k({c['w'].lower() for d in decks for c in d['cards']})
+decks = decks + _k
+print('vocab_k:', _rep['por_nivel'], '| repetidas descartadas:', len(_rep['dup']), '| sem uso:', len(_rep['sem_uso']), '| linhas ruins:', len(_rep['ruins']))
+for _x in _rep['ruins'] + _rep['sem_uso']: print('  !', _x)
 gr = []
 for i in range(0, len(GRINGO), 5):
     ch = GRINGO[i:i+5]
