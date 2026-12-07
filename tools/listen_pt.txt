@@ -1,0 +1,72 @@
+Good morning! What would you like?|Bom dia! O que você gostaria?
+A coffee with milk, please.|Um café com leite, por favor.
+Anything else?|Mais alguma coisa?
+Yes, a cheese sandwich. How much is it?|Sim, um sanduíche de queijo. Quanto custa?
+That is six dollars.|São seis dólares.
+Hello, Ana. This is Tom. I am at the station, but I am late.|Olá, Ana. Aqui é o Tom. Estou na estação, mas estou atrasado.
+The train leaves at half past five. Please wait for me at the park.|O trem sai às cinco e meia. Por favor, espere por mim no parque.
+Call me at seven. Bye!|Ligue para mim às sete. Tchau!
+Today is cold and cloudy in London. It may rain in the afternoon, so take an umbrella. Tomorrow it is sunny and warm.|Hoje está frio e nublado em Londres. Pode chover à tarde, então leve um guarda-chuva. Amanhã fica ensolarado e quente.
+Excuse me, where is the bank?|Com licença, onde fica o banco?
+Go straight, then turn left at the traffic light. The bank is next to the pharmacy.|Siga em frente e vire à esquerda no semáforo. O banco fica ao lado da farmácia.
+Is it far?|É longe?
+No, it is five minutes on foot.|Não, são cinco minutos a pé.
+My name is Carla. I have a small family. My mother is a nurse and my father is a driver. I have one brother. He is twelve years old.|Meu nome é Carla. Tenho uma família pequena. Minha mãe é enfermeira e meu pai é motorista. Tenho um irmão. Ele tem doze anos.
+Can I try this shirt on?|Posso experimentar esta camisa?
+Yes, the fitting room is on the left.|Sim, o provador fica à esquerda.
+It is too small. Do you have a bigger one in blue?|Ficou pequena demais. Você tem uma maior em azul?
+Yes, here you are.|Sim, aqui está.
+What is the problem?|Qual é o problema?
+My head hurts and I have a fever.|Minha cabeça dói e estou com febre.
+Take one pill after lunch and one before bed. Drink water and rest.|Tome um comprimido depois do almoço e um antes de dormir. Beba água e descanse.
+I wake up at seven. I go to work by bus. I work in an office from nine to five. After work, I cook dinner and watch television.|Acordo às sete. Vou para o trabalho de ônibus. Trabalho num escritório das nove às cinco. Depois do trabalho, preparo o jantar e assisto televisão.
+What do you do on Sunday?|O que você faz no domingo?
+I play soccer in the morning. In the afternoon I visit my grandmother.|Jogo futebol de manhã. À tarde visito minha avó.
+And at night?|E à noite?
+I read a book.|Leio um livro.
+Good evening. I have a room for two nights.|Boa noite. Tenho um quarto reservado para duas noites.
+What is your name?|Qual é o seu nome?
+Peter Smith.|Peter Smith.
+Here is your key. Room twelve, upstairs. Breakfast is from seven to ten.|Aqui está a sua chave. Quarto doze, no andar de cima. O café da manhã é das sete às dez.
+Attention, please. The train to Manchester leaves at nine fifteen from platform four. The train to Leeds is late. It leaves at ten thirty.|Atenção, por favor. O trem para Manchester sai às nove e quinze da plataforma quatro. O trem para Leeds está atrasado. Ele sai às dez e meia.
+I would like a table for four, please.|Eu gostaria de uma mesa para quatro, por favor.
+For what day?|Para qual dia?
+Friday, at eight o'clock.|Sexta-feira, às oito horas.
+Silva. S, I, L, V, A.|Silva. S, I, L, V, A.
+Dr. Silva's office, good morning.|Consultório do Dr. Silva, bom dia.
+Hello, I'd like to make an appointment, please. I have a bad cough.|Olá, gostaria de marcar uma consulta, por favor. Estou com uma tosse forte.
+Can you come tomorrow at ten thirty?|Você pode vir amanhã às dez e meia?
+Sorry, I work in the morning. Is the afternoon possible?|Desculpe, trabalho de manhã. É possível à tarde?
+Yes, at four o'clock. What's your name?|Sim, às quatro horas. Qual é o seu nome?
+Paula Rocha. Thank you!|Paula Rocha. Obrigada!
+Next, please. Where are you going?|Próximo, por favor. Para onde você vai?
+To Boston. One ticket, please.|Para Boston. Uma passagem, por favor.
+One way or return?|Só ida ou ida e volta?
+Return. I come back on Sunday.|Ida e volta. Volto no domingo.
+That's forty-five dollars. The train leaves from platform nine.|São quarenta e cinco dólares. O trem sai da plataforma nove.
+Thank you. What time does it leave?|Obrigado. Que horas ele sai?
+At two twenty.|Às duas e vinte.
+Hi Lucy! Are you free on Friday evening?|Oi, Lucy! Você está livre na sexta à noite?
+I think so. Why?|Acho que sim. Por quê?
+I'm making dinner for some friends. Would you like to come?|Vou fazer um jantar para alguns amigos. Você gostaria de vir?
+I'd love to! Should I bring something?|Adoraria! Devo levar alguma coisa?
+Maybe a dessert. We have pasta and salad.|Talvez uma sobremesa. Teremos massa e salada.
+Great, I'll make a chocolate cake.|Ótimo, vou fazer um bolo de chocolate.
+Thanks for coming in. Tell me a little about your background.|Obrigado por vir. Fale um pouco sobre a sua trajetória.
+Of course. I studied business and I've worked in sales for five years.|Claro. Estudei administração e trabalho com vendas há cinco anos.
+What did you enjoy most in your last job?|Do que você mais gostou no seu último emprego?
+Helping customers solve problems. I also trained two new colleagues.|De ajudar clientes a resolver problemas. Também treinei dois novos colegas.
+And why are you looking for a change?|E por que você busca uma mudança?
+I'd like more responsibility, and my company doesn't offer many chances to grow.|Gostaria de mais responsabilidade, e minha empresa não oferece muitas chances de crescer.
+Excuse me, I ordered the grilled fish, but this is chicken.|Com licença, pedi o peixe grelhado, mas isto é frango.
+I'm so sorry. Let me check the order. Oh, I see, there was a mix-up in the kitchen.|Sinto muito. Vou verificar o pedido. Ah, entendi, houve uma confusão na cozinha.
+I've been waiting forty minutes already.|Já estou esperando há quarenta minutos.
+I apologise. I'll bring the fish right away, and the dessert is on the house.|Peço desculpas. Trago o peixe agora mesmo, e a sobremesa é por conta da casa.
+That's very kind of you. Thank you.|É muito gentil da sua parte. Obrigado.
+Not at all. Again, sorry for the inconvenience.|De nada. Mais uma vez, desculpe o transtorno.
+Have you decided where to go this summer?|Você já decidiu para onde ir neste verão?
+Not yet. I'd like somewhere warm, but flights are expensive.|Ainda não. Queria um lugar quente, mas as passagens estão caras.
+What about Portugal? It's cheaper than Italy, and the food is amazing.|Que tal Portugal? É mais barato que a Itália, e a comida é incrível.
+Good idea. If we book early, we might get a discount.|Boa ideia. Se reservarmos cedo, podemos conseguir um desconto.
+I've never been to Porto. I'll check the hotels tonight.|Nunca fui ao Porto. Vou ver os hotéis hoje à noite.
+Perfect. Let's decide by Sunday.|Perfeito. Vamos decidir até domingo.

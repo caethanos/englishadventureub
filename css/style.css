@@ -517,3 +517,8 @@ select{max-width:100%}
 .td-rcard{border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;margin:10px 0;background:var(--panel);cursor:pointer}
 .td-rcard .w{font:800 1.6rem/1.3 var(--head)}
 .td-lib-back{margin-bottom:14px}
+
+/* português em itálico sob o inglês */
+.ptl{font-style:italic;color:var(--mute)}
+.ptline{margin:2px 0 8px}
+.ptbtn{min-height:44px;padding:0 4px}

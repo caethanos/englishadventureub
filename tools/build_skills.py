@@ -63,5 +63,15 @@ tracks = [
 for t in tracks:
     for it in t['items']:
         it['track'] = t['id']
+# Traduções (pt) das falas da Escuta: tools/listen_pt.txt (inglês|português)
+_pt = dict(l.rstrip('\n').split('|', 1) for l in open('tools/listen_pt.txt', encoding='utf-8') if '|' in l)
+_miss = 0
+for t in tracks:
+    if t['id'] != 'k-listen': continue
+    for it in t['items']:
+        for l in it['lines']:
+            if l['en'] in _pt: l['pt'] = _pt[l['en']]
+            elif it.get('level', 'A1') in ('A1', 'A2', 'B1'): _miss += 1
+print('Escuta A1-B1 sem tradução:', _miss)
 json.dump({"level": "A1", "place": PLACE, "tracks": tracks}, open('content/skills.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 for t in tracks: print(t['id'], len(t['items']))

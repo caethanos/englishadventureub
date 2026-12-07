@@ -5,12 +5,12 @@
   'use strict';
   const A = () => window.EAUB, el = (...a) => A().el(...a);
   const STEPS = [
-    { k: 'vocab', n: 'Vocabulário', s: 'Cartões', m: 4, ic: '🃏', track: 'k-vocab', sub: 'Cartões com repetição espaçada' },
     { k: 'listen', n: 'Escuta', s: 'Escuta', m: 6, ic: '🎧', track: 'k-listen', sub: 'Ouça e responda' },
     { k: 'read', n: 'Leitura', s: 'Leitura', m: 4, ic: '📖', track: 'k-echo', sub: 'Ouça, entenda e leia em voz alta' },
     { k: 'write', n: 'Escrita', s: 'Escrita', m: 6, ic: '✍️', track: 'k-write', sub: 'Escreva e veja a correção' },
     { k: 'speak', n: 'Fala', s: 'Fala', m: 5, ic: '🗣️', track: 'k-speak', sub: 'Fale e veja sua pronúncia' },
     { k: 'words', n: 'Meu vocabulário', s: 'Frases', m: 5, ic: '🌎', sub: 'Escreva em português, veja em inglês' },
+    { k: 'vocab', n: 'Flashcards', s: 'Cartões', m: 4, ic: '🃏', track: 'k-vocab', sub: 'Cartões com repetição espaçada' },
     { k: 'call', n: 'Conversa por telefone', s: 'Ligação', m: 15, ic: '📞', opt: true, sub: 'Opcional · até 15 minutos com um instrutor' }
   ];
   const REQ = STEPS.filter(s => !s.opt), LAST = STEPS.length + 1;

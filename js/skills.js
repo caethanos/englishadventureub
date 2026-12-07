@@ -161,7 +161,7 @@
   function listen(area, it) {
     area.append(accBar());
     const row = el('div', { class: 'actions' }), tx = el('div', { class: 'sk-tx', hidden: true });
-    it.lines.forEach(l => tx.append(el('p', null, it.lines.length > 1 ? el('b', { text: l.w + ': ' }) : null, l.en)));
+    it.lines.forEach(l => tx.append(el('p', null, it.lines.length > 1 ? el('b', { text: l.w + ': ' }) : null, l.en, l.pt ? A().ptLine(l.pt, it.level) : null)));
     const play = (rate) => { let i = 0; (function nxt() { if (i < it.lines.length) say(it.lines[i++].en, rate, nxt); })(); };
     row.append(el('button', { class: 'primary', type: 'button', text: 'Ouvir', onclick: () => play(A().P().prefs.speed) }),
       el('button', { class: 'ghost', type: 'button', text: 'Ouvir devagar', onclick: () => play(0.6) }),
@@ -206,7 +206,7 @@
 
   /* ---------- Fala: grave, compare e receba nota ---------- */
   function speak(area, it) {
-    area.append(accBar(), el('p', { class: 'sk-en', text: it.en }), el('p', { class: 'mini', text: it.pt }), el('p', { class: 'note', text: 'Dica: ' + it.tip, en: 'Tip: ' + it.tip }));
+    area.append(accBar(), el('p', { class: 'sk-en', text: it.en }), A().ptLine(it.pt, it.level), el('p', { class: 'note', text: 'Dica: ' + it.tip, en: 'Tip: ' + it.tip }));
     const out = el('div', { class: 'sk-out', 'aria-live': 'polite' }), SR = A().SR;
     const listen = el('button', { class: 'ghost', type: 'button', text: 'Ouvir o modelo', onclick: () => say(it.en, A().P().prefs.speed) });
     const rec = el('button', { class: 'primary', type: 'button', text: 'Gravar e avaliar' });

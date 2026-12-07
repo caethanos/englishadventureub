@@ -185,12 +185,22 @@
     if (autoplay && userActed) setTimeout(playCurrent, 350);
   }
 
+  // Português abaixo do inglês: sempre visível (em itálico) em A1, A2 e B1; de B2 em diante só ao clicar em "Mostrar".
+  const PT_OPEN = ['A1', 'A2', 'B1'];
+  function ptInto(node, text, level) {
+    node.textContent = ''; if (!text) return;
+    if (PT_OPEN.includes(level || 'A1')) { node.append(el('em', { class: 'ptl', text })); return; }
+    const em = el('em', { class: 'ptl', text, hidden: true }), b = el('button', { class: 'linklike ptbtn', type: 'button', text: 'Mostrar português', 'aria-expanded': 'false' });
+    b.onclick = () => { em.hidden = !em.hidden; b.textContent = em.hidden ? 'Mostrar português' : 'Esconder português'; b.setAttribute('aria-expanded', String(!em.hidden)); };
+    node.append(b, ' ', em);
+  }
+  const ptLine = (text, level) => { const d = el('div', { class: 'ptline' }); ptInto(d, text, level); return d; };
   function renderSentence() {
     const s = $('sentence'); s.textContent = '';
     item.en.split(/\s+/).forEach((tok, i) => {
       s.append(el('button', { class: 'w', type: 'button', 'data-i': String(i), text: tok, onclick: () => wordClick(tok) }), ' ');
     });
-    $('trans').textContent = item.pt;
+    ptInto($('trans'), item.pt, item.track.level);
     const v = $('vocab'); v.textContent = '';
     item.v.forEach(([e, p]) => v.append(el('span', null, el('b', { text: e }), ' – ' + p)));
   }
@@ -586,7 +596,12 @@
     }
     window.TODAY.render(r, { library: () => renderHome(true) });
   }
+  // Quem já fez o teste de nível não vê mais o diagnóstico.
+  const placedDone = () => !!P.prefs.placed;
+  function applyPlaced() { const t = $('tab-place'); if (t) t.hidden = placedDone(); }
   function showView(v) {
+    if (v === 'place' && placedDone()) v = 'home';
+    applyPlaced();
     if (v === 'place' && mode !== 'user') { window.NFX.loginModal('Level test'); return; }
     closeDrawer();
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
@@ -771,7 +786,7 @@
   function onbSeen() { try { return localStorage.getItem(onbKey()) === '1' || (mode === 'user' && ACCT.contactDone && !!P.prefs.placed); } catch (e) { return false; } }
   function skipOnb() { try { localStorage.setItem(onbKey(), '1'); } catch (e) { /* ok */ } }
   function saveOnb(o) { skipOnb(); P.prefs.onb = o; if (mode === 'user') { persistPrefs(); } else saveGuest(); renderSide(); }
-  function setPlaced(L) { P.prefs.placed = L; const o = P.prefs.onb; if (o) { o.level = L; o.plan = window.JRN.replan(o); } if (mode === 'user') persistPrefs(); else saveGuest(); renderSide(); }
+  function setPlaced(L) { P.prefs.placed = L; applyPlaced(); const o = P.prefs.onb; if (o) { o.level = L; o.plan = window.JRN.replan(o); } if (mode === 'user') persistPrefs(); else saveGuest(); renderSide(); }
   /* tradução: Edge Function `translate` (a chave do modelo fica só nos Secrets do Supabase) */
   const MAX_TR = 2000;
   async function translateRemote(text, targetLang) {
@@ -800,7 +815,7 @@
     itemOpen,
     skipOnb,
     stopSpeech,
-    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, signInWith, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
+    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, placedDone, ptLine, signIn, signInWith, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
