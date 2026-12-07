@@ -1,0 +1,181 @@
+## A1 | Corpo e saúde
+blood|sangue|I see blood on my finger.
+body|corpo|Exercise is good for the body.
+bone|osso|He broke a bone in his arm.
+brain|cérebro|The brain needs sleep.
+chest|peito|My chest hurts.
+finger|dedo|I cut my finger.
+heart|coração|My heart is fast.
+knee|joelho|My knee hurts when I run.
+neck|pescoço|My neck is sore.
+shoulder|ombro|She carries the bag on her shoulder.
+skin|pele|The sun is bad for the skin.
+toe|dedo do pé|I hit my toe on the table.
+tooth|dente|I have a bad tooth.
+health|saúde|Health is very important.
+## A1 | Comidas e bebidas
+cookie|biscoito|I eat a cookie with milk.
+cereal|cereal|I have cereal every morning.
+pancake|panqueca|We eat pancakes on Sunday.
+pizza|pizza|Let's order a pizza.
+hamburger|hambúrguer|He wants a hamburger.
+noodle|macarrão (tipo massa)|I cook noodles for dinner.
+sausage|salsicha, linguiça|The sausage is good.
+ham|presunto|A ham and cheese sandwich, please.
+toast|torrada|I want toast with butter.
+yogurt|iogurte|She eats yogurt for breakfast.
+peanut|amendoim|I am allergic to peanuts.
+lemonade|limonada|A cold lemonade, please.
+steak|bife|He eats steak on Fridays.
+salt|sal|Pass the salt, please.
+## A1 | Cozinha e limpeza
+kettle|chaleira|Put water in the kettle.
+toaster|torradeira|The toaster is broken.
+blender|liquidificador|I use the blender for juice.
+microwave|micro-ondas|Heat it in the microwave.
+stove|fogão|The soup is on the stove.
+mug|caneca|This is my favorite mug.
+mop|esfregão|I need a mop for the floor.
+sponge|esponja|Use a sponge to wash the dishes.
+broom|vassoura|The broom is behind the door.
+bucket|balde|Fill the bucket with water.
+vacuum|aspirador de pó|I use the vacuum on Saturdays.
+detergent|detergente|We need more detergent.
+## A1 | Objetos do dia a dia
+bottle|garrafa|I carry a bottle of water.
+blanket|cobertor|I need a blanket tonight.
+camera|câmera|She has a new camera.
+cable|cabo|Where is the phone cable?
+cup|xícara|A cup of tea, please.
+pillow|travesseiro|This pillow is very soft.
+pocket|bolso|My keys are in my pocket.
+tool|ferramenta|He has all the tools.
+tape|fita adesiva|I need tape for the box.
+stamp|selo|I put a stamp on the letter.
+uniform|uniforme|Students wear a uniform.
+zipper|zíper|The zipper is broken.
+glue|cola|Use glue for the paper.
+## A1 | Natureza
+earth|Terra, terra|The earth goes around the sun.
+coast|costa|We live on the coast.
+cliff|penhasco|Don't go near the cliff.
+jungle|selva|Many animals live in the jungle.
+valley|vale|The valley is green.
+stream|riacho|We cross the stream.
+rainbow|arco-íris|Look at the rainbow!
+season|estação do ano|Summer is my favorite season.
+spring|primavera|Flowers grow in spring.
+stone|pedra|He throws a stone in the lake.
+soil|solo, terra|The soil is dry.
+seed|semente|Plant the seed here.
+fog|neblina|There is fog this morning.
+ice|gelo|I want ice in my water.
+## A1 | Animais 2
+dolphin|golfinho|The dolphin jumps in the sea.
+whale|baleia|A whale is a very big animal.
+spider|aranha|There is a spider on the wall.
+puppy|filhote de cachorro|The puppy is very small.
+worm|minhoca|A bird eats a worm.
+bug|inseto|A bug is on my arm.
+tail|rabo, cauda|The dog moves its tail.
+wing|asa|The bird has a broken wing.
+## A1 | Pontos cardeais e posições
+east|leste|The sun rises in the east.
+west|oeste|The sun sets in the west.
+north|norte|We drive north.
+south|sul|My family lives in the south.
+inside|dentro|The cat is inside.
+edge|beira, borda|Don't stand at the edge.
+ground|chão, solo|The ball is on the ground.
+top|topo|The book is on the top shelf.
+round|redondo|The table is round.
+square|quadrado|The box is square.
+## A1 | Verbos úteis
+arrive|chegar|I arrive at work at eight.
+bite|morder|The dog does not bite.
+blow|soprar|Blow out the candles.
+break|quebrar|Don't break the glass.
+burn|queimar|Be careful, you can burn your hand.
+collect|colecionar, coletar|He collects old coins.
+count|contar|Count to ten.
+decide|decidir|I decide today.
+dig|cavar|They dig a hole.
+enjoy|aproveitar, gostar|I enjoy my work.
+forget|esquecer|Don't forget your keys.
+guess|adivinhar|Guess my age!
+happen|acontecer|What happened?
+hate|odiar|I hate waiting.
+hide|esconder|The kids hide behind the door.
+invite|convidar|I invite you to dinner.
+## A1 | Mais verbos úteis
+join|juntar-se|Join us for lunch.
+kick|chutar|He kicks the ball.
+knock|bater (na porta)|Knock before you enter.
+lift|levantar|Lift the box with both hands.
+lock|trancar|Lock the door at night.
+mix|misturar|Mix the eggs and sugar.
+pour|despejar, servir|Pour some water for me.
+promise|prometer|I promise to call you.
+share|compartilhar|We share a room.
+shout|gritar|Don't shout, please.
+smell|cheirar, cheiro|The kitchen smells good.
+taste|provar, sabor|Taste this soup.
+trade|trocar|We trade cards at school.
+whisper|sussurrar|She whispers in my ear.
+wave|acenar|He waves goodbye.
+hang|pendurar|Hang your coat here.
+## A1 | Mais adjetivos
+clever|esperto|She is a clever girl.
+crazy|maluco|That is a crazy idea.
+curly|cacheado|He has curly hair.
+empty|vazio|The box is empty.
+full|cheio|The bus is full.
+gentle|gentil, suave|The dog is very gentle.
+glad|contente|I am glad to see you.
+lucky|sortudo|I am lucky today.
+proud|orgulhoso|I am proud of you.
+strange|estranho|It is a strange noise.
+ugly|feio|That is an ugly color.
+usual|usual|It is the usual price.
+young|jovem|She is very young.
+real|real, verdadeiro|Is it real gold?
+## A1 | Tempo e idade
+age|idade|What is your age?
+ago|atrás (tempo)|I arrived two days ago.
+dawn|amanhecer|We leave at dawn.
+evening|noite (início)|Good evening!
+future|futuro|I think about the future.
+holiday|feriado, férias|Tomorrow is a holiday.
+hurry|pressa, apressar-se|Hurry up, we are late!
+zero|zero|The temperature is zero.
+## A1 | Pessoas
+dad|papai|My dad is a driver.
+mom|mamãe|My mom cooks very well.
+boyfriend|namorado|Her boyfriend is a teacher.
+girlfriend|namorada|His girlfriend is from Spain.
+kid|criança|The kid plays outside.
+king|rei|The king lives in a castle.
+queen|rainha|The queen is kind.
+twin|gêmeo|She has a twin sister.
+## A1 | Casa e brincadeiras
+bath|banho de banheira|I take a bath at night.
+bell|campainha, sino|Ring the bell.
+ladder|escada de mão|I need a ladder.
+fence|cerca|The fence is white.
+garage|garagem|The car is in the garage.
+tent|barraca|We sleep in a tent.
+toy|brinquedo|The baby has a new toy.
+doll|boneca|She plays with her doll.
+drum|tambor|He plays the drum.
+guitar|violão, guitarra|I play the guitar.
+## A1 | Palavras úteis
+also|também|I also like music.
+below|abaixo|Write your name below.
+best|melhor (superlativo)|She is my best friend.
+better|melhor|I feel better today.
+enough|suficiente|I have enough money.
+few|poucos|I have a few friends here.
+nobody|ninguém|Nobody is at home.
+secret|segredo|It is a secret.
+story|história|Tell me a story.
+song|canção|I love this song.

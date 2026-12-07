@@ -1,0 +1,352 @@
+## A1 | Cozinha
+fork|garfo|I need a fork, please.
+spoon|colher|Use a spoon for the soup.
+knife|faca|Be careful with the knife.
+plate|prato|Put the food on the plate.
+glass|copo|I want a glass of water.
+bowl|tigela|She eats cereal from a bowl.
+pan|panela|The pan is very hot.
+oven|forno|The cake is in the oven.
+fridge|geladeira|The milk is in the fridge.
+napkin|guardanapo|Can I have a napkin?
+## A1 | Banheiro e higiene
+soap|sabonete|Wash your hands with soap.
+towel|toalha|Where is my towel?
+toothbrush|escova de dentes|I have a new toothbrush.
+toothpaste|pasta de dentes|We need more toothpaste.
+shampoo|xampu|This shampoo smells good.
+mirror|espelho|Look in the mirror.
+shower|chuveiro, banho|I take a shower every morning.
+toilet|vaso sanitário|The toilet is on the left.
+comb|pente|I lost my comb.
+razor|aparelho de barbear|He uses a razor every day.
+## A1 | Roupas
+shirt|camisa|He wears a white shirt.
+pants|calça|These pants are too long.
+dress|vestido|She has a red dress.
+skirt|saia|I like your skirt.
+jacket|jaqueta|Take a jacket, it is cold.
+shoes|sapatos|My shoes are new.
+socks|meias|I need clean socks.
+hat|chapéu, boné|He wears a hat in the sun.
+belt|cinto|This belt is too small.
+scarf|cachecol|She wears a scarf in winter.
+## A1 | Corpo
+head|cabeça|My head hurts.
+hand|mão|Give me your hand.
+arm|braço|He broke his arm.
+leg|perna|My leg is tired.
+foot|pé|My left foot hurts.
+eye|olho|She has green eyes.
+nose|nariz|I have a cold nose.
+mouth|boca|Open your mouth.
+ear|orelha, ouvido|My ear hurts.
+hair|cabelo|She has long hair.
+## A1 | Clima
+rain|chuva|The rain is heavy today.
+sun|sol|The sun is bright.
+wind|vento|There is a lot of wind.
+cloud|nuvem|I see a big cloud.
+snow|neve|We play in the snow.
+hot|quente|It is very hot today.
+cold|frio|The water is cold.
+warm|morno, agradável|The room is warm.
+storm|tempestade|A storm is coming.
+weather|tempo (clima)|The weather is nice today.
+## A1 | Cidade
+street|rua|I live on this street.
+bridge|ponte|We cross the bridge.
+corner|esquina|The shop is on the corner.
+bank|banco|The bank opens at nine.
+hospital|hospital|My mother works at a hospital.
+library|biblioteca|I study at the library.
+market|mercado, feira|We buy fruit at the market.
+park|parque|The kids play in the park.
+station|estação|The station is near here.
+school|escola|My school is small.
+## A1 | Transporte
+bus|ônibus|I take the bus to work.
+train|trem|The train is late.
+taxi|táxi|Let's take a taxi.
+bike|bicicleta|I ride my bike on Sundays.
+plane|avião|The plane leaves at noon.
+car|carro|My car is blue.
+subway|metrô|The subway is fast.
+driver|motorista|The driver is friendly.
+road|estrada|The road is long.
+trip|viagem curta|We have a trip on Friday.
+## A1 | Comida
+bread|pão|I eat bread for breakfast.
+cheese|queijo|I like cheese.
+rice|arroz|We eat rice and beans.
+beans|feijão|The beans are good.
+chicken|frango|We have chicken for lunch.
+fish|peixe|She does not eat fish.
+egg|ovo|I want one egg.
+salad|salada|I eat salad every day.
+soup|sopa|The soup is hot.
+sugar|açúcar|No sugar, please.
+## A1 | Frutas e legumes
+apple|maçã|An apple a day.
+banana|banana|I eat a banana at ten.
+orange|laranja|She drinks orange juice.
+grape|uva|These grapes are sweet.
+lemon|limão|Add a little lemon.
+tomato|tomate|I want a tomato salad.
+potato|batata|He loves potato chips.
+onion|cebola|Cut the onion, please.
+carrot|cenoura|Rabbits eat carrots.
+lettuce|alface|The lettuce is fresh.
+## A1 | Família
+mother|mãe|My mother is a nurse.
+father|pai|My father drives a bus.
+sister|irmã|I have one sister.
+brother|irmão|My brother is ten.
+son|filho|Their son is two.
+daughter|filha|Her daughter is a doctor.
+uncle|tio|My uncle lives in Recife.
+aunt|tia|My aunt makes great cake.
+grandmother|avó|My grandmother is eighty.
+grandfather|avô|My grandfather tells stories.
+## A1 | Verbos do dia
+wake up|acordar|I wake up at six.
+wash|lavar|I wash my hands.
+cook|cozinhar|He cooks dinner.
+clean|limpar|We clean the house on Saturday.
+open|abrir|Open the window, please.
+close|fechar|Close the door, please.
+wait|esperar|Please wait here.
+carry|carregar|I carry my bag.
+wear|vestir, usar (roupa)|She wears a blue coat.
+buy|comprar|I buy bread every day.
+## A1 | Mais verbos
+sell|vender|They sell fresh fruit.
+pay|pagar|I pay with my card.
+send|enviar|I send a message to Ana.
+bring|trazer|Bring your book tomorrow.
+ask|perguntar, pedir|Ask the teacher.
+answer|responder|Please answer the question.
+learn|aprender|I learn English online.
+teach|ensinar|She teaches math.
+travel|viajar|We travel in July.
+visit|visitar|I visit my aunt on Sundays.
+## A1 | Adjetivos
+big|grande|It is a big house.
+small|pequeno|I have a small dog.
+new|novo|This is my new phone.
+old|velho|My car is old.
+cheap|barato|This bag is cheap.
+expensive|caro|That watch is expensive.
+easy|fácil|The test is easy.
+difficult|difícil|This word is difficult.
+fast|rápido|He is a fast runner.
+slow|lento|The internet is slow today.
+## A1 | Estados e sentimentos
+happy|feliz|I am happy today.
+sad|triste|She is sad.
+tired|cansado|I am tired after work.
+hungry|com fome|I am very hungry.
+thirsty|com sede|He is thirsty.
+busy|ocupado|I am busy now.
+free|livre, grátis|I am free on Friday.
+ready|pronto|Dinner is ready.
+late|atrasado, tarde|I am late for class.
+early|cedo|We arrive early.
+## A1 | Tempo
+today|hoje|Today is Monday.
+tomorrow|amanhã|See you tomorrow.
+yesterday|ontem|I was at home yesterday.
+week|semana|I work five days a week.
+month|mês|My birthday is next month.
+year|ano|This year I study English.
+weekend|fim de semana|We rest on the weekend.
+night|noite|Good night!
+noon|meio-dia|We have lunch at noon.
+midnight|meia-noite|The party ends at midnight.
+## A1 | Direções
+left|esquerda|Turn left here.
+right|direita, certo|Turn right at the bank.
+straight|reto|Go straight for two blocks.
+near|perto|The hotel is near the beach.
+far|longe|The airport is far.
+behind|atrás de|The ball is behind the chair.
+between|entre|The bank is between two shops.
+next to|ao lado de|I sit next to Ana.
+in front of|em frente a|Wait in front of the school.
+around|em volta de|We walk around the park.
+## A1 | Compras
+price|preço|What is the price?
+money|dinheiro|I have no money today.
+change|troco|Here is your change.
+receipt|recibo, nota|Keep the receipt.
+bag|sacola, bolsa|Do you need a bag?
+shop|loja|The shop closes at six.
+size|tamanho|What size are you?
+discount|desconto|Is there a discount?
+cash|dinheiro em espécie|I pay in cash.
+card|cartão|Can I pay by card?
+## A1 | Escola e trabalho
+desk|mesa de trabalho|My desk is near the window.
+pen|caneta|I need a pen.
+paper|papel|Give me a piece of paper.
+book|livro|I read a book every week.
+teacher|professor|My teacher is kind.
+student|aluno|She is a good student.
+boss|chefe|My boss is at the meeting.
+office|escritório|I am at the office.
+homework|dever de casa|I do my homework at night.
+lesson|aula, lição|Today's lesson is easy.
+## A1 | Casa
+bed|cama|My bed is soft.
+chair|cadeira|Sit on this chair.
+table|mesa|The table is in the kitchen.
+door|porta|Close the door.
+window|janela|Open the window.
+floor|chão, andar|The floor is clean.
+wall|parede|The wall is white.
+key|chave|Where is my key?
+lamp|abajur, luminária|Turn off the lamp.
+roof|telhado|The roof is red.
+## A1 | Animais
+dog|cachorro|My dog is friendly.
+cat|gato|The cat sleeps all day.
+bird|pássaro|A bird is on the tree.
+horse|cavalo|He rides a horse.
+cow|vaca|The cow gives milk.
+pig|porco|The pig is on the farm.
+rabbit|coelho|The rabbit is white.
+monkey|macaco|The monkey eats a banana.
+duck|pato|The duck is in the water.
+mouse|rato|I see a mouse.
+## A1 | Lugares para comer
+restaurant|restaurante|We eat at a restaurant.
+cafe|cafeteria|I meet Ana at the cafe.
+bakery|padaria|The bakery opens early.
+menu|cardápio|Can I see the menu?
+waiter|garçom|The waiter is very kind.
+breakfast|café da manhã|I have breakfast at seven.
+lunch|almoço|We have lunch at one.
+dinner|jantar|Dinner is at eight.
+snack|lanche|I eat a snack at four.
+drink|bebida, beber|What do you want to drink?
+## A1 | Pessoas e profissões
+doctor|médico|The doctor is in the hospital.
+nurse|enfermeiro|My sister is a nurse.
+driver|motorista|The driver waits outside.
+cook|cozinheiro|The cook is very good.
+farmer|agricultor|The farmer has many cows.
+police|polícia|Call the police.
+singer|cantor|She is a famous singer.
+artist|artista|He is an artist.
+neighbor|vizinho|My neighbor is friendly.
+friend|amigo|She is my best friend.
+## A2 | Casa e móveis
+sofa|sofá|We watch TV on the sofa.
+curtain|cortina|Close the curtain, please.
+carpet|tapete|The carpet is soft.
+shelf|prateleira|The books are on the shelf.
+drawer|gaveta|The keys are in the drawer.
+ceiling|teto|The ceiling is very high.
+balcony|varanda|We drink coffee on the balcony.
+stairs|escada|Take the stairs to the second floor.
+rent|aluguel, alugar|I pay the rent on the first day.
+landlord|proprietário|The landlord lives next door.
+## A2 | Restaurante
+bill|conta|Can we have the bill, please?
+tip|gorjeta|We leave a tip.
+dessert|sobremesa|I want chocolate dessert.
+order|pedido, pedir|Are you ready to order?
+spicy|picante|This soup is too spicy.
+fresh|fresco|The fish is fresh.
+vegetarian|vegetariano|I am vegetarian.
+portion|porção|The portion is big.
+recipe|receita|I love this recipe.
+ingredient|ingrediente|Salt is the main ingredient.
+## A2 | Dinheiro
+salary|salário mensal|My salary is paid on the fifth.
+save|economizar, guardar|I save money every month.
+spend|gastar|We spend too much on food.
+borrow|pegar emprestado|Can I borrow your pen?
+lend|emprestar|I can lend you ten dollars.
+cost|custar|How much does it cost?
+afford|ter condições de pagar|I can't afford a new car.
+coin|moeda|I have a coin in my pocket.
+account|conta bancária|I opened an account.
+loan|empréstimo|He has a bank loan.
+## A2 | Rotina e hábitos
+habit|hábito|Reading is a good habit.
+alarm|despertador, alarme|My alarm rings at six.
+commute|deslocamento diário|My commute takes an hour.
+routine|rotina|My morning routine is simple.
+schedule|horário, agenda|What is your schedule today?
+chore|tarefa doméstica|Washing dishes is my chore.
+laundry|roupa suja, lavanderia|I do the laundry on Sunday.
+nap|soneca|I take a nap after lunch.
+rush|pressa|We are in a rush.
+relax|relaxar|I relax on the sofa.
+## A2 | Esporte e lazer
+team|time, equipe|Our team won the game.
+match|partida|The match starts at eight.
+win|ganhar|We want to win.
+lose|perder|They lose the game.
+swim|nadar|I swim on Mondays.
+hobby|passatempo|My hobby is cooking.
+gym|academia|I go to the gym.
+race|corrida|He runs a race on Sunday.
+coach|treinador|The coach is strict.
+ticket|ingresso|I have two tickets for the concert.
+## A2 | Tecnologia básica
+password|senha|I forgot my password.
+screen|tela|The screen is broken.
+download|baixar|I download the app.
+battery|bateria|My battery is low.
+charger|carregador|Do you have a charger?
+website|site|Visit our website.
+message|mensagem|I sent you a message.
+online|online|The class is online.
+update|atualização, atualizar|I need to update my phone.
+keyboard|teclado|My keyboard is old.
+## A2 | Natureza
+mountain|montanha|We climb the mountain.
+river|rio|The river is very long.
+forest|floresta|They walk in the forest.
+lake|lago|We swim in the lake.
+beach|praia|I love the beach.
+island|ilha|They live on an island.
+desert|deserto|The desert is very dry.
+field|campo|Cows are in the field.
+sea|mar|The sea is calm today.
+tree|árvore|There is a tree in front of my house.
+## A2 | Personalidade
+shy|tímido|She is shy with new people.
+brave|corajoso|The firefighter is brave.
+funny|engraçado|My brother is funny.
+polite|educado|Be polite to everyone.
+lazy|preguiçoso|I feel lazy today.
+honest|honesto|He is an honest man.
+generous|generoso|She is very generous.
+patient|paciente|The teacher is patient.
+rude|mal-educado|It is rude to interrupt.
+curious|curioso|Kids are curious.
+## A2 | Cidade e trânsito
+traffic|trânsito|The traffic is terrible.
+crossing|faixa de pedestres|Use the crossing.
+intersection|cruzamento|Turn left at the intersection.
+sidewalk|calçada|Walk on the sidewalk.
+pedestrian|pedestre|Pedestrians have the right of way.
+parking|estacionamento|There is no parking here.
+neighborhood|bairro|I love my neighborhood.
+downtown|centro da cidade|We go downtown on Saturday.
+suburb|subúrbio|They live in a quiet suburb.
+landmark|ponto de referência|The tower is a famous landmark.
+## A2 | Festas e eventos
+invitation|convite|I got an invitation to the party.
+celebrate|comemorar|We celebrate her birthday.
+gift|presente|This gift is for you.
+wedding|casamento|Their wedding is in June.
+guest|convidado|Every guest brings a dish.
+decorate|decorar|We decorate the room.
+candle|vela|Blow out the candles.
+dance|dançar|They dance all night.
+cheers|saúde (brinde)|Cheers! Happy new year!
+congratulations|parabéns|Congratulations on your new job!

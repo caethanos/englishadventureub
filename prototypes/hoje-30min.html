@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Adventure UB · Hoje, 30 minutos</title>
+<meta name="claude:search" content="Protótipo de uma tela de estudo diário de inglês nível A1: uma sessão guiada de 30 minutos com seis etapas (vocabulário, escuta, leitura, escrita, fala e um tradutor de vocabulário pessoal) mais uma conversa opcional por telefone, uma etapa de cada vez. Inclui o Recall, um baralho pessoal de revisão. Parece um app de estudo limpo e calmo, com barra de progresso e cartões. Também chamado de rotina diária, plano de estudo guiado ou lição do dia.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#e3dfd5;--acc:#3b4cca;--acc2:#e8ebff;--ok:#1f8a5b;--okbg:#e5f5ec;--bad:#c2410c;--badbg:#fdeee4}
+@media (prefers-color-scheme:dark){:root{--bg:#12151d;--card:#1b2030;--ink:#eef0f6;--mut:#9aa3b8;--line:#2a3147;--acc:#8e9bff;--acc2:#262d52;--ok:#5fd39b;--okbg:#17302a;--bad:#ff9d6c;--badbg:#3a2418}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px 16px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.top h1{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0;font-weight:600}
+.top .date{font-size:20px;font-weight:700;margin-top:2px}
+.pills{display:flex;gap:8px}
+.lib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0 4px}
+.stp{border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--mut);min-height:44px}
+.stp i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
+.stp span{display:block;font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp.optl i{background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 8px)}
+.stp.cur{color:var(--ink);font-weight:700}.stp.cur i{background:var(--acc)}
+.stp.done i{background:var(--ok)}.stp.done span{color:var(--ok)}
+.meta{font-size:13px;color:var(--mut);margin:2px 0 14px}
+.stage{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+h2{font-size:22px;line-height:1.25;margin:0 0 6px}
+h3{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 10px}.mut{color:var(--mut);font-size:14px}
+.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px 16px;min-height:46px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#10142a}}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.sm{min-height:40px;padding:8px 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.nav{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 28%);padding:18px 0 16px;display:flex;gap:10px}
+.nav .btn{flex:1}.nav .btn.pri{flex:2}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list b{display:block}.list small{color:var(--mut)}
+.min{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap;text-align:right}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:700;flex:none}
+.flash{min-height:170px;display:grid;place-items:center;text-align:center;cursor:pointer;border:2px dashed var(--line);border-radius:16px;padding:18px;margin:10px 0 14px;background:var(--bg)}
+.flash .w{font-size:32px;font-weight:700}.flash .ipa{color:var(--mut);margin-top:2px}
+.flash .ex{margin-top:10px;font-style:italic}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;min-height:46px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.q{margin-top:16px;font-weight:600}
+.fb{font-size:14px;margin-top:6px;color:var(--mut)}
+.read{font-size:19px;line-height:1.7}
+.read .g{border-bottom:2px dotted var(--acc);cursor:pointer}
+.gl{min-height:26px;color:var(--acc);font-weight:600;margin-top:6px}
+textarea,input[type=tel],select{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:110px;resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:15px}.chk.y{color:var(--ok)}.chk.n{color:var(--mut)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:10px 0}
+.bar b{display:block;height:100%;width:0;background:var(--acc)}
+.big{font-size:40px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.line{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.drawer{position:fixed;inset:0;background:rgba(10,12,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.drawer.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+button.chip{cursor:pointer}button.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){button.chip.on{color:#10142a}}
+.sample{font-size:12px;color:var(--mut);text-align:center;padding:4px 0 12px}
+.center{text-align:center}.emoji{font-size:54px;line-height:1}
+.en{font-size:19px;line-height:1.6;background:var(--acc2);border-radius:12px;padding:12px 14px;min-height:56px}
+.en mark{background:var(--badbg);color:var(--bad);border-radius:4px;padding:0 3px}
+.vrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vrow:first-child{border-top:0}.vrow .t{flex:1}.vrow b{display:block}.vrow small{color:var(--mut)}
+.days,.slots{display:grid;gap:8px;margin:8px 0 14px}
+.days{grid-template-columns:repeat(5,1fr)}.slots{grid-template-columns:repeat(4,1fr)}
+.pick{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 4px;min-height:48px;cursor:pointer;text-align:center;line-height:1.25}
+.pick.on{border-color:var(--acc);background:var(--acc2);font-weight:700}
+.pick[disabled]{opacity:.4;text-decoration:line-through;cursor:default}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.err{color:var(--bad);font-size:14px;margin-top:6px}
+.ok-box{background:var(--okbg);border:1px solid var(--ok);border-radius:14px;padding:14px;margin-top:14px}
+.rcard{border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;margin:10px 0;background:var(--card)}
+.rcard .w{font-size:28px;font-weight:700}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;line-height:20px;margin-left:4px}
+@media (prefers-color-scheme:dark){.badge{color:#10142a}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="top">
+      <div><h1>Hoje · sessão de 30 min</h1><div class="date" id="date"></div></div>
+      <div class="pills"><button class="lib" id="recBtn">🧠 Recall<span class="badge" id="recN">0</span></button><button class="lib" id="libBtn">📚 Biblioteca</button></div>
+    </div>
+    <nav class="steps" id="steps" aria-label="Etapas de hoje"></nav>
+    <div class="meta" id="meta"></div>
+  </header>
+  <main class="stage" id="stage"></main>
+  <div class="sample">Protótipo · conteúdo de exemplo do nível A1 · nada é enviado</div>
+  <div class="nav" id="nav">
+    <button class="btn" id="back">← Voltar</button>
+    <button class="btn pri" id="next">Próximo →</button>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" role="dialog" aria-label="Painel"><div class="sheet" id="sheet"></div></div>
+
+<script>
+(function(){
+var STEPS=[
+ {k:'vocab',n:'Vocabulário',s:'Cartões',m:4},
+ {k:'listen',n:'Escuta',s:'Escuta',m:6},
+ {k:'read',n:'Leitura',s:'Leitura',m:4},
+ {k:'write',n:'Escrita',s:'Escrita',m:6},
+ {k:'speak',n:'Fala',s:'Fala',m:5},
+ {k:'words',n:'Meu vocabulário',s:'Frases',m:5},
+ {k:'call',n:'Conversa por telefone',s:'Telefone',m:15,opt:true}
+];
+var SUB=['Flashcards com 5 palavras','Diálogo curto e 3 perguntas','Um parágrafo para ler','Três frases sobre você','Repetir e falar 1 minuto','Escreva em português, veja em inglês','Opcional · até 15 min com um instrutor'];
+var VOCAB=[
+ {w:'name',ipa:'/neɪm/',pt:'nome',ex:'My name is Ana.'},
+ {w:'live',ipa:'/lɪv/',pt:'morar',ex:'I live in Recife.'},
+ {w:'years old',ipa:'/jɪrz oʊld/',pt:'anos de idade',ex:'I am 25 years old.'},
+ {w:'from',ipa:'/frʌm/',pt:'de (origem)',ex:'I am from Brazil.'},
+ {w:'Nice to meet you',ipa:'/naɪs tə miːt juː/',pt:'prazer em conhecer',ex:'Nice to meet you!'}
+];
+var DIALOG=[['Hi! What is your name?',1],['My name is Carlos. I am from Brazil.',1.25],['Nice to meet you, Carlos. Where do you live?',1],['I live in Recife. I am twenty-five years old.',1.25]];
+var LQ=[
+ {q:'Qual é o nome dele?',o:['Carlos','Daniel','Pedro'],a:0,e:'“My name is Carlos.”'},
+ {q:'Onde ele mora?',o:['Recife','Lisboa','Santiago'],a:0,e:'“I live in Recife.”'},
+ {q:'Quantos anos ele tem?',o:['25','15','35'],a:0,e:'“I am twenty-five years old.”'}
+];
+var READ_HTML='Hello! My name is Ana. I am 28 years old. I am from Brazil, <span class="g" data-t="but = mas">but</span> I live in Lisbon <span class="g" data-t="now = agora">now</span>. I <span class="g" data-t="like = gostar de">like</span> coffee and music.';
+var RQ=[
+ {q:'Ana tem 28 anos.',o:['Verdadeiro','Falso'],a:0,e:'“I am 28 years old.”',fixed:1},
+ {q:'Ana mora no Brasil agora.',o:['Verdadeiro','Falso'],a:1,e:'Ela é do Brasil, mas mora em Lisboa agora.',fixed:1}
+];
+var MODEL='My name is Ana. I am 28 years old. I live in Lisbon.';
+/* ---- tradutor do protótipo: dicionário pequeno. No app real a tradução completa vem do serviço de tradução (EAUB.translate). ---- */
+var THEMES={
+ 'Mercado':['Eu quero comprar pão e leite.','Quanto custa o arroz?','Posso pagar com cartão?'],
+ 'Médico':['Estou com dor de cabeça e febre.','Preciso marcar uma consulta.','Onde fica a farmácia?'],
+ 'Trabalho':['Tenho uma reunião amanhã.','Qual é o prazo?','Meu chefe está no escritório.'],
+ 'Transporte':['Onde fica a estação de metrô?','Quero uma passagem para Recife.','O ônibus está atrasado.'],
+ 'Restaurante':['Pode trazer o cardápio, por favor?','Eu quero água e café.','A conta, por favor.']
+};
+var CURATED={
+ 'eu quero comprar pao e leite':'I want to buy bread and milk.','quanto custa o arroz':'How much is the rice?','posso pagar com cartao':'Can I pay by card?',
+ 'estou com dor de cabeca e febre':'I have a headache and a fever.','preciso marcar uma consulta':'I need to make an appointment.','onde fica a farmacia':'Where is the pharmacy?',
+ 'tenho uma reuniao amanha':'I have a meeting tomorrow.','qual e o prazo':'What is the deadline?','meu chefe esta no escritorio':'My boss is in the office.',
+ 'onde fica a estacao de metro':'Where is the subway station?','quero uma passagem para recife':'I want a ticket to Recife.','o onibus esta atrasado':'The bus is late.',
+ 'pode trazer o cardapio por favor':'Can you bring the menu, please?','eu quero agua e cafe':'I want water and coffee.','a conta por favor':'The bill, please.'
+};
+var LEX=[['dor de cabeça','headache','A2'],['por favor','please','A1'],['pão','bread','A1'],['leite','milk','A1'],['arroz','rice','A1'],['feijão','beans','A1'],['água','water','A1'],['café','coffee','A1'],
+ ['preço','price','A1'],['desconto','discount','A1'],['troco','change','A1'],['cartão','card','A1'],['dinheiro','money','A1'],['mercado','market','A1'],['comprar','to buy','A1'],['pagar','to pay','A1'],['custa','costs','A1'],
+ ['médico','doctor','A1'],['consulta','appointment','A2'],['febre','fever','A2'],['remédio','medicine','A2'],['farmácia','pharmacy','A1'],['hospital','hospital','A1'],['marcar','to schedule','A2'],
+ ['reunião','meeting','B1'],['chefe','boss','A1'],['escritório','office','A1'],['prazo','deadline','B1'],['trabalho','work','A1'],['e-mail','email','A1'],['amanhã','tomorrow','A1'],['hoje','today','A1'],['agora','now','A1'],
+ ['ônibus','bus','A1'],['metrô','subway','A1'],['estação','station','A1'],['passagem','ticket','A2'],['atrasado','late','A1'],['táxi','taxi','A1'],
+ ['cardápio','menu','A1'],['conta','bill','A2'],['restaurante','restaurant','A1'],['garçom','waiter','A1'],
+ ['onde fica','where is','A1'],['quanto','how much','A1'],['quero','I want','A1'],['preciso','I need','A1'],['tenho','I have','A1'],['estou','I am','A1'],['posso','can I','A1'],['pode','can you','A1'],
+ ['eu','I','A1'],['você','you','A1'],['ele','he','A1'],['ela','she','A1'],['nós','we','A1'],['meu','my','A1'],['minha','my','A1'],
+ ['e','and','A1'],['de','of','A1'],['para','to','A1'],['com','with','A1'],['em','in','A1'],['no','in the','A1'],['na','in the','A1'],['o','the','A1'],['a','the','A1'],['um','a','A1'],['uma','a','A1'],['qual','which','A1'],['é','is','A1'],['está','is','A1']];
+var FUNC={'eu':1,'você':1,'ele':1,'ela':1,'nós':1,'meu':1,'minha':1,'e':1,'de':1,'para':1,'com':1,'em':1,'no':1,'na':1,'o':1,'a':1,'um':1,'uma':1,'qual':1,'é':1,'está':1};
+function nrm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
+var LEXN=LEX.map(function(x){return {k:nrm(x[0]),pt:x[0],en:x[1],lv:x[2],n:nrm(x[0]).split(' ').length}}).sort(function(a,b){return b.n-a.n||b.k.length-a.k.length});
+function translate(text){
+  var sents=text.split(/(?<=[.!?\n])\s*/).filter(function(x){return x.trim()}),out=[],voc={},unk={},exact=0;
+  sents.forEach(function(s){
+    var key=nrm(s);if(!key)return;
+    if(CURATED[key]){out.push(CURATED[key]);exact++}
+    var toks=key.split(' '),i=0,res=[];
+    while(i<toks.length){
+      var hit=null;
+      for(var j=0;j<LEXN.length;j++){var L=LEXN[j];if(L.n<=toks.length-i&&toks.slice(i,i+L.n).join(' ')===L.k){hit=L;break}}
+      if(hit){res.push(hit.en);voc[hit.pt]=hit;i+=hit.n}
+      else{res.push('<mark>'+toks[i]+'</mark>');unk[toks[i]]=1;i++}
+    }
+    if(!CURATED[key])out.push(res.join(' ')+'.');
+  });
+  var list=Object.keys(voc).map(function(k){return voc[k]}).filter(function(x){return !FUNC[x.pt]});
+  return {html:out.join('<br>'),text:out.join(' ').replace(/<[^>]+>/g,''),vocab:list,unknown:Object.keys(unk),exact:exact===sents.length&&exact>0};
+}
+/* ---- estado ---- */
+var S={step:0,done:{},text:'',vi:0,vflip:false,wtxt:'',saved:{},book:null,day:null,slot:null};
+var store;try{store=window.localStorage}catch(e){store=null}
+function ld(k,d){try{var v=JSON.parse(store.getItem(k));return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{store.setItem(k,JSON.stringify(v))}catch(e){}}
+function dkey(d){return (d||new Date()).toLocaleDateString('sv-SE')}
+var REC=ld('eaub_proto_recall',[]),LOG=ld('eaub_proto_log_'+dkey(),[]);
+S.done=ld('eaub_proto_done_'+dkey(),{});S.text=ld('eaub_proto_text','');S.book=ld('eaub_proto_book',null);
+function addRec(f,b,ex,src,lv){
+  f=(f||'').trim();if(!f||!b)return false;
+  for(var i=0;i<REC.length;i++)if(REC[i].f.toLowerCase()===f.toLowerCase())return false;
+  REC.push({f:f,b:b,ex:ex||'',src:src,lv:lv||'A1',box:1,due:dkey()});sv('eaub_proto_recall',REC);recN();return true}
+function addLog(t){LOG.push({t:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),x:t});sv('eaub_proto_log_'+dkey(),LOG)}
+function dueCards(){var d=dkey();return REC.filter(function(c){return c.due<=d})}
+function recN(){$('recN').textContent=dueCards().length}
+var $=function(i){return document.getElementById(i)};
+var timer=null,dbn=null;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function say(t,rate,pitch){try{if(!('speechSynthesis' in window))return false;var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate||.9;u.pitch=pitch||1;speechSynthesis.speak(u);return true}catch(e){return false}}
+function stopSay(){try{speechSynthesis.cancel()}catch(e){}}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+var REQ=STEPS.filter(function(s){return !s.opt});
+function header(){
+  var ds=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('date').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
+  var h='';STEPS.forEach(function(s,i){
+    var c=(S.step===i+1?' cur':'')+(S.done[s.k]?' done':'')+(s.opt?' optl':'');
+    h+='<button class="stp'+c+'" data-go="'+(i+1)+'" aria-label="'+s.n+', '+s.m+' minutos'+(s.opt?', opcional':'')+'"><i></i><span>'+s.s+'</span></button>'});
+  $('steps').innerHTML=h;
+  var left=0;REQ.forEach(function(s){if(!S.done[s.k])left+=s.m});
+  var cur=STEPS[S.step-1];
+  $('meta').textContent=S.step===0?'6 etapas curtas, uma de cada vez, mais uma conversa opcional.':(S.step>7?'Sessão concluída.':(cur.opt?'Etapa opcional · até 15 min':'Etapa '+S.step+' de 6 · '+cur.n+' · faltam cerca de '+left+' min'));
+}
+function nav(){
+  $('back').style.visibility=S.step===0?'hidden':'visible';
+  $('next').textContent=S.step===0?'Começar →':(S.step===7?'Concluir ✓':(S.step>7?'Rever a sessão':'Próximo →'));
+}
+function go(i){
+  if(timer){clearInterval(timer);timer=null}stopSay();
+  S.step=Math.max(0,Math.min(8,i));render();window.scrollTo(0,0)}
+function mark(k){if(!S.done[k]){S.done[k]=1;sv('eaub_proto_done_'+dkey(),S.done);addLog('Concluiu: '+STEPS.filter(function(s){return s.k===k})[0].n);header()}}
+function render(){
+  header();nav();recN();var st=$('stage');
+  if(S.step===0)return intro(st);
+  if(S.step===8)return finish(st);
+  [vocab,listen,read,write,speak,words,call][S.step-1](st);
+}
+function intro(st){
+  var h='<div class="card"><span class="tag">Plano de hoje</span><h2>Sua rotina de 30 minutos</h2><p class="mut">Tema de hoje: <b>apresentar-se</b> (nome, idade e onde mora). Um passo por vez, sem pressa. Deixe o celular em outro cômodo e fale em voz alta.</p><ul class="list">';
+  STEPS.forEach(function(s,i){h+='<li><span class="dot">'+(S.done[s.k]?'✓':(i+1))+'</span><div><b>'+s.n+'</b><small>'+SUB[i]+'</small></div><span class="min">'+(s.opt?'opcional<br>até '+s.m+' min':s.m+' min')+'</span></li>'});
+  h+='</ul></div>';st.innerHTML=h;
+}
+function vocab(st){
+  var v=VOCAB[S.vi];
+  var h='<div class="card"><span class="tag">🃏 Vocabulário · 4 min</span><h2>Palavra '+(S.vi+1)+' de '+VOCAB.length+'</h2><p class="mut">Toque no cartão para ver o significado. Fale a palavra em voz alta. O que você marcar como “Rever depois” vai para o seu Recall.</p>';
+  h+='<div class="flash" id="fl">'+(S.vflip?'<div><div class="w">'+esc(v.pt)+'</div><div class="ex">'+esc(v.ex)+'</div></div>':'<div><div class="w">'+esc(v.w)+'</div><div class="ipa">'+esc(v.ipa)+'</div></div>')+'</div>';
+  h+='<div class="row"><button class="btn" id="vs">🔊 Ouvir</button><button class="btn" id="vr">Rever depois</button><button class="btn pri" id="vk">Já sei</button></div></div>';
+  st.innerHTML=h;
+  $('fl').onclick=function(){S.vflip=!S.vflip;vocab(st)};
+  $('vs').onclick=function(){say(v.w,.8)};
+  function adv(){S.vflip=false;if(S.vi<VOCAB.length-1){S.vi++;vocab(st)}else{mark('vocab');S.vi=0;st.innerHTML='<div class="card center"><div class="emoji">🎉</div><h2>5 palavras vistas</h2><p class="mut">As que você marcou para rever já estão no Recall. Siga para a escuta.</p></div>'}}
+  $('vk').onclick=adv;
+  $('vr').onclick=function(){if(addRec(v.w,v.pt,v.ex,'vocab','A1'))addLog('Guardou no Recall: '+v.w);adv()};
+}
+function quiz(box,items,key,onAll){
+  var h='',ans=0;
+  items.forEach(function(it,qi){
+    var opts=it.fixed?it.o.map(function(t,i){return{t:t,ok:i===it.a}}):shuffle(it.o.map(function(t,i){return{t:t,ok:i===it.a}}));
+    h+='<div class="q">'+(qi+1)+'. '+esc(it.q)+'</div><div id="'+key+qi+'">';
+    opts.forEach(function(o){h+='<button class="opt" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+'</button>'});
+    h+='</div><div class="fb" id="'+key+'f'+qi+'"></div>'});
+  box.innerHTML=h;
+  items.forEach(function(it,qi){
+    var g=document.getElementById(key+qi),locked=false;
+    g.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){
+      if(locked)return;locked=true;
+      g.querySelectorAll('.opt').forEach(function(x){if(x.dataset.ok==='1')x.classList.add('ok')});
+      var good=b.dataset.ok==='1';if(!good)b.classList.add('bad');
+      document.getElementById(key+'f'+qi).textContent=(good?'Certo! ':'Quase. ')+it.e;
+      ans++;if(ans===items.length)onAll()}})});
+}
+function listen(st){
+  st.innerHTML='<div class="card"><span class="tag">🎧 Escuta · 6 min</span><h2>Ouça o diálogo</h2><p class="mut">Ouça 2 vezes sem ler. Depois responda. Se precisar, abra o texto.</p><div class="row"><button class="btn pri" id="lp">▶ Ouvir diálogo</button><button class="btn" id="lt">Ver texto</button></div><div id="ltx" class="mut" style="margin-top:12px;display:none"></div><div id="lq"></div></div>';
+  $('lp').onclick=function(){stopSay();var ok=false;DIALOG.forEach(function(d){ok=say(d[0],.85,d[1])||ok});if(!ok)showTx(true)};
+  function showTx(force){var b=$('ltx');var on=force||b.style.display==='none';b.style.display=on?'block':'none';b.innerHTML=DIALOG.map(function(d,i){return '<p><b>'+(i%2?'B':'A')+':</b> '+esc(d[0])+'</p>'}).join('');$('lt').textContent=on?'Esconder texto':'Ver texto'}
+  $('lt').onclick=function(){showTx()};
+  quiz($('lq'),LQ,'lq',function(){mark('listen')});
+}
+function read(st){
+  st.innerHTML='<div class="card"><span class="tag">📖 Leitura · 4 min</span><h2>Leia o texto</h2><p class="mut">Toque nas palavras sublinhadas para ver a tradução. Elas vão para o seu Recall. Depois leia em voz alta uma vez.</p><div class="read">'+READ_HTML+'</div><div class="gl" id="gl"></div><div class="row" style="margin-top:8px"><button class="btn" id="rs">🔊 Ouvir o texto</button></div><div id="rq"></div></div>';
+  st.querySelectorAll('.g').forEach(function(s){s.onclick=function(){var p=s.dataset.t.split(' = ');var n=addRec(p[0],p[1],'','read','A1');$('gl').textContent=s.dataset.t+(n?'  ·  salvo no Recall':'');if(n)addLog('Guardou no Recall: '+p[0])}});
+  $('rs').onclick=function(){stopSay();say('Hello! My name is Ana. I am 28 years old. I am from Brazil, but I live in Lisbon now. I like coffee and music.',.85)};
+  quiz($('rq'),RQ,'rq',function(){mark('read')});
+}
+var CHECKS=[['My name is …',/my name is\s+\w+/i],['I am … years old',/(i am|i'm)\s+\d+\s+years old/i],['I live in …',/i live in\s+\w+/i]];
+function write(st){
+  st.innerHTML='<div class="card"><span class="tag">✍️ Escrita · 6 min</span><h2>Escreva 3 frases sobre você</h2><p class="mut">Use os três modelos abaixo e troque as reticências pelos seus dados. Mínimo de 10 palavras.</p><textarea id="wt" placeholder="My name is …" spellcheck="false"></textarea><div id="wc"></div><div class="row" style="margin-top:12px"><button class="btn" id="wm">Ver exemplo</button></div><div id="wmb" class="mut" style="margin-top:10px"></div></div>';
+  var ta=$('wt');ta.value=S.text;
+  function chk(){
+    S.text=ta.value;sv('eaub_proto_text',S.text);var words=(ta.value.trim().match(/\S+/g)||[]).length,all=words>=10,h='';
+    CHECKS.forEach(function(c){var ok=c[1].test(ta.value);if(!ok)all=false;h+='<div class="chk '+(ok?'y':'n')+'">'+(ok?'✓':'○')+' '+esc(c[0])+'</div>'});
+    h+='<div class="chk '+(words>=10?'y':'n')+'">'+(words>=10?'✓':'○')+' '+words+' / 10 palavras</div>';
+    $('wc').innerHTML=h;if(all)mark('write')}
+  ta.oninput=chk;chk();
+  $('wm').onclick=function(){$('wmb').innerHTML='Exemplo: <i>'+esc(MODEL)+'</i>'};
+}
+function speak(st){
+  var mine=S.text.trim()||MODEL,lines=['My name is Ana.','I am 28 years old.','I live in Lisbon.'];
+  var h='<div class="card"><span class="tag">🗣️ Fala · 5 min</span><h2>1. Escute e repita</h2><p class="mut">Ouça cada frase e repita em voz alta, com a mesma melodia.</p>';
+  lines.forEach(function(t,i){h+='<div class="line"><span>'+esc(t)+'</span><button class="btn" data-sp="'+i+'">🔊</button></div>'});
+  h+='</div><div class="card"><h2>2. Fale por 1 minuto</h2><p class="mut">Leia suas frases em voz alta, quantas vezes der, até o tempo acabar.</p><p style="font-size:18px"><i>'+esc(mine)+'</i></p><div class="big" id="tm">1:00</div><div class="bar"><b id="tb"></b></div><div class="row"><button class="btn pri" id="ts">▶ Começar o minuto</button><button class="btn" id="tk">Já falei em voz alta</button></div></div>';
+  st.innerHTML=h;
+  st.querySelectorAll('[data-sp]').forEach(function(b){b.onclick=function(){stopSay();say(lines[+b.dataset.sp],.8)}});
+  $('tk').onclick=function(){mark('speak');this.textContent='✓ Feito'};
+  $('ts').onclick=function(){
+    if(timer)return;var t=60;this.disabled=true;
+    timer=setInterval(function(){t--;$('tm').textContent='0:'+(t<10?'0':'')+t;$('tb').style.width=((60-t)/60*100)+'%';
+      if(t<=0){clearInterval(timer);timer=null;mark('speak');$('tm').textContent='Muito bem!'}},1000)};
+}
+/* ---- 6. Meu vocabulário: escreve em português, vê em inglês na hora ---- */
+function words(st){
+  var h='<div class="card"><span class="tag">🌎 Meu vocabulário · 5 min</span><h2>Escreva em português, veja em inglês</h2><p class="mut">Conte o que você precisa dizer no dia a dia. A tradução aparece enquanto você escreve, e as palavras úteis vão para o seu Recall.</p><div class="chips" id="th">';
+  Object.keys(THEMES).forEach(function(t){h+='<button class="chip" data-th="'+t+'">'+t+'</button>'});
+  h+='</div><textarea id="wp" placeholder="Ex.: Eu quero comprar pão e leite." spellcheck="false"></textarea><h3>Em inglês</h3><div class="en" id="we" aria-live="polite"><span class="mut">A tradução aparece aqui.</span></div><div class="row" style="margin-top:10px"><button class="btn sm" id="wl">🔊 Ouvir</button></div><div id="wn" class="mut" style="margin-top:8px"></div><h3>Vocabulário que você vai precisar</h3><div id="wv"><span class="mut">As palavras do seu texto aparecem aqui.</span></div></div>';
+  st.innerHTML=h;
+  var ta=$('wp');ta.value=S.wtxt;
+  function upd(){
+    S.wtxt=ta.value;var r=translate(ta.value);
+    $('we').innerHTML=r.html||'<span class="mut">A tradução aparece aqui.</span>';
+    $('wn').textContent=r.text?(r.exact?'Tradução completa.':'Tradução aproximada, palavra por palavra. No app real a frase inteira é traduzida pelo serviço de tradução.')+(r.unknown.length?' Sem tradução no protótipo: '+r.unknown.join(', ')+'.':''):'';
+    var v='';
+    r.vocab.forEach(function(x,i){var sv_=REC.some(function(c){return c.f.toLowerCase()===x.en.toLowerCase()});
+      v+='<div class="vrow"><div class="t"><b>'+esc(x.en)+'</b><small>'+esc(x.pt)+' · '+x.lv+'</small></div><button class="btn sm" data-v="'+i+'"'+(sv_?' disabled':'')+'>'+(sv_?'✓ No Recall':'+ Recall')+'</button></div>'});
+    if(r.vocab.length>1)v+='<div class="row" style="margin-top:10px"><button class="btn sm" id="wa">Salvar todas no Recall</button></div>';
+    $('wv').innerHTML=v||'<span class="mut">As palavras do seu texto aparecem aqui.</span>';
+    $('wv').querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){var x=r.vocab[+b.dataset.v];save(x);upd()}});
+    if($('wa'))$('wa').onclick=function(){r.vocab.forEach(save);upd()};
+    $('wl').onclick=function(){stopSay();if(r.text)say(r.text.replace(/\[|\]/g,''),.85)};
+  }
+  function save(x){if(addRec(x.en,x.pt,'','translate',x.lv))addLog('Guardou no Recall: '+x.en);if(REC.filter(function(c){return c.src==='translate'}).length>=3)mark('words')}
+  ta.oninput=function(){clearTimeout(dbn);dbn=setTimeout(upd,120)};
+  st.querySelectorAll('[data-th]').forEach(function(b){b.onclick=function(){ta.value=THEMES[b.dataset.th].join('\n');st.querySelectorAll('[data-th]').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
+  upd();
+}
+/* ---- 7. Conversa por telefone (opcional, até 15 min) ---- */
+var SLOTS=['08:00','08:15','12:00','12:15','18:00','18:15','19:00','19:15'];
+function nextDays(){var a=[],d=new Date();while(a.length<5){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)a.push(new Date(d))}return a}
+function taken(day,slot){var s=dkey(day)+slot,n=0;for(var i=0;i<s.length;i++)n=(n*31+s.charCodeAt(i))%97;return n%4===0}
+function dlabel(d){return d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+' '+d.getDate()+'/'+(d.getMonth()+1)}
+function call(st){
+  var days=nextDays();
+  if(S.book){
+    st.innerHTML='<div class="card"><span class="tag">📞 Conversa por telefone · opcional</span><h2>Pedido registrado</h2><div class="ok-box"><b>'+esc(S.book.label)+'</b><br>Até 15 minutos · tema: '+esc(S.book.topic)+'<br><span class="mut">Telefone: '+esc(S.book.phone)+'</span></div><p class="mut" style="margin-top:12px">No app real, o pedido vai para o instrutor (tabela de agendamentos) e ele confirma por mensagem. Neste protótipo nada é enviado.</p><div class="row"><button class="btn" id="cc">Cancelar pedido</button></div></div>';
+    $('cc').onclick=function(){S.book=null;sv('eaub_proto_book',null);addLog('Cancelou o pedido de conversa');call(st)};return}
+  var h='<div class="card"><span class="tag">📞 Conversa por telefone · opcional</span><h2>Treine falando com um instrutor</h2><p class="mut">Uma ligação de até 15 minutos para usar o inglês de verdade, com o que você estudou hoje. Escolha o dia e o horário. Horários de 15 em 15 minutos, no fuso de Brasília.</p><label class="f">Dia</label><div class="days" id="dd">';
+  days.forEach(function(d,i){h+='<button class="pick'+(S.day===i?' on':'')+'" data-d="'+i+'">'+dlabel(d)+'</button>'});
+  h+='</div><label class="f">Horário</label><div class="slots" id="ss">';
+  SLOTS.forEach(function(t){var tk=S.day!=null&&taken(days[S.day],t);h+='<button class="pick'+(S.slot===t?' on':'')+'" data-s="'+t+'"'+(S.day==null||tk?' disabled':'')+'>'+t+'</button>'});
+  h+='</div>'+(S.day==null?'<p class="mut">Escolha o dia primeiro. Horários riscados já estão ocupados.</p>':'<p class="mut">Horários riscados já estão ocupados.</p>')+'<label class="f" for="ph">Seu telefone (com DDD)</label><input id="ph" type="tel" placeholder="(81) 99999-0000" autocomplete="tel"><label class="f" for="tp">Assunto</label><select id="tp"><option>Apresentar-se</option><option>Dia a dia</option><option>Trabalho</option><option>Viagem</option><option>Entrevista de emprego</option></select><div class="err" id="er"></div><div class="row" style="margin-top:14px"><button class="btn pri" id="bk">Solicitar horário</button><button class="btn" id="no">Agora não</button></div></div>';
+  st.innerHTML=h;
+  st.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){S.day=+b.dataset.d;S.slot=null;call(st)}});
+  st.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){S.slot=b.dataset.s;call(st)}});
+  $('no').onclick=function(){go(8)};
+  $('bk').onclick=function(){
+    var ph=$('ph').value.replace(/\D/g,'');
+    if(S.day==null||!S.slot){$('er').textContent='Escolha um dia e um horário.';return}
+    if(ph.length<8){$('er').textContent='Digite um telefone válido, com DDD.';return}
+    S.book={label:dlabel(days[S.day])+' às '+S.slot,topic:$('tp').value,phone:$('ph').value};sv('eaub_proto_book',S.book);addLog('Pediu conversa: '+S.book.label);call(st)};
+}
+function finish(st){
+  var n=REQ.filter(function(s){return S.done[s.k]}).length;
+  st.innerHTML='<div class="card center"><div class="emoji">'+(n===6?'🏆':'👏')+'</div><h2>'+(n===6?'Sessão de hoje concluída':'Você fez '+n+' de 6 etapas')+'</h2><p class="mut">'+(n===6?'30 minutos que valem mais do que 3 horas de uma vez por mês. O que importa é voltar amanhã.':'Sem problema. Toque numa etapa lá em cima para completar o que faltou.')+'</p></div><div class="card"><span class="tag">Conversa por telefone</span><p>'+(S.book?'<b>Pedido:</b> '+esc(S.book.label)+' (até 15 min)':'Você não marcou uma conversa. Ela é opcional e dá para pedir quando quiser.')+'</p></div><div class="card"><span class="tag">Recall</span><p><b>'+dueCards().length+' cartões</b> para relembrar hoje. Eles vêm do que você fez nesta sessão.</p><button class="btn" id="fr">🧠 Abrir o Recall</button></div><div class="card"><span class="tag">Amanhã</span><p><b>Tema: Rotina diária</b></p><p class="mut">Vocabulário novo, um diálogo sobre o dia a dia e gramática do presente simples. Sábado: dia de pronúncia.</p></div>';
+  $('fr').onclick=openRecall;
+}
+/* ---- Recall e Biblioteca ---- */
+function openSheet(html){$('sheet').innerHTML=html;$('drawer').classList.add('on')}
+function closeSheet(){$('drawer').classList.remove('on');recN()}
+function openLib(){
+  openSheet('<h2>📚 Biblioteca</h2><p class="mut">Quando quiser estudar além da sessão do dia, todo o material fica aqui, separado por habilidade e nível.</p><div class="chips"><span class="chip">Vocabulário</span><span class="chip">Escuta</span><span class="chip">Leitura</span><span class="chip">Escrita</span><span class="chip">Fala Guiada</span><span class="chip">Pronúncia</span><span class="chip">Simulados</span><span class="chip">A1</span><span class="chip">A2</span><span class="chip">B1</span><span class="chip">B2</span><span class="chip">C1</span><span class="chip">C2</span></div><button class="btn pri" id="sc" style="width:100%">Voltar à sessão de hoje</button>');
+  $('sc').onclick=closeSheet}
+var ri=0,rflip=false;
+function openRecall(){ri=0;rflip=false;drawRecall();$('drawer').classList.add('on')}
+function drawRecall(){
+  var due=dueCards(),h='<h2>🧠 Recall</h2><p class="mut">Tudo o que você guardou e errou volta aqui, em intervalos crescentes (1, 2, 4, 8 e 16 dias).</p>';
+  if(!due.length)h+='<div class="rcard"><div class="w">Nada para hoje</div><p class="mut">Guarde palavras na sessão e elas aparecem aqui.</p></div>';
+  else{var c=due[Math.min(ri,due.length-1)];
+    h+='<div class="mut">Cartão '+(Math.min(ri,due.length-1)+1)+' de '+due.length+' · caixa '+c.box+' · origem: '+esc({vocab:'vocabulário',read:'leitura',translate:'meu vocabulário'}[c.src]||c.src)+'</div><div class="rcard" id="rc"><div class="w">'+esc(rflip?c.b:c.f)+'</div>'+(rflip&&c.ex?'<p class="mut"><i>'+esc(c.ex)+'</i></p>':'<p class="mut">'+(rflip?'':'Toque para ver o significado')+'</p>')+'</div><div class="row"><button class="btn" id="rh">🔊 Ouvir</button>'+(rflip?'<button class="btn" id="rn">Esqueci</button><button class="btn pri" id="ry">Lembrei</button>':'<button class="btn pri" id="rv">Ver resposta</button>')+'</div>'}
+  h+='<h3>O que você fez hoje</h3>'+(LOG.length?LOG.slice().reverse().map(function(l){return '<div class="line"><span>'+esc(l.x)+'</span><span class="mut">'+l.t+'</span></div>'}).join(''):'<p class="mut">Ainda nada registrado hoje.</p>')+'<p class="mut" style="margin-top:12px">No app real, cada atividade fica registrada na sua conta.</p><button class="btn" id="cr" style="width:100%;margin-top:8px">Fechar</button>';
+  $('sheet').innerHTML=h;$('cr').onclick=closeSheet;
+  if(!due.length)return;var c2=due[Math.min(ri,due.length-1)];
+  $('rh').onclick=function(){say(c2.f,.8)};
+  if($('rv'))$('rv').onclick=function(){rflip=true;drawRecall()};
+  if($('rc'))$('rc').onclick=function(){rflip=!rflip;drawRecall()};
+  function grade(ok){var iv=[1,2,4,8,16];
+    if(ok){c2.box=Math.min(c2.box+1,5);var d=new Date();d.setDate(d.getDate()+iv[c2.box-1]);c2.due=dkey(d)}
+    else{c2.box=1;var t=new Date();t.setDate(t.getDate()+1);c2.due=dkey(t)}
+    sv('eaub_proto_recall',REC);addLog((ok?'Lembrou: ':'Esqueceu: ')+c2.f);rflip=false;drawRecall();recN()}
+  if($('ry'))$('ry').onclick=function(){grade(true)};
+  if($('rn'))$('rn').onclick=function(){grade(false)};
+}
+$('steps').onclick=function(e){var b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)};
+$('back').onclick=function(){go(S.step-1)};
+$('next').onclick=function(){if(S.step>=8)go(0);else go(S.step+1)};
+$('libBtn').onclick=openLib;$('recBtn').onclick=openRecall;
+$('drawer').onclick=function(e){if(e.target.id==='drawer')closeSheet()};
+document.addEventListener('keydown',function(e){var t=e.target.tagName;if(t==='TEXTAREA'||t==='INPUT'||t==='SELECT')return;if(e.key==='ArrowRight'&&S.step<8)go(S.step+1);if(e.key==='ArrowLeft'&&S.step>0)go(S.step-1)});
+render();
+})();
+</script>
+</body>
+</html>

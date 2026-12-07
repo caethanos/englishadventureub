@@ -460,7 +460,7 @@
       });
       L.append(det);
     });
-    if (hiddenAny) L.append(el('div', { class: 'card lockcta' }, el('b', { text: 'Níveis B2, C1 e C2', en: 'Levels B2, C1 and C2' }), el('p', { class: 'mini', text: 'Entre com sua conta Google para ver os níveis B2, C1 e C2.', en: 'Sign in with Google to see levels B2, C1 and C2.' }), el('button', { class: 'primary small', type: 'button', onclick: signIn }, 'Sign in', el('small', { class: 'pt', text: 'Entrar' }))));
+    if (hiddenAny) L.append(el('div', { class: 'card lockcta' }, el('b', { text: 'Níveis B2, C1 e C2', en: 'Levels B2, C1 and C2' }), el('p', { class: 'mini', text: 'Entre com sua conta para ver os níveis B2, C1 e C2.', en: 'Sign in to see levels B2, C1 and C2.' }), el('button', { class: 'primary small', type: 'button', onclick: openLogin }, 'Sign in', el('small', { class: 'pt', text: 'Entrar' }))));
     if (window.SKUI) window.SKUI.side(L);
   }
 
@@ -576,12 +576,22 @@
     SPEEDS.forEach(x => s.append(el('button', { type: 'button', 'aria-pressed': String(Math.abs(x.r - P.prefs.speed) < 0.01), text: x.n, onclick: () => { P.prefs.speed = x.r; userActed = true; persistPrefs(); renderControls(); playCurrent(); } })));
     updateVoiceNote();
   }
+  // Início: a sessão "Hoje" (uma etapa por vez). A Biblioteca é o mapa completo, aberto por botão.
+  function renderHome(lib) {
+    const r = $('home-root');
+    if (lib || !window.TODAY) {
+      r.classList.remove('today'); r.classList.add('nfx'); window.NFX.home(r);
+      if (window.TODAY) r.prepend(el('button', { class: 'ghost small td-lib-back', type: 'button', onclick: () => renderHome(false) }, '← Voltar para Hoje'));
+      window.scrollTo(0, 0); return;
+    }
+    window.TODAY.render(r, { library: () => renderHome(true) });
+  }
   function showView(v) {
     if (v === 'place' && mode !== 'user') { window.NFX.loginModal('Level test'); return; }
     closeDrawer();
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
     ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place', 'teach'].forEach(x => { $('v-' + x).hidden = (x !== v); });
-    if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home') window.NFX.home($('home-root'));
+    if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home') renderHome(false);
     if (v === 'onb') { skipOnb(); window.JRN.onboard($('onb-root'), () => { renderSide(); showView('home'); }); }
     if (v === 'teach' && ACCT.instructor) window.ACC2.teacher($('teach-root'));
     if (v === 'place') window.JRN.placement($('place-root'));
@@ -590,15 +600,33 @@
 
   /* ---------- login e carregamento ---------- */
   const displayName = () => (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user && user.email) || 'aluno';
+  const authOn = k => { const c = (window.APP_CONFIG && window.APP_CONFIG.AUTH) || {}; return k in c ? !!c[k] : k !== 'azure'; };
   function showGate(note) {
     mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
-    $('gate-note').textContent = note || (sb ? '' : 'O login com Google ainda não foi configurado neste site. Você pode continuar como visitante.');
+    $('btn-google').hidden = !authOn('google'); $('btn-ms').hidden = !authOn('azure'); $('gate-email-form').hidden = !authOn('email');
+    $('gate-or').hidden = !authOn('email') || !(authOn('google') || authOn('azure'));
+    $('gate-note').textContent = note || (sb ? '' : 'O login ainda não foi configurado neste site. Você pode continuar como visitante.');
   }
-  async function signIn() {
-    if (!sb) { showGate('O login com Google ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
-    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  async function signInWith(provider) {
+    if (!sb) { showGate('O login ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
+    const options = { redirectTo: location.origin + location.pathname }; if (provider === 'azure') options.scopes = 'email';
+    const { error } = await sb.auth.signInWithOAuth({ provider, options });
     if (error) $('gate-note').textContent = 'Não foi possível iniciar o login: ' + error.message;
   }
+  const signIn = () => signInWith('google');
+  // Entrar por e-mail: o aluno recebe um link e entra sem senha.
+  async function signInEmail(ev) {
+    if (ev) ev.preventDefault();
+    const note = $('gate-note'), email = $('gate-email').value.trim().toLowerCase();
+    if (!sb) { showGate('O login ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { note.textContent = 'Digite um e-mail válido.'; return; }
+    const btn = $('btn-email'); btn.disabled = true; note.textContent = 'Enviando…';
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+    btn.disabled = false;
+    if (!error) { note.textContent = 'Enviamos um link para ' + email + '. Abra o e-mail neste aparelho e toque no link para entrar. Se não chegar, confira o spam.'; return; }
+    note.textContent = error.status === 429 ? 'Muitos pedidos de link em pouco tempo. Espere alguns minutos e tente de novo.' : /disabled|not allowed/i.test(error.message || '') ? 'O login por e-mail não está ativado neste site.' : 'Não foi possível enviar o link: ' + error.message;
+  }
+  const openLogin = () => showGate();
   async function signOut() { if (sb) await sb.auth.signOut(); user = null; showGate(); }
 
   function nextTrackToDo() {
@@ -672,7 +700,7 @@
     });
     $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
-    $('btn-google').onclick = signIn; $('btn-in').onclick = signIn; $('btn-out').onclick = signOut;
+    $('btn-google').onclick = () => signInWith('google'); $('btn-ms').onclick = () => signInWith('azure'); $('gate-email-form').onsubmit = signInEmail; $('btn-in').onclick = openLogin; $('btn-out').onclick = signOut;
     $('btn-guest').onclick = enterGuest;
     const root = document.documentElement; let zoom = 1.12, th = 'dark';
     try { zoom = Number(localStorage.getItem('eaub-zoom')) || 1.12; th = localStorage.getItem('eaub-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch (e) { /* ok */ }
@@ -714,6 +742,7 @@
     if (mode === 'user') {
       const { error } = await sb.rpc('save_skill_result', { p_item: itemId, p_track: trackId, p_score: Math.round(score * 1000) / 1000, p_pass: !!pass, p_data: data || {} });
       if (error) setSync('err', 'Não consegui salvar a atividade no banco'); else setSync('db', 'Conectado: ' + displayName());
+      try { if (!error && window.RECALL) window.RECALL.log(trackId, itemId, score, null, { pass: !!pass }); } catch (e) { /* o registro nunca atrapalha a atividade */ }
     } else saveGuest();
     renderSide();
   }
@@ -747,7 +776,7 @@
   const MAX_TR = 2000;
   async function translateRemote(text, targetLang) {
     if (!sb) return { error: 'O site ainda não está conectado ao banco.' };
-    if (mode !== 'user') return { error: 'Entre com sua conta Google para usar a tradução.', code: 'login' };
+    if (mode !== 'user') return { error: 'Entre com sua conta para usar a tradução.', code: 'login' };
     const t = String(text || '').trim();
     if (!t) return { error: 'Escreva um texto para traduzir.' };
     if (t.length > MAX_TR) return { error: 'O texto tem ' + t.length + ' caracteres. O limite é ' + MAX_TR + ' por tradução. Divida em partes menores.', code: 'long' };
@@ -755,7 +784,7 @@
       const { data, error } = await sb.functions.invoke('translate', { body: { text: t, targetLang: targetLang || 'en' } });
       if (error) {
         const st = error.context && error.context.status;
-        if (st === 401 || st === 403) return { error: 'Sua sessão expirou. Entre de novo com o Google e tente outra vez.', code: 'login' };
+        if (st === 401 || st === 403) return { error: 'Sua sessão expirou. Entre de novo e tente outra vez.', code: 'login' };
         if (st === 429) return { error: 'Muitas traduções em pouco tempo. Espere um minuto e tente de novo.' };
         if (st === 413) return { error: 'O texto é grande demais. Divida em partes menores.', code: 'long' };
         if (error.name === 'FunctionsFetchError') return { error: 'Sem conexão com o serviço de tradução. Verifique sua internet e tente de novo.', code: 'net' };
@@ -771,7 +800,7 @@
     itemOpen,
     skipOnb,
     stopSpeech,
-    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
+    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, signIn, signInWith, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },

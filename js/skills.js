@@ -146,6 +146,7 @@
       stage.append(el('div', { class: 'fc-pt', text: c.pt }), el('p', { class: 'fc-ex', text: c.ex }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir a frase', onclick: () => say(c.ex, A().P().prefs.speed) }));
       const grade = right => {
         const old = S()[c.w] || { box: 1, reps: 0, lapses: 0 }, box = right ? Math.min(5, old.box + (S()[c.w] ? 1 : 1)) : 1;
+        if (!right && window.RECALL) window.RECALL.add({ front: c.w, back: c.pt, example: c.ex, level: deck.level, source: 'vocab', ref: deck.id });
         A().srsSave(c.w, { box: right ? Math.max(2, box) : 1, due: right ? addDays(INTERVAL[Math.max(2, box)]) : today(), reps: old.reps + 1, lapses: old.lapses + (right ? 0 : 1) });
         queue.shift(); if (!right) queue.push(c.w); asked++;
         if (!queue.length) fin();
