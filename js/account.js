@@ -42,7 +42,7 @@
     ['How to study a sentence', 'Como estudar uma frase', 'Press play, listen, type what you hear and press Check. You need 90% to finish a sentence. Tap a flag to hear another accent.', 'Toque em ouvir, escreva o que escutou e verifique. Precisa de 90% para concluir. Toque numa bandeira para ouvir outro sotaque.'],
     ['Skill tracks and flashcards', 'Trilhas de habilidade e flashcards', 'On Home, pick Vocabulary, Listening, Writing or Speaking. In flashcards, choose the meaning first, then see the answer.', 'Na tela inicial, escolha Vocabulário, Escuta, Escrita ou Fala. Nos flashcards, escolha o significado antes de ver a resposta.'],
     ['Roleplay, Talk to Me! and recordings', 'Roleplay, Fala Comigo! e gravações', 'In Roleplay you write, translate, listen, type and speak. “Talk to Me!” has 12 calls and is required to finish the course.', 'No Roleplay você escreve, traduz, ouve, digita e fala. “Fala Comigo!” tem 12 ligações e é obrigatória para concluir o curso.'],
-    ['Level test and your instructor', 'Teste de nível e seu instrutor', 'Want to skip ahead? Take the placement test. Book your 15-minute chat with Lorekeeper to get feedback.', 'Quer pular de etapa? Faça o teste de nivelamento. Agende sua conversa de 15 minutos com o Lorekeeper para receber feedback.']
+    ['Level challenge and your instructor', 'Desafio de nível e seu instrutor', 'Finding it easy? Take the level challenge. Book your 15-minute chat with Lorekeeper to get feedback.', 'Está achando fácil? Aceite o desafio de nível. Agende sua conversa de 15 minutos com o Lorekeeper para receber feedback.']
   ];
   function tour(root) {
     const a = A().acct, n = a.visits;

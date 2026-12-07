@@ -426,8 +426,8 @@
   function lockedCta(level) {
     const st = ACCT.premium;
     return el('div', { class: 'lockcta' },
-      el('b', { text: 'Quer pular de etapa?', en: 'Want to skip ahead?' }), el('p', { class: 'mini', text: 'Quer pular de etapa? Faça o teste de nivelamento e, se passar nas 4 habilidades, o nível ' + level + ' abre.', en: 'Take the placement test. Pass all 4 skills and ' + level + ' opens.' }),
-      el('button', { class: 'primary small', type: 'button', onclick: () => showView('place') }, 'Take the placement test', el('small', { class: 'pt', text: 'Fazer o teste de nivelamento' })),
+      el('b', { text: 'Está achando fácil?', en: 'Finding it easy?' }), el('p', { class: 'mini', text: 'Aceite o desafio: se passar nas 4 habilidades, o nível ' + level + ' abre.', en: 'Take the challenge: pass all 4 skills and ' + level + ' opens.' }),
+      el('button', { class: 'primary small', type: 'button', onclick: () => showView('place') }, 'Take the challenge', el('small', { class: 'pt', text: 'Aceitar o desafio' })),
       el('p', { class: 'mini', text: 'Ou libere toda a plataforma agora com o acesso premium.', en: 'Or unlock the whole platform with premium access.' }),
       st === 'requested' ? el('p', { class: 'note', role: 'status', text: 'Pedido enviado. Seu instrutor vai entrar em contato para liberar.', en: 'Request sent. Your instructor will contact you to unlock it.' })
         : el('button', { class: 'ghost small', type: 'button', onclick: async e => { e.target.disabled = true; const { error } = await sb.rpc('request_premium'); if (!error) { ACCT.premium = 'requested'; } renderSide(); if (error) say('Não foi possível enviar o pedido agora.'); } }, '⭐ Activate premium access', el('small', { class: 'pt', text: 'Ativar acesso premium' })));
@@ -596,13 +596,9 @@
     }
     window.TODAY.render(r, { library: () => renderHome(true) });
   }
-  // Quem já fez o teste de nível não vê mais o diagnóstico.
-  const placedDone = () => !!P.prefs.placed;
-  function applyPlaced() { const t = $('tab-place'); if (t) t.hidden = placedDone(); }
   function showView(v) {
-    if (v === 'place' && placedDone()) v = 'home';
-    applyPlaced();
-    if (v === 'place' && mode !== 'user') { window.NFX.loginModal('Level test'); return; }
+    if (v === 'onb' && P.prefs.onb) v = 'home'; // o questionário inicial só aparece para quem ainda não respondeu
+    if (v === 'place' && mode !== 'user') { window.NFX.loginModal('Challenge'); return; }
     closeDrawer();
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
     ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place', 'teach'].forEach(x => { $('v-' + x).hidden = (x !== v); });
@@ -786,7 +782,7 @@
   function onbSeen() { try { return localStorage.getItem(onbKey()) === '1' || (mode === 'user' && ACCT.contactDone && !!P.prefs.placed); } catch (e) { return false; } }
   function skipOnb() { try { localStorage.setItem(onbKey(), '1'); } catch (e) { /* ok */ } }
   function saveOnb(o) { skipOnb(); P.prefs.onb = o; if (mode === 'user') { persistPrefs(); } else saveGuest(); renderSide(); }
-  function setPlaced(L) { P.prefs.placed = L; applyPlaced(); const o = P.prefs.onb; if (o) { o.level = L; o.plan = window.JRN.replan(o); } if (mode === 'user') persistPrefs(); else saveGuest(); renderSide(); }
+  function setPlaced(L) { P.prefs.placed = L; const o = P.prefs.onb; if (o) { o.level = L; o.plan = window.JRN.replan(o); } if (mode === 'user') persistPrefs(); else saveGuest(); renderSide(); }
   /* tradução: Edge Function `translate` (a chave do modelo fica só nos Secrets do Supabase) */
   const MAX_TR = 2000;
   async function translateRemote(text, targetLang) {
@@ -815,7 +811,7 @@
     itemOpen,
     skipOnb,
     stopSpeech,
-    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, placedDone, ptLine, signIn, signInWith, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
+    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, ptLine, signIn, signInWith, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },

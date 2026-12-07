@@ -25,8 +25,8 @@
       close => [el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().openLogin(); } }, 'Sign in', pt('Entrar'))]);
   }
   function levelModal(level) {
-    modal(['Level ' + level, pt('Nível ' + level)], [el('p', { text: 'Quer pular de etapa? Faça o teste de nivelamento ou libere tudo com o acesso premium.', en: 'Want to skip ahead? Take the placement test or unlock everything with premium access.' })],
-      close => [A().placedDone() ? null : el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().showView('place'); } }, 'Take the placement test', pt('Fazer o teste de nivelamento')),
+    modal(['Level ' + level, pt('Nível ' + level)], [el('p', { text: 'Está achando fácil? Aceite o desafio de nível ou libere tudo com o acesso premium.', en: 'Want to skip ahead? Take the placement test or unlock everything with premium access.' })],
+      close => [el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().showView('place'); } }, 'Take the challenge', pt('Aceitar o desafio')),
         A().acct.premium === 'requested' ? el('p', { class: 'note', text: 'Pedido de premium enviado. Seu instrutor vai entrar em contato.', en: 'Premium request sent. Your instructor will contact you.' })
           : el('button', { class: 'ghost', type: 'button', onclick: async e => { e.target.disabled = true; const { error } = await A().rpc('request_premium'); if (!error) A().acct.premium = 'requested'; close(); A().showView('home'); } }, '⭐ Activate premium access', pt('Ativar acesso premium'))]);
   }
@@ -115,7 +115,7 @@
     const HUE_CTX = { cultura: 'cul', esporte: 'esp', academico: 'aca', profissional: 'pro', familia: 'fam', escola: 'esc' };
     const map = el('section', { class: 'nmap', id: 'nfx-rows', 'aria-label': 'All tracks' }, el('h2', { class: 'nmap-h' }, 'All tracks', pt('Todas as trilhas')));
     const skills = sk().filter(t => skillStat(t).total > 0).map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return tile({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total, hue: t.kind, frac: frac(s), locked: lock, star: !!t.required, onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
-    if (!A().placedDone()) skills.push(tile({ icon: '🚀', title: 'Skip ahead', sub: 'Level test', hue: 'exam', locked: g, onclick: () => g ? loginModal('Level test') : A().showView('place') }));
+    skills.push(tile({ icon: '🚀', title: 'Challenge', sub: 'Desafio de nível', hue: 'exam', locked: g, onclick: () => g ? loginModal('Challenge') : A().showView('place') }));
         map.append(group('Skills', 'Habilidades', '', skills));
     A().LV_ORDER.forEach(L => {
       const acc = A().levelAccess(L), tracks = st().filter(t => t.level === L);
