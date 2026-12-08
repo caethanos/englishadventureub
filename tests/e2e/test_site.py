@@ -1,3 +1,4 @@
+import os
 import pytest
 from conftest import enter_guest, solve_listening, make_page
 
@@ -172,5 +173,28 @@ def test_recorder_scores_speech_with_fake_microphone(browser, base_url):
     page.click('#spk >> text=Gravar')
     page.wait_for_timeout(900)
     page.click('#spk >> text=Parar')
-    page.wait_for_function('window.__acc != null && window.__acc > 0.9', timeout=8000)
+    for _ in range(40):
+        acc = page.evaluate('window.__acc')
+        if acc is not None: break
+        page.wait_for_timeout(200)
+    assert acc is not None and acc > 0.9
+    ctx.close()
+
+
+def test_security_headers_are_configured():
+    from conftest import SITE_HEADERS
+    csp = SITE_HEADERS.get('Content-Security-Policy', '')
+    for need in ("default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'"):
+        assert need in csp, f'CSP sem {need}'
+    assert "script-src 'self' https://cdn.jsdelivr.net" in csp and "'unsafe-inline'" not in csp.split('style-src')[0]   # nenhum script inline
+    assert SITE_HEADERS.get('X-Content-Type-Options') == 'nosniff' and SITE_HEADERS.get('X-Frame-Options') == 'DENY'
+    assert 'microphone=(self)' in SITE_HEADERS.get('Permissions-Policy', '')
+
+
+@pytest.mark.skipif(not os.environ.get('EAUB_PROD_URL'), reason='sem URL de produção')
+@pytest.mark.parametrize('path', ['/tests/e2e/conftest.py', '/tools/build-version.mjs', '/supabase/migrations/20261204000005_teacher_premium_contact.sql', '/docs/AUDIT_GUIDE.md', '/netlify.toml', '/.github/workflows/e2e.yml', '/README.md'])
+def test_internal_files_are_not_public(browser, path):
+    ctx = browser.new_context()
+    r = ctx.request.get(os.environ['EAUB_PROD_URL'].rstrip('/') + path)
+    assert r.status == 404, f'{path} respondeu {r.status}'
     ctx.close()

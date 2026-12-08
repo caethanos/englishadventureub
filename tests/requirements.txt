@@ -1,0 +1,5 @@
+# Dependências dos testes, em versões fixas (as mesmas validadas localmente)
+pytest==9.1.1
+playwright==1.63.0
+pyee==13.0.1
+greenlet==3.5.6

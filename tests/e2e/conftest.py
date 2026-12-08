@@ -7,8 +7,30 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = os.environ.get('EAUB_BASE_URL')  # opcional: testar um site publicado em vez do commit local
 
 
+def _site_headers():
+    """Cabeçalhos de segurança do netlify.toml (bloco /*): os testes rodam COM a mesma CSP da produção."""
+    try:
+        import tomllib
+        cfg = tomllib.loads((ROOT / 'netlify.toml').read_text(encoding='utf-8'))
+        for h in cfg.get('headers', []):
+            if h.get('for') == '/*': return dict(h['values'])
+    except Exception: pass
+    return {}
+
+
+SITE_HEADERS = _site_headers()
+SITE_HEADERS.pop('Strict-Transport-Security', None)   # só vale em https
+CSP_NO_UPGRADE = 'upgrade-insecure-requests'
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+
+    def end_headers(self):
+        for k, v in SITE_HEADERS.items():
+            if k.lower() == 'content-security-policy': v = v.replace('; ' + CSP_NO_UPGRADE, '')   # http local não pode ser "upgradado"
+            self.send_header(k, v)
+        super().end_headers()
 
 
 @pytest.fixture(scope='session')
@@ -34,6 +56,7 @@ class Watch:
     def __init__(self, page, origin):
         self.errors = []
         page.on('pageerror', lambda e: self.errors.append('pageerror: ' + str(e)[:200]))
+        page.on('console', lambda m: self.errors.append('csp: ' + m.text[:200]) if m.type == 'error' and 'Content Security Policy' in m.text else None)
         def on_resp(r):
             if r.status >= 400 and r.url.startswith(origin):
                 self.errors.append(f'http {r.status}: {r.url[len(origin):][:120]}')
