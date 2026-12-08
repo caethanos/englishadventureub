@@ -71,7 +71,7 @@ def test_static_content_audit():
         if not (ROOT / ref.split('?')[0]).exists(): F.add('erro', 'links', 'Arquivo referenciado no index não existe', ref)
     for p in ROOT.glob('js/*.js'):
         for u in re.findall(r"https?://[^\s'\"`)]+", p.read_text(encoding='utf-8')):
-            if u.startswith('http://'): F.add('confuso', 'links', 'Link sem https', f'{p.name}: {u[:80]}')
+            if u.startswith('http://') and 'w3.org' not in u: F.add('confuso', 'links', 'Link sem https', f'{p.name}: {u[:80]}')
     man = json.loads((ROOT / 'audio/voz/manifest.json').read_text())
     if not man.get('clips'):
         F.add('melhoria', 'áudio', 'Nenhum áudio gravado publicado: todo o som depende da voz do navegador/aparelho', 'audio/voz/manifest.json sem clips. Qualidade e sotaque variam por aparelho; alguns celulares não têm voz em inglês instalada.')
@@ -94,6 +94,8 @@ def sweep(page, base_url, logged):
             try:
                 page.evaluate('([a, b]) => SKUI.open(a, b)', [t['id'], it['id']])
                 page.wait_for_timeout(250)
+                if logged and lvl in ('B2', 'C1', 'C2') and (not page.locator('#v-skill').is_visible() or page.locator('.modal, [role=dialog]').count()):
+                    F.add('erro', 'acesso', f'Conta premium bloqueada em {lvl}', ref); page.keyboard.press('Escape'); continue
                 area = page.locator('#sk-root .sk-area')
                 if not area.count() or not area.inner_text().strip():
                     F.add('erro', 'jornada', 'Atividade abriu vazia', ref); continue
@@ -174,7 +176,4 @@ def test_premium_sweep(browser, base_url):
     o, s = sweep(page, base_url, True)
     tabs_and_links(page)
     STATS.update(premium_abertas=o, premium_puladas=s)
-    # A conta de teste deve ter acesso total
-    locked = page.evaluate("DATA = EAUB.data(), DATA.tracks.filter(t => ['B2','C1','C2'].includes(t.level)).length")
-    if not locked: F.add('erro', 'acesso', 'Conta premium não vê trilhas B2–C2', '')
     ctx.close(); F.save(STATS)
