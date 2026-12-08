@@ -155,8 +155,8 @@ def test_recorder_without_microphone_offers_a_way_forward(browser, base_url):
     ctx, page = make_page(browser, base_url, permissions=[])
     page.add_init_script("navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))")
     enter_guest(page, base_url)
-    page.evaluate("JRN.recorder(document.querySelector('#v-home'), { target: 'Hello', onDone: r => window.__r = r })")
-    page.click('#v-home >> text=Gravar')
+    page.evaluate("JRN.recorder(document.querySelector('#home-root .td-card'), { target: 'Hello', onDone: r => window.__r = r })")
+    page.get_by_role('button', name='🎙️ Gravar', exact=True).click()
     page.wait_for_selector('text=continuar sem gravar')
     page.click('text=continuar sem gravar')
     assert page.evaluate('window.__r.noMic') is True

@@ -550,6 +550,8 @@ select{max-width:100%}
 .td-plan .td-list li{padding:7px 0}
 
 @media(max-width:760px){
+  html{scroll-padding-bottom:calc(var(--app-tab-height, 66px) + 8px)}
+  html:has(#v-home:not([hidden]) .today .td-nav){scroll-padding-bottom:calc(var(--app-tab-height, 66px) + 70px)}
   .app{padding:10px 12px calc(var(--app-tab-height, 66px) + 8px)}
   header.top{gap:6px 10px;padding-bottom:8px}
   .layout{margin-top:10px}
@@ -569,5 +571,5 @@ select{max-width:100%}
   .today .td-nav button{min-height:44px}
 }
 @media(max-width:560px){
-  body:has(.today .td-nav) .rp-fab{bottom:calc(var(--app-tab-height, 66px) + 58px)}
+  body:has(#v-home:not([hidden]) .today .td-nav) .rp-fab{bottom:calc(var(--app-tab-height, 66px) + 58px)}
 }
