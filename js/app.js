@@ -350,63 +350,101 @@
   }
 
   /* ---------- gravação de voz ---------- */
-  const rec = { mr: null, stream: null, chunks: [], timer: null, blob: null, url: null, mime: '' };
+  const rec = { mr: null, timer: null, blob: null, url: null, sentenceId: null };
+  const pendingRecordings = new WeakMap();
+  async function saveCloudRecording(blob, fields) {
+    let save = pendingRecordings.get(blob);
+    if (!save) {
+      save = window.EAAudio.recording(window.EAUB, blob, fields);
+      pendingRecordings.set(blob, save);
+    }
+    const row = await save();
+    if (!P.recs.some(record => record.id === row.id)) P.recs.unshift(recFromRow(row));
+  }
   function clearPreview() {
     if (rec.url) URL.revokeObjectURL(rec.url);
-    rec.blob = null; rec.url = null; $('preview').hidden = true; $('rec-note').textContent = ''; $('rec-note').className = 'note';
+    rec.blob = null; rec.url = null; rec.sentenceId = null; $('preview').hidden = true; $('rec-note').textContent = ''; $('rec-note').className = 'note';
   }
-  function showPreview(blob) {
+  function showPreview(blob, sentenceId) {
     if (rec.url) URL.revokeObjectURL(rec.url);
-    rec.blob = blob; rec.url = URL.createObjectURL(blob); $('prev-audio').src = rec.url; $('preview').hidden = false;
+    rec.blob = blob; rec.sentenceId = sentenceId; rec.url = URL.createObjectURL(blob); $('prev-audio').src = rec.url; $('preview').hidden = false;
     $('rec-note').className = 'note'; $('rec-note').textContent = 'Gravação pronta (' + Math.round(blob.size / 1024) + ' KB). Ouça e decida se quer salvar.';
   }
   async function toggleRec() {
-    if (rec.mr && rec.mr.state === 'recording') { rec.mr.stop(); return; }
+    if (rec.mr && rec.mr.state === 'recording') { $('rec').disabled = true; rec.mr.stop(); return; }
+    $('rec').disabled = true;
+    clearPreview();
+    let stream;
+    const sentenceId = item.id;
+    const chunks = [];
+    function reset() {
+      clearTimeout(rec.timer);
+      stream?.getTracks().forEach(track => track.stop());
+      $('rec').disabled = false;
+      $('rec').classList.remove('on');
+      $('rec-lab').textContent = 'Gravar minha voz';
+      $('rec-ico').textContent = '●';
+    }
+    function failed(error, message) {
+      reset();
+      $('rec-note').className = 'note warn';
+      $('rec-note').textContent = message;
+      window.EAAudio.log('capture', error);
+    }
     try {
-      if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('sem gravador');
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      rec.stream = stream; rec.chunks = [];
-      rec.mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-      rec.mr = new MediaRecorder(stream, rec.mime ? { mimeType: rec.mime } : undefined);
-      rec.mr.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
-      rec.mr.onstop = () => {
-        clearTimeout(rec.timer); stream.getTracks().forEach(t => t.stop());
-        $('rec').classList.remove('on'); $('rec-lab').textContent = 'Gravar minha voz'; $('rec-ico').textContent = '●';
-        showPreview(new Blob(rec.chunks, { type: rec.mime || 'audio/webm' }));
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = window.EAAudio.open(stream);
+      rec.mr = recorder;
+      let errored = false;
+      recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+      recorder.onerror = e => {
+        errored = true;
+        failed(e.error, 'A gravação foi interrompida. Tente novamente.');
       };
-      clearPreview(); rec.mr.start();
+      recorder.onstop = () => {
+        if (errored) return;
+        reset();
+        try {
+          const blob = window.EAAudio.finish(chunks, recorder);
+          window.EAAudio.describe(blob, 2 * 1024 * 1024);
+          if (item.id === sentenceId) showPreview(blob, sentenceId);
+        } catch (error) { failed(error, error.message); }
+      };
+      recorder.start();
+      $('rec').disabled = false;
       $('rec').classList.add('on'); $('rec-lab').textContent = 'Parar gravação'; $('rec-ico').textContent = '■';
       $('rec-note').textContent = 'Gravando… fale a frase (máximo 20 s).';
-      rec.timer = setTimeout(() => { if (rec.mr && rec.mr.state === 'recording') rec.mr.stop(); }, 20000);
-    } catch (e) {
-      $('rec-note').className = 'note warn';
-      $('rec-note').textContent = 'Não consegui abrir o microfone. Permita o acesso ao microfone nas configurações do navegador e tente de novo.';
+      rec.timer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 20000);
+    } catch (error) {
+      failed(error, 'Não consegui gravar. Verifique a permissão do microfone e tente novamente.');
     }
   }
   async function saveRec() {
     if (!rec.blob) return;
-    const blob = rec.blob, sid = item.id, mime = (blob.type || 'audio/webm').split(';')[0];
-    const ext = mime.includes('mp4') ? 'm4a' : 'webm';
+    const blob = rec.blob, sid = rec.sentenceId;
     $('rec-save').disabled = true;
     const sttOk = stt.sid === sid && stt.score != null;
     try {
       if (mode === 'user') {
-        const path = user.id + '/' + Date.now() + '-' + sid + '.' + ext;
-        const up = await sb.storage.from('recordings').upload(path, blob, { contentType: mime, upsert: false });
-        if (up.error) throw up.error;
-        const ins = await sb.from('recordings').insert({ user_id: user.id, sentence_id: sid, storage_path: path, mime, size_bytes: blob.size, stt_score: sttOk ? Math.round(stt.score * 1000) / 1000 : null, transcript: sttOk ? stt.text.slice(0, 500) : null }).select().single();
-        if (ins.error) { await sb.storage.from('recordings').remove([path]); throw ins.error; }
-        P.recs.unshift(recFromRow(ins.data));
+        await saveCloudRecording(blob, {
+          sentence_id: sid,
+          stt_score: sttOk ? Math.round(stt.score * 1000) / 1000 : null,
+          transcript: sttOk ? stt.text.slice(0, 500) : null,
+        });
         $('rec-note').className = 'note'; $('rec-note').textContent = 'Gravação salva no seu banco de dados. Veja na aba Gravações.';
       } else {
+        const { type: mime } = window.EAAudio.describe(blob, 2 * 1024 * 1024);
         const id = 'g' + Date.now().toString(36);
         if (!(await idbPut(id, blob))) throw new Error('storage');
         P.recs.unshift({ id, sid, ts: Date.now(), size: blob.size, mime, local: true, score: sttOk ? stt.score : null });
         saveGuest();
         $('rec-note').className = 'note warn'; $('rec-note').textContent = 'Salva só neste aparelho. Entre com o Google para guardar no banco.';
       }
-      clearPreview(); renderRecs(); renderProgress();
+      const note = $('rec-note').textContent, style = $('rec-note').className;
+      clearPreview(); $('rec-note').textContent = note; $('rec-note').className = style;
+      renderRecs(); renderProgress();
     } catch (e) {
+      window.EAAudio.log('save_recording', e, blob);
       $('rec-note').className = 'note warn'; $('rec-note').textContent = 'Não foi possível salvar a gravação: ' + (e && e.message ? e.message : 'erro desconhecido') + '.';
     }
     $('rec-save').disabled = false;
@@ -779,15 +817,14 @@
     } else saveGuest();
   }
   async function skillRec(itemId, blob, score, text) {
-    const mime = (blob.type || 'audio/webm').split(';')[0], ext = mime.includes('mp4') ? 'm4a' : 'webm';
     if (mode === 'user') {
-      const path = user.id + '/' + Date.now() + '-' + itemId + '.' + ext;
-      const up = await sb.storage.from('recordings').upload(path, blob, { contentType: mime, upsert: false });
-      if (up.error) throw up.error;
-      const ins = await sb.from('recordings').insert({ user_id: user.id, item_id: itemId, storage_path: path, mime, size_bytes: blob.size, stt_score: score == null ? null : Math.round(score * 1000) / 1000, transcript: text ? text.slice(0, 500) : null }).select().single();
-      if (ins.error) { await sb.storage.from('recordings').remove([path]); throw ins.error; }
-      P.recs.unshift(recFromRow(ins.data)); return 'banco';
+      await saveCloudRecording(blob, {
+        item_id: itemId, stt_score: score == null ? null : Math.round(score * 1000) / 1000,
+        transcript: text ? text.slice(0, 500) : null,
+      });
+      return 'banco';
     }
+    const { type: mime } = window.EAAudio.describe(blob, 2 * 1024 * 1024);
     const id = 'g' + Date.now().toString(36);
     if (!(await idbPut(id, blob))) throw new Error('storage');
     P.recs.unshift({ id, item: itemId, ts: Date.now(), size: blob.size, mime, local: true, score }); saveGuest(); return 'local';

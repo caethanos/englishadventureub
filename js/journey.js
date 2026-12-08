@@ -10,8 +10,8 @@
   const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
   const calLink = txt => el('a', { class: 'ghost calbtn', href: CAL, target: '_blank', rel: 'noopener', text: txt || '📅 Agendar conversa de 15 minutos com o Lorekeeper' });
-  let timers = [], recStream = null;
-  const stopAll = () => { timers.forEach(clearInterval); timers = []; try { A().stopSpeech(); } catch (e) { /* ok */ } if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; } };
+  let timers = [];
+  const stopAll = () => { timers.forEach(clearInterval); timers = []; try { A().stopSpeech(); } catch (e) { /* ok */ } window.JRN.stopMedia?.(); };
 
   /* ---------- plano personalizado ---------- */
   const onb = () => A().P().prefs.onb || null;
@@ -100,13 +100,7 @@
     r.onend = () => { if (onEnd) { onText(text); onEnd = null; } };
     try { r.start(); } catch (e) { /* ok */ } return r;
   }
-  async function recStart() {
-    try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); const ch = [], mr = new MediaRecorder(recStream); mr.ondataavailable = e => ch.push(e.data); mr.start();
-      return { stop: () => new Promise(res => { mr.onstop = () => { if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; } res(new Blob(ch, { type: mr.mimeType })); }; if (mr.state !== 'inactive') mr.stop(); else res(null); }) };
-    } catch (e) { return null; }
-  }
-  const srMsg = err => ({ network: 'O reconhecimento de voz do navegador não conseguiu falar com o servidor dele (rede, VPN, bloqueador ou navegador sem esse serviço). Sua gravação foi salva e você pode continuar; a nota automática fica indisponível. Tente o Chrome ou o Edge sem VPN.', 'not-allowed': 'O microfone está bloqueado. Libere o microfone no cadeado da barra de endereço.', 'service-not-allowed': 'Este navegador bloqueou o reconhecimento de voz. Use o Chrome ou o Edge.', 'no-speech': 'Não ouvi sua voz. Fale mais perto do microfone e tente de novo.', 'audio-capture': 'Não encontrei um microfone.' }[err] || ('Não consegui avaliar (' + err + ').'));
-  const srSoft = err => err === 'network' || err === 'service-not-allowed';
+  const srMsg = err => ({ network: 'O reconhecimento de voz do navegador não conseguiu falar com o servidor dele (rede, VPN, bloqueador ou navegador sem esse serviço). A nota automática fica indisponível. Tente o Chrome ou o Edge sem VPN.', 'not-allowed': 'O microfone está bloqueado. Libere o microfone no cadeado da barra de endereço.', 'service-not-allowed': 'Este navegador bloqueou o reconhecimento de voz. Use o Chrome ou o Edge.', 'no-speech': 'Não ouvi sua voz. Fale mais perto do microfone e tente de novo.', 'audio-capture': 'Não encontrei um microfone.' }[err] || ('Não consegui avaliar (' + err + ').'));
   const strip = r => { const s = el('div', { class: 'strip' }); r.ops.forEach(o => s.append(el('span', { class: 'w ' + o.k, text: o.k === 'extra' ? o.u : o.t }))); return s; };
   const score = (target, said) => A().align(A().norm(target).split(' ').filter(Boolean), A().norm(said).split(' ').filter(Boolean));
 
@@ -184,13 +178,26 @@
       body.append(el('p', { class: 'enun', text: 'Leia cada parágrafo em voz alta e grave. Você recebe a nota na hora. Chegue a 60% (ou tente 3 vezes).', en: 'Read each paragraph aloud and record it. You get your score right away. Reach 60% (or try 3 times).' }));
       const list = paras(st.en), next = el('button', { class: 'primary', type: 'button' }, 'Continue: gaps', el('small', { class: 'pt', text: 'Continuar: lacunas' })), att = {};
       const okAll = () => list.every((_, i) => (st.said[i] || 0) >= 0.6 || (att[i] || 0) >= 3); next.disabled = !okAll();
-      if (!SR()) body.append(el('p', { class: 'note warn', text: 'Este navegador não avalia a pronúncia. Use o Chrome ou o Edge para receber a nota.', en: 'This browser cannot score pronunciation. Use Chrome or Edge to get a score.' }));
-      list.forEach((p, i) => { const lab = '🎙️ Record paragraph ' + (i + 1), b = el('button', { class: 'primary small', type: 'button' }), out = el('div', { 'aria-live': 'polite' }); let on = false, rec = null, sr = null, text = '';
-        const setB = t => { b.textContent = ''; b.append(t, el('small', { class: 'pt', text: t.startsWith('⏹') ? 'Parar' : 'Gravar parágrafo ' + (i + 1) })); }; setB(lab);
-        b.onclick = async () => { if (on) { on = false; setB(lab); if (sr) sr.stop(); return; }
-          out.textContent = ''; text = ''; rec = await recStart(); on = true; setB('⏹️ Stop');
-          sr = hear(A().accent().lang, t => { text = t; }, async err => { on = false; setB(lab); const blob = rec ? await rec.stop() : null; if (err) { out.append(el('p', { class: 'note warn', text: srMsg(err) })); if (srSoft(err) && blob) { att[i] = 3; out.append(el('audio', { controls: '', src: URL.createObjectURL(blob) })); try { await A().skillRec(it.id, blob, 0, ''); } catch (e) { /* ok */ } next.disabled = !okAll(); } } if (text) { const r = score(p, text); att[i] = (att[i] || 0) + 1; st.said[i] = Math.max(st.said[i] || 0, r.acc); save(); out.append(strip(r), el('p', { class: 'mini ' + (r.acc >= 0.6 ? 'okc' : 'badc'), text: 'Pronunciation / Pronúncia ' + pct(r.acc) })); if (blob) { out.append(el('audio', { controls: '', src: URL.createObjectURL(blob) })); try { await A().skillRec(it.id, blob, r.acc, text); } catch (e) { /* ok */ } } next.disabled = !okAll(); } }, true); };
-        body.append(el('div', { class: 'para' }, el('p', { text: p }), b, out)); });
+      list.forEach((paragraph, i) => {
+        const capture = el('div'), result = el('div', { 'aria-live': 'polite' });
+        body.append(el('div', { class: 'para' }, el('p', { text: paragraph }), capture, result));
+        window.JRN.recorder(capture, {
+          target: paragraph, label: '🎙️ Gravar parágrafo ' + (i + 1), maxSec: 60, maxBytes: 2 * 1024 * 1024,
+          onBusy: busy => { if (busy) result.textContent = ''; },
+          onDone: recording => {
+            result.textContent = '';
+            if (!recording.blob) return;
+            window.JRN.savePractice(result, it.id, recording, () => {
+              att[i] = (att[i] || 0) + 1;
+              if (recording.acc != null) {
+                st.said[i] = Math.max(st.said[i] || 0, recording.acc);
+                save();
+              }
+              next.disabled = !okAll();
+            });
+          },
+        });
+      });
       next.onclick = () => go(4); body.append(el('div', { class: 'actions' }, next));
     }
     function s4() {
@@ -201,16 +208,24 @@
       const out = el('div', { 'aria-live': 'polite' }); let clozeScore = null;
       const chk = el('button', { class: 'primary', type: 'button', text: 'Corrigir lacunas', en: 'Check gaps', onclick: () => { let ok = 0; blanks.forEach(b => { const right = A().norm(b.inp.value) === b.clean; b.inp.className = 'gap ' + (right ? 'okg' : 'badg'); if (right) ok++; else b.inp.title = 'Resposta: ' + b.clean; }); clozeScore = blanks.length ? ok / blanks.length : 1; out.textContent = ''; out.append(el('p', { class: 'sk-score ' + (clozeScore >= 0.7 ? 'ok' : 'bad'), text: 'Você acertou ' + ok + ' de ' + blanks.length + ' (' + pct(clozeScore) + '). As erradas mostram a resposta ao passar o mouse; veja: ' + blanks.filter(b => A().norm(b.inp.value) !== b.clean).map(b => b.clean).join(', ') })); } });
       body.append(el('div', { class: 'actions' }, chk), out, el('h3', { class: 'sk-h3', text: 'Agora leia o texto completo', en: 'Now read the whole text' }), el('p', { class: 'mini', text: 'Leia em voz alta e veja sua pronúncia na hora.', en: 'Read aloud and see your pronunciation score right away.' }));
-      const pout = el('div', { 'aria-live': 'polite' }), rb = el('button', { class: 'primary', type: 'button', text: '🎙️ Read the whole text' }); let on = false, rec = null, sr = null, text = '';
-      rb.onclick = async () => { if (on) { on = false; rb.textContent = '🎙️ Read the whole text'; if (sr) sr.stop(); return; } pout.textContent = ''; text = ''; rec = await recStart(); on = true; rb.textContent = '⏹️ Stop';
-        sr = hear(A().accent().lang, t => { text = t; }, async err => { on = false; rb.textContent = '🎙️ Read the whole text'; const blob = rec ? await rec.stop() : null; if (!text) { pout.append(el('p', { class: 'note warn', text: err ? srMsg(err) : 'Não consegui ouvir sua voz. Tente de novo.' }));
-          if (srSoft(err) && blob) { pout.append(el('audio', { controls: '', src: URL.createObjectURL(blob) })); try { await A().skillRec(it.id, blob, 0, ''); } catch (e) { /* ok */ } const okc = (clozeScore || 0) >= 0.7; pout.append(el('div', { class: 'card lore' }, el('b', { text: '👤 Seu instrutor Lorekeeper vai ouvir esta gravação e dar o feedback' }), calLink())); H().finish(clozeScore || 0, okc, {}); pout.append(okc ? H().nextBtn() : el('p', { class: 'note warn', text: 'Acerte 70% das lacunas para concluir.' })); } return; }
-          const r = score(st.en.replace(/\n+/g, ' '), text), pass = (clozeScore == null ? 0 : clozeScore) >= 0.7 && r.acc >= 0.6;
-          pout.append(strip(r), el('p', { class: 'sk-score ' + (r.acc >= 0.6 ? 'ok' : 'bad'), text: 'Pronúncia: ' + pct(r.acc) + '. Feedback na hora, sem esperar.' }));
-          if (blob) { pout.append(el('audio', { controls: '', src: URL.createObjectURL(blob) })); try { await A().skillRec(it.id, blob, r.acc, text); } catch (e) { /* ok */ } }
-          pout.append(el('div', { class: 'card lore' }, el('b', { text: '👤 Seu instrutor Lorekeeper vai dar o feedback completo' }), el('p', { text: 'Na conversa agendada de 15 minutos, o Lorekeeper revê seu texto e sua pronúncia com você.' }), calLink()));
-          H().finish(((clozeScore || 0) + r.acc) / 2, pass, {}); if (!pass) pout.append(el('p', { class: 'note warn', text: 'Para concluir: acerte 70% das lacunas e chegue a 60% na leitura. Corrija as lacunas e tente de novo.' })); else pout.append(H().nextBtn()); }, true); };
-      body.append(rb, pout);
+      const capture = el('div'), result = el('div', { 'aria-live': 'polite' });
+      body.append(capture, result);
+      window.JRN.recorder(capture, {
+        target: st.en, label: '🎙️ Gravar o texto completo', maxSec: 90, maxBytes: 2 * 1024 * 1024,
+        onBusy: busy => { if (busy) result.textContent = ''; },
+        onDone: recording => {
+          result.textContent = '';
+          if (!recording.blob) return;
+          window.JRN.savePractice(result, it.id, recording, () => {
+            const gaps = clozeScore || 0;
+            const pass = gaps >= 0.7 && (recording.acc == null || recording.acc >= 0.6);
+            const grade = recording.acc == null ? gaps : (gaps + recording.acc) / 2;
+            result.append(el('p', { class: 'mini', text: 'Para receber análise individual, agende a conversa com seu instrutor.' }), calLink());
+            H().finish(grade, pass, {});
+            result.append(pass ? H().nextBtn() : el('p', { class: 'note warn', text: 'Para concluir: acerte 70% das lacunas e, quando houver nota de pronúncia, chegue a 60% na leitura.' }));
+          });
+        },
+      });
     }
     show(Math.min(st.step, 4));
   }

@@ -8,7 +8,7 @@
   const stopMedia = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } active.forEach(f => { try { f(); } catch (e) { /* ok */ } }); active = []; };
   const nw = s => (String(s).trim().match(/[A-Za-z'’]+/g) || []).length;
   const say = (t, r) => A().speak(t, r || A().P().prefs.speed);
-  const AUD = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'], VID = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+  const VID = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
   const mt = list => list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
   const ext = m => m.includes('mp4') ? (m.startsWith('video') ? 'mp4' : 'm4a') : 'webm';
 
@@ -22,31 +22,111 @@
       if (done || !blob) return; done = true;
       const U = A().norm(text).split(' ').filter(Boolean), T = A().norm(o.target).split(' ').filter(Boolean);
       out.textContent = '';
-      if (!SR || !text) { out.append(el('p', { class: 'note', text: SR ? 'Não consegui entender o áudio. Tente de novo, falando mais perto do microfone.' : 'Este navegador não avalia a pronúncia sozinho. Seu instrutor ouve a gravação.' }), el('audio', { controls: '', src: URL.createObjectURL(blob) })); o.onDone({ blob, text: '', acc: null, manual: !SR }); return; }
+      if (!SR || !text) { out.append(el('p', { class: 'note', text: SR ? 'Não consegui entender o áudio. Tente de novo, falando mais perto do microfone.' : 'Este navegador não avalia a pronúncia sozinho. Você pode ouvir a gravação abaixo.' }), preview()); o.onDone({ blob, text: '', acc: null, manual: !SR }); return; }
       const r = A().align(T, U), strip = el('div', { class: 'strip' }); r.ops.forEach(p => strip.append(el('span', { class: 'w ' + p.k, text: p.k === 'extra' ? p.u : p.t })));
-      out.append(el('p', { class: 'mini', text: 'Entendi: “' + text.slice(0, 220) + (text.length > 220 ? '…' : '') + '”' }), strip, el('audio', { controls: '', src: URL.createObjectURL(blob) }));
+      out.append(el('p', { class: 'mini', text: 'Entendi: “' + text.slice(0, 220) + (text.length > 220 ? '…' : '') + '”' }), strip, preview());
       o.onDone({ blob, text, acc: r.acc });
     };
     const stopAll = () => { on = false; btn.textContent = o.label || '🎙️ Gravar'; clearTimeout(tm); if (sr) { try { sr.stop(); } catch (e) { /* ok */ } } if (mr && mr.state !== 'inactive') mr.stop(); else if (blob) finishRec(); };
+    let capture = null, cancelled = false;
+    const release = () => { capture?.getTracks().forEach(track => track.stop()); capture = null; };
+    function failed(error, canSkip = false) {
+      on = false;
+      clearTimeout(tm);
+      release();
+      if (sr) { try { sr.abort(); } catch (e) { /* already stopped */ } }
+      btn.disabled = false;
+      btn.textContent = o.label || '🎙️ Gravar';
+      o.onBusy?.(false);
+      const message = canSkip ? 'Não consegui gravar. Verifique o microfone ou tente outro navegador.' :
+        'Não consegui concluir a gravação. Tente novamente.';
+      out.replaceChildren(el('p', { class: 'note warn', text: message }));
+      if (canSkip) out.append(el('button', { class: 'ghost', type: 'button', text: 'Continuar sem gravar', onclick: () => {
+        out.textContent = 'Você escolheu continuar sem gravação.';
+        o.onDone({ blob: null, text: '', acc: null, manual: true, noMic: true });
+      } }));
+      window.EAAudio.log('capture', error, blob);
+    }
     btn.onclick = async () => {
-      if (on) { stopAll(); return; }
+      if (on) { btn.disabled = true; stopAll(); return; }
+      btn.disabled = true;
+      o.onBusy?.(true);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
       out.textContent = ''; blob = null; chunks = []; text = ''; done = false;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const m = mt(AUD); mr = new MediaRecorder(stream, m ? { mimeType: m } : undefined);
-        mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-        mr.onstop = () => { blob = new Blob(chunks, { type: mr.mimeType || m || 'audio/webm' }); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } setTimeout(finishRec, SR ? 350 : 0); };
+        capture = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (cancelled) { release(); return; }
+        mr = window.EAAudio.open(capture);
+        let errored = false;
+        mr.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+        mr.onerror = e => { errored = true; if (!cancelled) failed(e.error); };
+        mr.onstop = () => {
+          release();
+          clearTimeout(tm);
+          if (cancelled || errored) return;
+          on = false;
+          if (sr) { try { sr.stop(); } catch (e) { /* already stopped */ } }
+          btn.disabled = true;
+          try {
+            blob = window.EAAudio.finish(chunks, mr);
+            window.EAAudio.describe(blob, o.maxBytes || 40 * 1024 * 1024);
+          } catch (error) {
+            failed(error);
+            out.firstChild.textContent = error.message;
+            return;
+          }
+          setTimeout(() => {
+            if (cancelled) return;
+            btn.disabled = false;
+            btn.textContent = o.label || '🎙️ Gravar';
+            finishRec();
+            o.onBusy?.(false);
+          }, SR ? 350 : 0);
+        };
         mr.start();
-      } catch (e) {
-        out.textContent = '';
-        out.append(el('p', { class: 'note warn', text: 'Não consegui usar o microfone. Libere a permissão do navegador (ícone de cadeado na barra de endereço) e tente de novo.' }),
-          el('button', { class: 'ghost', type: 'button', text: 'Não consigo gravar: continuar sem gravar', onclick: () => { out.textContent = ''; out.append(el('p', { class: 'note', text: 'Certo, seguimos sem gravação.' })); o.onDone({ blob: null, text: '', acc: null, manual: true, noMic: true }); } }));
-        if (window.OBS) window.OBS.log('audio_error', 'microfone indisponível', 'recorder');
+      } catch (error) {
+        if (!cancelled) failed(error, true);
         return;
       }
-      if (SR) { sr = new SR(); sr.lang = A().accent().lang; sr.continuous = true; sr.interimResults = false; sr.onresult = e => { text = [...e.results].map(r => r[0].transcript).join(' ').trim(); }; sr.onerror = () => { }; sr.onend = () => { if (on) { try { sr.start(); } catch (x) { /* ok */ } } }; try { sr.start(); } catch (e) { /* ok */ } }
-      on = true; btn.textContent = '⏹ Parar'; tm = setTimeout(stopAll, (o.maxSec || 150) * 1000);
+      if (SR) { try { sr = new SR(); sr.lang = A().accent().lang; sr.continuous = true; sr.interimResults = false; sr.onresult = e => { text = [...e.results].map(r => r[0].transcript).join(' ').trim(); }; sr.onend = () => { if (on) { try { sr.start(); } catch (e) { /* optional */ } } }; sr.start(); } catch (e) { /* optional */ } }
+      on = true; btn.disabled = false; btn.textContent = '⏹ Parar';
+      tm = setTimeout(stopAll, (o.maxSec || 150) * 1000);
     };
-    active.push(() => { on = false; clearTimeout(tm); if (sr) { try { sr.abort(); } catch (e) { /* ok */ } } });
+    let previewUrl;
+    function preview() {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(blob);
+      return el('audio', { controls: '', src: previewUrl });
+    }
+    active.push(() => {
+      cancelled = true; on = false; clearTimeout(tm);
+      if (mr && mr.state !== 'inactive') mr.stop();
+      release();
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (sr) { try { sr.abort(); } catch (e) { /* already stopped */ } }
+    });
+  }
+
+  function savePractice(host, itemId, recording, onSaved) {
+    const status = el('p', { class: 'note', 'aria-live': 'polite' });
+    const button = el('button', { class: 'primary small', type: 'button', text: 'Salvar gravação', onclick: async () => {
+      button.disabled = true;
+      status.textContent = 'Salvando…';
+      let where;
+      try {
+        where = await A().skillRec(itemId, recording.blob, recording.acc, recording.text);
+      } catch (error) {
+        window.EAAudio.log('save_recording', error, recording.blob);
+        status.textContent = 'Não foi possível salvar. Confira a conexão e tente novamente.';
+        button.textContent = 'Tentar salvar novamente';
+        button.disabled = false;
+        return;
+      }
+      status.textContent = where === 'local' ? 'Gravação salva neste aparelho.' : 'Gravação salva. Veja em Gravações.';
+      onSaved?.(where);
+    } });
+    host.append(button, status);
   }
 
   /* ---------- Ouça, entenda e fale ---------- */
@@ -83,11 +163,11 @@
     function speakPart() {
       if (rbox.childElementCount) return;
       rbox.append(el('p', { class: 'sk-q', text: '3. Agora você: leia o texto em voz alta e grave.' }), el('p', { class: 'mini', text: 'Meta de pronúncia: ' + pct(NEED[it.level] || 0.7) + '. Fale no seu ritmo.' }));
-      recorder(rbox, { target: it.en, maxSec: 180, label: '🎙️ Gravar leitura', onDone: r => {
+      recorder(rbox, { target: it.en, maxSec: 180, maxBytes: 2 * 1024 * 1024, label: '🎙️ Gravar leitura', onDone: r => {
         const pass = r.manual || r.acc == null ? false : r.acc >= (NEED[it.level] || 0.7), msg = el('div');
         if (r.acc != null) msg.append(el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + (pass ? '. Atividade concluída.' : '. Ouça o modelo e tente de novo.') }));
         const row = el('div', { class: 'actions' });
-        if (r.blob) { const sv = el('button', { class: 'primary', type: 'button', text: 'Enviar', onclick: async () => { sv.disabled = true; try { await A().skillRec(it.id, r.blob, r.acc, r.text); sv.textContent = 'Enviada ✓'; if (r.acc != null && pass) H().finish(r.acc, true, {}); H().goNext(); } catch (x) { sv.disabled = false; sv.textContent = 'Não foi possível enviar'; } } }); row.append(sv); }
+        if (r.blob) savePractice(row, it.id, r);
         if (r.manual) row.append(el('button', { class: 'primary', type: 'button', text: 'Soou parecido com o modelo', onclick: () => { H().finish(0.8, true, { self: 1 }); row.append(H().nextBtn()); } }));
         if (pass) { H().finish(r.acc, true, {}); row.append(H().nextBtn()); }
         msg.append(row); rbox.querySelectorAll('.echo-res').forEach(n => n.remove()); msg.classList.add('echo-res'); rbox.append(msg);
@@ -131,16 +211,17 @@
     const key = 'eaub-guide-' + A().uid() + '-' + it.id; let st = { step: 1, draft: '', improved: '' };
     try { const r = JSON.parse(localStorage.getItem(key) || 'null'); if (r) st = Object.assign(st, r); } catch (e) { /* ok */ }
     const save = () => { try { localStorage.setItem(key, JSON.stringify({ step: st.step, draft: st.draft, improved: st.improved })); } catch (e) { /* ok */ } };
-    let sub = null, audio = null, video = null;
+    let sub = null, audio = null, video = null, pending = null, sending = false;
+    if (st.step === 5) { st.step = 4; save(); }
     const stepsBar = el('div', { class: 'gsteps', role: 'list' }), body = el('div', { class: 'gbody' }), fbBox = el('div');
     area.append(el('p', { class: 'mini', text: it.task }), fbBox, stepsBar, body);
     const NAMES = ['Escreva', 'Melhore', 'Ouça', 'Fale', 'Envie', 'Vídeo'];
-    const go = n => { stopMedia(); st.step = n; save(); paint(); };
+    const go = n => { if (sending) return; stopMedia(); st.step = n === 5 && !audio ? 4 : n; save(); paint(); };
     const paint = () => {
       stepsBar.textContent = ''; NAMES.forEach((n, i) => stepsBar.append(el('button', { type: 'button', role: 'listitem', class: 'gs' + (st.step === i + 1 ? ' cur' : '') + (st.step > i + 1 ? ' done' : ''), disabled: (i + 1 > 2 && !st.improved) ? '' : undefined, text: (i + 1) + '. ' + n, onclick: () => go(i + 1) })));
       body.textContent = ''; [null, s1, s2, s3, s4, s5, s6][st.step]();
     };
-    (async () => { try { const r = await A().from('submissions').select('*').eq('item_id', it.id).maybeSingle(); if (r.data) { sub = r.data; if (!st.draft && sub.draft) st.draft = sub.draft; if (!st.improved && sub.improved) st.improved = sub.improved; fb(); paint(); } } catch (e) { /* ok */ } })();
+    (async () => { try { const r = await A().from('submissions').select('*').eq('item_id', it.id).maybeSingle(); if (r.data && !sending && !sub) { sub = r.data; if (!st.draft && sub.draft) st.draft = sub.draft; if (!st.improved && sub.improved) st.improved = sub.improved; fb(); if (st.step < 4) paint(); } } catch (e) { /* ok */ } })();
     function fb() {
       fbBox.textContent = ''; if (!sub) return;
       const lab = { draft: 'Rascunho salvo', sent: 'Enviado ao instrutor, aguardando avaliação', reviewed: 'O instrutor avaliou' }[sub.status];
@@ -189,21 +270,38 @@
     function s4() {
       body.append(el('p', { class: 'sk-read', text: st.improved }), el('p', { class: 'mini', text: 'Leia em voz alta, no seu ritmo. Se errar, grave de novo.' }));
       const nx = el('div');
-      recorder(body, { target: st.improved, label: '🎙️ Gravar minha fala', maxSec: 180, onDone: r => { audio = r; nx.textContent = ''; if (r.acc != null) nx.append(el('p', { class: 'sk-score ' + (r.acc >= 0.6 ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + '. Seu instrutor ouve o áudio e dá o feedback.' })); nx.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Continuar →', onclick: () => go(5) }))); } });
+      recorder(body, { target: st.improved, label: '🎙️ Gravar minha fala', maxSec: 180, onBusy: busy => { if (busy) { audio = null; pending = null; nx.textContent = ''; } }, onDone: r => { audio = r; nx.textContent = ''; if (r.acc != null) nx.append(el('p', { class: 'sk-score ' + (r.acc >= 0.6 ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + '. Seu instrutor ouve o áudio e dá o feedback.' })); nx.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Continuar →', onclick: () => go(5) }))); } });
       body.append(nx);
     }
     /* 5 · enviar */
     function s5() {
-      const sendBtn = el('button', { class: 'primary', type: 'button', text: '📤 Enviar ao instrutor', onclick: async () => {
-        sendBtn.disabled = true; msg.textContent = 'Enviando…';
-        try {
-          let p = null, m = null; if (audio && audio.blob) { m = (audio.blob.type || 'audio/webm').split(';')[0]; p = A().uid() + '/' + Date.now() + '-' + it.id + '-fala.' + ext(m); const up = await A().storage().from('submissions').upload(p, audio.blob, { contentType: m }); if (up.error) throw up.error; }
-          const r = await A().rpc('save_submission', { p_item: it.id, p_draft: st.draft, p_improved: st.improved, p_audio: p, p_audio_mime: m, p_score: audio && audio.acc != null ? Math.round(audio.acc * 1000) / 1000 : null, p_video: null, p_video_mime: null, p_send: true });
-          if (r.error) throw r.error; sub = r.data; fb(); msg.textContent = '✓ Enviado! Seu instrutor vai ouvir e escrever o feedback. Ele aparece aqui no topo.';
-          H().finish(1, true, { sent: 1 }); body.append(el('div', { class: 'actions' }, (window.APP_CONFIG && window.APP_CONFIG.VIDEO === false) ? null : el('button', { class: 'primary', type: 'button', text: 'Gravar o vídeo final →', onclick: () => go(6) }), H().nextBtn()));
-        } catch (e) { sendBtn.disabled = false; msg.textContent = 'Não foi possível enviar: ' + (e.message || 'erro') + '. Tente de novo.'; }
-      } }), msg = el('p', { class: 'note', 'aria-live': 'polite' });
-      body.append(el('p', { class: 'sk-read', text: st.improved }), el('p', { class: 'mini', text: nw(st.improved) + ' palavras · ' + (audio && audio.blob ? 'áudio gravado' + (audio.acc != null ? ' (' + pct(audio.acc) + ')' : '') : 'sem áudio (volte e grave para o instrutor ouvir)') }), el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: '← Gravar de novo', onclick: () => go(4) }), sendBtn), msg);
+      const hasAudio = Boolean(audio?.blob);
+      const msg = el('p', { class: 'note', 'aria-live': 'polite' });
+      const sendBtn = el('button', { class: 'primary', type: 'button',
+        text: hasAudio ? '📤 Enviar áudio ao instrutor' : 'Enviar somente texto', onclick: async () => {
+          if (sending || !audio) return;
+          sending = true;
+          sendBtn.disabled = true;
+          msg.textContent = 'Enviando…';
+          try {
+            if (!pending || pending.draft !== st.draft || pending.improved !== st.improved) {
+              const send = window.EAAudio.submission(A(), it.id, audio, { draft: st.draft, improved: st.improved });
+              pending = { draft: st.draft, improved: st.improved, send };
+            }
+            sub = await pending.send();
+          } catch (error) {
+            sendBtn.disabled = false;
+            msg.textContent = 'Não foi possível confirmar o envio. Confira a sessão e a conexão e tente novamente.';
+            return;
+          } finally { sending = false; }
+          fb();
+          msg.textContent = hasAudio ? 'Áudio enviado ao instrutor.' : 'Texto enviado ao instrutor.';
+          H().finish(1, true, { sent: 1 });
+          body.append(el('div', { class: 'actions' }, (window.APP_CONFIG && window.APP_CONFIG.VIDEO === false) ? null : el('button', { class: 'primary', type: 'button', text: 'Gravar o vídeo final →', onclick: () => go(6) }), H().nextBtn()));
+        } });
+      body.append(el('p', { class: 'sk-read', text: st.improved }),
+        el('p', { class: 'mini', text: nw(st.improved) + ' palavras · ' + (hasAudio ? 'áudio gravado' : 'envio somente de texto') }),
+        el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: '← Gravar de novo', onclick: () => go(4) }), sendBtn), msg);
     }
     /* 6 · vídeo final */
     function s6() {
@@ -237,20 +335,35 @@
     const H = () => window.SKH, nwf = t => (t.match(/[A-Za-z']+/g) || []).length;
     const ta = el('textarea', { rows: 9, 'aria-label': 'Seu texto', placeholder: it.hint || 'Cole ou escreva aqui o texto que você quer que o instrutor corrija…' });
     const cnt = el('p', { class: 'mini' }), msg = el('p', { class: 'note', 'aria-live': 'polite' }), hist = el('div');
-    let audio = null; const need = it.min || 40;
+    let audio = null, pending = null, recording = false, sending = false; const need = it.min || 40;
     const upd = () => { cnt.textContent = nwf(ta.value) + ' palavras (mínimo ' + need + ')'; }; ta.oninput = upd; upd();
-    const rec = el('div'); recorder(rec, { target: ta.value || it.task, label: '🎙️ Gravar a leitura (opcional)', maxSec: 150, onDone: r => { audio = r; } });
+    const rec = el('div'); recorder(rec, { target: ta.value || it.task, label: '🎙️ Gravar a leitura (opcional)', maxSec: 150, onBusy: busy => {
+      recording = busy;
+      if (busy) { audio = null; pending = null; }
+      send.disabled = recording || sending;
+    }, onDone: r => { audio = r; } });
     const send = el('button', { class: 'primary', type: 'button', text: '📤 Enviar para correção (resposta em até 48 h)', onclick: async () => {
       if (!A().uid()) { window.NFX.loginModal(it.title); return; }
       if (nwf(ta.value) < need) { msg.textContent = 'Escreva pelo menos ' + need + ' palavras.'; return; }
-      send.disabled = true; msg.textContent = 'Enviando…';
+      if (recording || sending) return;
+      sending = true; send.disabled = true; ta.disabled = true; rec.querySelectorAll('button').forEach(button => { button.disabled = true; });
+      msg.textContent = 'Enviando…';
       try {
-        const id = it.id + '-' + Date.now().toString(36); let p = null, m = null;
-        if (audio && audio.blob) { m = (audio.blob.type || 'audio/webm').split(';')[0]; p = A().uid() + '/' + Date.now() + '-' + id + '-fala.' + ext(m); const up = await A().storage().from('submissions').upload(p, audio.blob, { contentType: m }); if (up.error) throw up.error; }
-        const r = await A().rpc('save_submission', { p_item: id, p_draft: ta.value, p_improved: null, p_audio: p, p_audio_mime: m, p_score: audio && audio.acc != null ? Math.round(audio.acc * 1000) / 1000 : null, p_video: null, p_video_mime: null, p_send: true });
-        if (r.error) throw r.error; ta.value = ''; audio = null; upd(); msg.textContent = '✓ Enviado! Seu instrutor responde em até 48 horas. O feedback aparece logo abaixo.'; H().finish(1, true, { sent: 1 }); load();
-      } catch (e) { msg.textContent = 'Não foi possível enviar: ' + (e.message || 'erro') + '. Tente de novo.'; }
-      send.disabled = false;
+        if (!pending || pending.draft !== ta.value) {
+          const deliver = window.EAAudio.submission(A(), it.id, audio, { draft: ta.value, improved: null }, true);
+          pending = { draft: ta.value, deliver };
+        }
+        await pending.deliver();
+      } catch (error) {
+        msg.textContent = 'Não foi possível confirmar o envio. Confira a sessão e a conexão e tente novamente.';
+        return;
+      } finally {
+        sending = false; send.disabled = false; ta.disabled = false;
+        rec.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      }
+      msg.textContent = (audio?.blob ? 'Texto e áudio enviados.' : 'Texto enviado.') + ' Seu instrutor responde em até 48 horas.';
+      ta.value = ''; audio = null; pending = null; rec.querySelector('audio')?.remove();
+      upd(); H().finish(1, true, { sent: 1 }); load();
     } });
     async function load() {
       hist.textContent = ''; const r = await A().from('submissions').select('item_id,draft,status,feedback,updated_at').like('item_id', it.id + '-%').order('updated_at', { ascending: false }).limit(10);
@@ -262,6 +375,6 @@
   }
 
   window.JRN = window.JRN || {}; window.JRN.kinds = Object.assign(window.JRN.kinds || {}, { guide, echo, fix });
-  window.JRN.recorder = recorder; window.JRN.stopMedia = stopMedia;
+  window.JRN.recorder = recorder; window.JRN.savePractice = savePractice; window.JRN.stopMedia = stopMedia;
   window.GUIDE = { stop: stopMedia };
 })();
