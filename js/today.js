@@ -57,6 +57,13 @@
     return false;
   }
 
+  const appTabs = document.querySelector('nav.tabs');
+  if (appTabs && window.ResizeObserver) {
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--app-tab-height', appTabs.offsetHeight + 'px');
+    }).observe(appTabs);
+  }
+
   /* ---------- tela ---------- */
   function render(root, opts) {
     ROOT = root; OPTS = opts || {}; TODAY.from = false; load();
@@ -101,10 +108,11 @@
   }
   function intro() {
     const c = el('div', { class: 'td-card' }, el('span', { class: 'td-tag', text: 'Plano de hoje' }), el('h2', { text: 'Sua rotina de 30 minutos' }),
-      el('p', { class: 'td-mut', text: 'Um passo por vez, sem pressa. Deixe o celular em outro cômodo e fale em voz alta. O que você errar ou guardar vai para o seu Recall.' }), el('p', { class: 'td-mut', text: 'Ritmo ' + rhythm() + ' de 5: os textos começam curtos e crescem aos poucos, conforme você evolui na plataforma.' }));
+      el('p', { class: 'td-mut', text: 'Pratique uma etapa de cada vez. O que você errar ou guardar vai para o Recall.' }));
     const ul = el('ul', { class: 'td-list' });
     STEPS.forEach((s, i) => ul.append(el('li', null, el('span', { class: 'td-dot', text: isDone(s) ? '✓' : String(i + 1) }), el('div', null, el('b', { text: s.n }), el('small', { text: s.sub })), el('span', { class: 'td-min', text: s.opt ? 'opcional · até ' + s.m + ' min' : s.m + ' min' }))));
-    c.append(ul);
+    c.append(el('details', { class: 'td-plan' }, el('summary', { text: 'Ver etapas e duração' }), ul,
+      el('p', { class: 'td-mut', text: 'Ritmo ' + rhythm() + ' de 5. Os textos crescem aos poucos, conforme você evolui.' })));
     if (!A().uid()) c.append(el('p', { class: 'td-mut', text: 'Você está como visitante: o progresso fica só neste aparelho. Entre para guardar o progresso, usar o Recall e marcar a conversa por telefone.' }), el('button', { class: 'ghost small', type: 'button', onclick: () => A().openLogin() }, 'Entrar'));
     return c;
   }

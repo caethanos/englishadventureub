@@ -195,6 +195,7 @@ test('opening a standalone guided activity leaves the embedded Today view', () =
     };
   }
   const rendered = [];
+  const scrolls = [];
   const root = element();
   const embedded = element();
   const track = { id: 'guided', title: 'Fala Guiada', kind: 'guide', items: [{ id: 'exercise', title: 'Exercise' }] };
@@ -205,6 +206,7 @@ test('opening a standalone guided activity leaves the embedded Today view', () =
       showView: view => assert.equal(view, 'skill'), renderSide() {},
     },
     JRN: { kinds: { guide: () => rendered.push(browser.SKH.embedded()) } },
+    scrollTo: (x, y) => scrolls.push([x, y]),
   };
   runInNewContext(readFileSync('js/skills.js', 'utf8'), {
     window: browser, document: { getElementById: () => root }, clearTimeout, clearInterval,
@@ -212,6 +214,7 @@ test('opening a standalone guided activity leaves the embedded Today view', () =
   assert.equal(browser.SKUI.embed(embedded, track.id, 'exercise', () => {}, () => {}), true);
   browser.SKUI.open(track.id);
   assert.deepEqual(rendered, [true, false]);
+  assert.deepEqual(scrolls, [[0, 0]]);
 });
 
 function recordingsBackend(commitBeforeError) {
