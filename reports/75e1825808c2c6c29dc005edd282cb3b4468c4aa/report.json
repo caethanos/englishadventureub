@@ -1,0 +1,103 @@
+{
+  "commit": "75e1825808c2c6c29dc005edd282cb3b4468c4aa",
+  "branch": "main",
+  "generated_at_utc": "2026-12-08T05:48:51+00:00",
+  "totals": {
+    "passed": 14,
+    "failed": 1,
+    "skipped": 0
+  },
+  "ok": false,
+  "tests": [
+    {
+      "name": "test_authenticated::test_login_and_progress_persist_in_database",
+      "status": "failed",
+      "seconds": 3.1,
+      "message": "AssertionError: falha no login do usuário de teste\nassert 'Invalid login credentials' is None"
+    },
+    {
+      "name": "test_site::test_load_and_guest_entry_without_critical_errors",
+      "status": "passed",
+      "seconds": 0.32,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_login_gate_options",
+      "status": "passed",
+      "seconds": 0.23,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_daily_flow_is_guided_and_gated",
+      "status": "passed",
+      "seconds": 1.23,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_step_order_flashcards_penultimate",
+      "status": "passed",
+      "seconds": 0.31,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_flashcards_session_completes",
+      "status": "passed",
+      "seconds": 1.37,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_pedagogical_feedback_on_wrong_and_right",
+      "status": "passed",
+      "seconds": 0.55,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_portuguese_is_on_demand",
+      "status": "passed",
+      "seconds": 0.35,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_audio_playback_is_invoked",
+      "status": "passed",
+      "seconds": 0.83,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_progress_persists_after_reload",
+      "status": "passed",
+      "seconds": 1.31,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
+      "status": "passed",
+      "seconds": 1.38,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
+      "status": "passed",
+      "seconds": 1.36,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[1280-800]",
+      "status": "passed",
+      "seconds": 1.38,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recovers_after_network_loss",
+      "status": "passed",
+      "seconds": 0.38,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_content_failure_does_not_blank_the_app",
+      "status": "passed",
+      "seconds": 2.16,
+      "message": ""
+    }
+  ]
+}
