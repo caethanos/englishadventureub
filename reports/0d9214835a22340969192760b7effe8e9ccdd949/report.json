@@ -1,0 +1,151 @@
+{
+  "commit": "0d9214835a22340969192760b7effe8e9ccdd949",
+  "branch": "main",
+  "generated_at_utc": "2026-12-08T06:32:24+00:00",
+  "totals": {
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ok": true,
+  "tests": [
+    {
+      "name": "test_authenticated::test_login_and_progress_persist_in_database",
+      "status": "passed",
+      "seconds": 3.44,
+      "message": ""
+    },
+    {
+      "name": "test_authenticated::test_level_challenge_speaking_part_works",
+      "status": "passed",
+      "seconds": 7.71,
+      "message": ""
+    },
+    {
+      "name": "test_explorer::test_static_content_audit",
+      "status": "passed",
+      "seconds": 0.01,
+      "message": ""
+    },
+    {
+      "name": "test_explorer::test_guest_sweep",
+      "status": "passed",
+      "seconds": 34.81,
+      "message": ""
+    },
+    {
+      "name": "test_explorer::test_premium_sweep",
+      "status": "passed",
+      "seconds": 46.61,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_load_and_guest_entry_without_critical_errors",
+      "status": "passed",
+      "seconds": 0.28,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_login_gate_options",
+      "status": "passed",
+      "seconds": 0.24,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_daily_flow_is_guided_and_gated",
+      "status": "passed",
+      "seconds": 1.23,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_step_order_flashcards_penultimate",
+      "status": "passed",
+      "seconds": 0.26,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_flashcards_session_completes",
+      "status": "passed",
+      "seconds": 1.33,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_pedagogical_feedback_on_wrong_and_right",
+      "status": "passed",
+      "seconds": 0.53,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_portuguese_is_on_demand",
+      "status": "passed",
+      "seconds": 0.33,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_audio_playback_is_invoked",
+      "status": "passed",
+      "seconds": 0.85,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_progress_persists_after_reload",
+      "status": "passed",
+      "seconds": 1.26,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
+      "status": "passed",
+      "seconds": 1.36,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
+      "status": "passed",
+      "seconds": 1.38,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[1280-800]",
+      "status": "passed",
+      "seconds": 1.35,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recovers_after_network_loss",
+      "status": "passed",
+      "seconds": 0.35,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_content_failure_does_not_blank_the_app",
+      "status": "passed",
+      "seconds": 1.64,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_report_problem_opens_validates_and_sends",
+      "status": "passed",
+      "seconds": 2.19,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recorder_without_microphone_offers_a_way_forward",
+      "status": "passed",
+      "seconds": 0.44,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recorder_scores_speech_with_fake_microphone",
+      "status": "passed",
+      "seconds": 1.67,
+      "message": ""
+    }
+  ],
+  "findings_summary": {
+    "erro": 0,
+    "confuso": 0,
+    "melhoria": 1,
+    "info": 5
+  }
+}
