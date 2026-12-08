@@ -19,6 +19,8 @@ def login(page, base_url):
 def test_login_and_progress_persist_in_database(browser, base_url):
     ctx, page = make_page(browser, base_url)
     login(page, base_url)
+    page.wait_for_selector('#v-home:not([hidden]), #v-onb:not([hidden])', state='attached')  # o app escolhe a tela inicial depois de carregar o perfil
+    page.wait_for_timeout(1500)
     page.evaluate("EAUB.showView('home')")
     page.wait_for_selector('.td-date')
     ok = page.evaluate("""async () => { const r = await EAUB.rpc('log_activity', { p_kind: 'other', p_ref: 'e2e', p_score: 1, p_seconds: 1, p_data: { e2e: true } }); return !r.error }""")
