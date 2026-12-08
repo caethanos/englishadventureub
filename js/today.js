@@ -64,7 +64,11 @@
     ensureBack(); draw();
   }
   function go(i) { S.step = Math.max(0, Math.min(LAST, i)); save(); draw(); window.scrollTo(0, 0); }
+  // início de cada etapa (uma vez por dia): mede quanto o aluno demora para começar
+  const T0 = Date.now();
+  function markStart() { try { const k = STEPS[S.step] && STEPS[S.step].k; S.started = S.started || {}; if (!k || S.started[k]) return; S.started[k] = 1; save(); window.RECALL && window.RECALL.log('today-' + k, 'start', null, null, { wait_s: Math.round((Date.now() - T0) / 1000) }); } catch (e) { /* segue */ } }
   function draw() {
+    markStart();
     const root = ROOT; root.textContent = ''; window.SKUI.unembed();
     const ds = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     const recBtn = el('button', { class: 'td-pill', type: 'button', onclick: openRecall }, '🧠 Recall');
