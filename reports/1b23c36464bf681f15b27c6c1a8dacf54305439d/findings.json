@@ -1,0 +1,68 @@
+{
+  "findings": [
+    {
+      "sev": "erro",
+      "area": "acesso",
+      "title": "Conta premium não vê trilhas B2–C2",
+      "detail": ""
+    },
+    {
+      "sev": "confuso",
+      "area": "links",
+      "title": "Link sem https",
+      "detail": "home.js: http://www.w3.org/2000/svg"
+    },
+    {
+      "sev": "melhoria",
+      "area": "conteúdo",
+      "title": "“Escuta”: falas sem tradução para o botão “Mostrar em português” em 9 atividades (52 falas)",
+      "detail": "ex.: k-listen/s-listen-b2-1, k-listen/s-listen-b2-2, k-listen/s-listen-b2-3"
+    },
+    {
+      "sev": "melhoria",
+      "area": "áudio",
+      "title": "Nenhum áudio gravado publicado: todo o som depende da voz do navegador/aparelho",
+      "detail": "audio/voz/manifest.json sem clips. Qualidade e sotaque variam por aparelho; alguns celulares não têm voz em inglês instalada."
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Fala Guiada” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Correção pontual” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Roleplay” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Fala Comigo!” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "Desafio pede login ao visitante (esperado)",
+      "detail": ""
+    }
+  ],
+  "stats": {
+    "atividades": 340,
+    "perguntas": 316,
+    "frases": 552,
+    "links_na_tela": 0,
+    "visitante_abertas": 41,
+    "visitante_puladas": 11,
+    "premium_abertas": 66,
+    "premium_puladas": 0
+  }
+}
