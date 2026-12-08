@@ -38,17 +38,24 @@
 
 <div class="app" id="app" hidden>
   <header class="top">
-    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open all tracks"><span aria-hidden="true">☰</span> <span class="mb-t">Tracks</span></button>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir trilhas"><span aria-hidden="true">☰</span> <span class="mb-t">Trilhas</span></button>
     <div class="brand">English <span>Adventure</span> UB</div>
     <nav class="tabs" role="tablist" aria-label="Seções">
-      <button role="tab" aria-selected="true" data-v="home" data-en="🏠 Home">🏠 Início</button>
-      <button role="tab" aria-selected="false" data-v="study" data-en="📖 Study">📖 Estudar</button>
-      <button role="tab" aria-selected="false" data-v="place" id="tab-place" data-en="🚀 Challenge">🚀 Desafio</button>
-      <button role="tab" aria-selected="false" data-v="prog" data-en="⭐ My progress">⭐ Minha evolução</button>
-      <button role="tab" aria-selected="false" data-v="recs" data-en="🎙️ Recordings">🎙️ Gravações</button>
-      <button role="tab" aria-selected="false" data-v="teach" id="tab-teach" data-en="👩‍🏫 Teacher panel" hidden>👩‍🏫 Painel do professor</button>
+      <button role="tab" aria-selected="true" data-v="home"><span class="tab-icon" aria-hidden="true">🏠</span>Início</button>
+      <button role="tab" aria-selected="false" data-v="study"><span class="tab-icon" aria-hidden="true">📖</span>Estudar</button>
+      <button role="tab" aria-selected="false" data-v="place" id="tab-place"><span class="tab-icon" aria-hidden="true">🚀</span>Desafio</button>
+      <button role="tab" aria-selected="false" data-v="prog"><span class="tab-icon" aria-hidden="true">⭐</span>Progresso</button>
+      <button role="tab" aria-selected="false" data-v="recs"><span class="tab-icon" aria-hidden="true">🎙️</span>Gravações</button>
+      <button role="tab" aria-selected="false" data-v="teach" id="tab-teach" hidden><span class="tab-icon" aria-hidden="true">👩‍🏫</span>Instrutor</button>
     </nav>
-    <div class="tools" role="group" aria-label="Leitura"><button id="fs-minus" type="button" aria-label="Diminuir letras">A−</button><button id="fs-plus" type="button" aria-label="Aumentar letras">A+</button><button id="theme" type="button" aria-label="Trocar entre tema claro e escuro">☀️/🌙</button></div>
+    <details class="reading-settings">
+      <summary>Ajustes</summary>
+      <div class="tools" role="group" aria-label="Leitura">
+        <button id="fs-minus" type="button" aria-label="Diminuir letras">A−</button>
+        <button id="fs-plus" type="button" aria-label="Aumentar letras">A+</button>
+        <button id="theme" type="button" aria-label="Trocar entre tema claro e escuro">☀️/🌙</button>
+      </div>
+    </details>
     <div class="who">
       <div class="sync local" id="sync" role="status"><i></i><span>Visitante</span></div>
       <img id="avatar" class="avatar" alt="" hidden width="32" height="32" referrerpolicy="no-referrer">
@@ -62,7 +69,7 @@
     <!-- TRILHAS À ESQUERDA -->
     <aside class="side" aria-label="Trilhas">
       <details class="side-fold" open>
-        <summary data-en="My tracks">Minhas trilhas</summary>
+        <summary>Minhas trilhas</summary>
         <section class="general" id="general" aria-label="Trilha geral"></section>
         <div id="tracklist"></div>
       </details>
