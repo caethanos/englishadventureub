@@ -532,3 +532,44 @@ select{max-width:100%}
 .rp-fab:hover,.rp-fab:focus-visible{opacity:1}
 .rp-bg textarea{width:100%;margin:10px 0;box-sizing:border-box}
 @media (max-width:560px){.rp-fab span{display:none}.rp-fab{padding:8px 10px;bottom:76px}}
+
+/* Biblioteca compacta: atalhos de habilidades e trilhas agrupadas por nível. */
+.library{display:grid;gap:8px;margin:14px 0}
+.library-heading{font:800 1rem/1.3 var(--head);margin:0}
+.library .tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%, 150px),1fr));gap:6px;margin:0}
+.library .tile{min-height:44px;min-width:0;padding:6px 8px 8px}
+.library .t-t{font-size:.8rem;line-height:1.2;-webkit-line-clamp:unset}
+.library-levels{display:grid;gap:4px;margin-top:6px}
+.library-level>summary,.td-plan>summary{min-height:44px;align-content:center;padding:6px 10px;cursor:pointer;font-weight:700}
+.library-level>summary{border-bottom:1px solid var(--line)}
+.library-level>summary:focus-visible,.td-plan>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.library-count,.library-access{margin-inline-start:10px;font-size:.82rem;color:var(--mute);font-weight:500}
+.library-level[open]>.tiles{padding:6px 0 8px}
+.library-progress,.library-plan{margin-top:4px}
+.td-plan .td-list{padding:0 8px}
+.td-plan .td-list li{padding:7px 0}
+
+@media(max-width:760px){
+  html{scroll-padding-bottom:calc(var(--app-tab-height, 66px) + 8px)}
+  html:has(#v-home:not([hidden]) .today .td-nav){scroll-padding-bottom:calc(var(--app-tab-height, 66px) + 70px)}
+  .app{padding:10px 12px calc(var(--app-tab-height, 66px) + 8px)}
+  header.top{gap:6px 10px;padding-bottom:8px}
+  .layout{margin-top:10px}
+  .td-steps{margin:8px 0 2px}
+  .td-meta{margin-bottom:8px}
+  .td-date{font-size:1.2rem}
+  .td-card,#sk-root{padding:12px}
+  .td-act .flags,#sk-root .flags{gap:4px;margin-block:4px}
+  .td-act .flags button,#sk-root .flags button{min-height:44px;padding:4px 7px}
+  #sk-root .act-sel{margin:6px 0 8px}
+  #sk-root .sk-shortcuts{display:none}
+  .gsteps{gap:4px;margin:6px 0}
+  .gsteps .gs{min-height:44px;padding:4px 8px}
+  .td-nav{bottom:var(--app-tab-height, 66px);padding:4px 12px;background:var(--ink)}
+  .today{padding-bottom:62px}
+  .td-back{bottom:calc(var(--app-tab-height, 66px) + 5px)}
+  .today .td-nav button{min-height:44px}
+}
+@media(max-width:560px){
+  body:has(#v-home:not([hidden]) .today .td-nav) .rp-fab{bottom:calc(var(--app-tab-height, 66px) + 58px)}
+}

@@ -54,7 +54,7 @@
     if (!A().itemOpen(it)) { if (!A().uid()) window.NFX.loginModal('Level ' + it.level); else window.NFX.levelModal(it.level); return; }
     EMB = null;
     cur = { track: t, item: it };
-    A().showView('skill'); render(); A().renderSide();
+    A().showView('skill'); render(); A().renderSide(); window.scrollTo(0, 0);
   }
   function render() {
     if (EMB) { embedRender(); return; }
@@ -65,7 +65,7 @@
     if (t.items.length > 1) { const sel = el('select', { class: 'act-sel', 'aria-label': 'Choose activity / Escolher atividade' }, t.items.map(x => el('option', { value: x.id, text: (A().itemOpen(x) ? '' : '🔒 ') + (prog(x.id).done ? '✓ ' : '') + (x.title || x.sit || x.id) }))); sel.value = it.id; sel.onchange = () => open(t.id, sel.value); root.append(sel); }
     if (window.NEURO) window.NEURO.intro(root, t);
     if (t.soon) root.append(el('p', { class: 'note', text: t.soon }));
-    const steps = el('div', { class: 'steps', role: 'group', 'aria-label': 'Atividades' });
+    const steps = el('div', { class: 'steps sk-shortcuts', role: 'group', 'aria-label': 'Atividades' });
     if (t.items.length <= 40) t.items.forEach((x, i) => steps.append(el('button', { type: 'button', class: 'step' + (x === it ? ' cur' : '') + (prog(x.id).done ? ' done' : ''), text: String(i + 1), title: x.title || x.sit || '', onclick: () => open(t.id, x.id) })));
     else root.append(el('div', { class: 'mini', text: prog(it.id).done ? 'Baralho concluído' : 'Baralho em andamento', en: prog(it.id).done ? 'Deck complete' : 'Deck in progress' }));
     if (t.items.length <= 40) steps.querySelectorAll('.step').forEach((b, i) => { if (!A().itemOpen(t.items[i])) b.disabled = true; });

@@ -50,8 +50,12 @@
     if (o.frac != null && !o.locked) { const m = el('span', { class: 't-bar' }, el('i')); m.firstChild.style.width = Math.round(o.frac * 100) + '%'; b.append(m); }
     return b;
   }
-  function group(label, ptt, badge, tiles) {
-    return el('div', { class: 'ngroup' }, el('div', { class: 'ng-h' }, el('b', { class: 'ng-l', text: label }), el('small', { class: 'pt', text: ptt }), badge ? el('span', { class: 'ng-b', text: '🔒 ' + badge }) : null), el('div', { class: 'tiles' }, tiles));
+  function levelGroup(level, locked, tiles) {
+    return el('details', { class: 'library-level', name: 'library-level' },
+      el('summary', null, el('strong', { text: 'Nível ' + level }),
+        el('span', { class: 'library-count', text: tiles.length + (tiles.length === 1 ? ' trilha' : ' trilhas') }),
+        locked ? el('span', { class: 'library-access', text: '🔒 Premium' }) : null),
+      el('div', { class: 'tiles' }, tiles));
   }
   function row(en, ptt, cards, id) {
     const r = el('section', { class: 'nrow', 'aria-label': en });
@@ -88,7 +92,13 @@
   function todo() {
     const list = [], P = A().P(), g = isGuest(), c = window.JRN.course();
     if (!P.prefs.onb) list.push({ icon: '🧭', title: 'Build your plan', sub: 'Monte seu plano · 3 perguntas', chip: 'Start here', hue: 'geral', required: true, onclick: () => A().showView('onb') });
-    if (!g && !A().acct.contactDone && P.prefs.onb) list.push({ icon: '📇', title: 'Save your contact', sub: 'Salve seu contato para o instrutor', chip: 'Required', hue: 'pro', required: true, onclick: () => document.querySelector('.contact') && document.querySelector('.contact').scrollIntoView({ behavior: 'smooth' }) });
+    if (!g && !A().acct.contactDone && P.prefs.onb) list.push({ icon: '📇', title: 'Save your contact', sub: 'Salve seu contato para o instrutor', chip: 'Required', hue: 'pro', required: true, onclick: () => {
+      const contact = document.querySelector('.contact');
+      if (!contact) return;
+      const plan = contact.closest('details.library-plan');
+      if (plan) plan.open = true;
+      contact.scrollIntoView({ block: 'start' });
+    } });
     const next = A().nextTrackToDo && A().nextTrackToDo();
     if (next) { const s = sentStat(next); list.push({ icon: '📖', title: next.title, sub: next.level + ' · ' + s.done + '/' + s.total, chip: window.JRN.isPriority(next) ? '⭐ Priority' : 'Next', hue: next.ctx, frac: frac(s), required: true, onclick: () => A().openSentenceTrack(next.id) }); }
     const alex = sk().find(t => t.kind === 'alex');
@@ -105,7 +115,7 @@
     hero.append(el('p', { class: 'hero-hi' }, greet + (name && name !== 'aluno' ? ', ' + name : '') + '! 👋', pt(greetPt + '!')));
     if (first) {
       hero.append(el('div', { class: 'hero-tag', text: first.chip }), el('h1', { class: 'hero-t', text: first.title }), el('p', { class: 'hero-s', text: first.sub }),
-        el('div', { class: 'actions' }, el('button', { class: 'primary big', type: 'button', onclick: first.onclick }, '▶ ' + (first.frac ? 'Continue' : 'Start'), pt(first.frac ? 'Continuar' : 'Começar')), el('button', { class: 'ghost', type: 'button', onclick: () => document.getElementById('nfx-rows').scrollIntoView({ behavior: 'smooth' }) }, 'Browse everything', pt('Ver tudo'))));
+        el('div', { class: 'actions' }, el('button', { class: 'primary big', type: 'button', onclick: first.onclick }, '▶ ' + (first.frac ? 'Continue' : 'Start'), pt(first.frac ? 'Continuar' : 'Começar'))));
     } else hero.append(el('h1', { class: 'hero-t' }, 'You are all caught up! 🎉', pt('Você está em dia!')), el('p', { class: 'hero-s', text: 'Escolha qualquer trilha abaixo ou faça o teste de nivelamento.' }));
     root.append(hero);
     const extra = el('div', { class: 'nfx-extra' }); window.JRN.homeExtra(extra);
@@ -113,19 +123,23 @@
     /* mapa: todas as trilhas numa tela */
     const ICON_CTX = { cultura: '🎭', esporte: '⚽', academico: '🎓', profissional: '💼', familia: '🏠', escola: '🏫' };
     const HUE_CTX = { cultura: 'cul', esporte: 'esp', academico: 'aca', profissional: 'pro', familia: 'fam', escola: 'esc' };
-    const map = el('section', { class: 'nmap', id: 'nfx-rows', 'aria-label': 'All tracks' }, el('h2', { class: 'nmap-h' }, 'All tracks', pt('Todas as trilhas')));
+    const map = el('section', { class: 'library', 'aria-label': 'Biblioteca de atividades' });
     const skills = sk().filter(t => skillStat(t).total > 0).map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return tile({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total, hue: t.kind, frac: frac(s), locked: lock, star: !!t.required, onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
     skills.push(tile({ icon: '🚀', title: 'Challenge', sub: 'Desafio de nível', hue: 'exam', locked: g, onclick: () => g ? loginModal('Challenge') : A().showView('place') }));
-        map.append(group('Skills', 'Habilidades', '', skills));
+    map.append(el('h2', { class: 'library-heading', text: 'Habilidades' }), el('div', { class: 'tiles' }, skills));
+    const levels = el('section', { class: 'library-levels', 'aria-labelledby': 'library-levels-title' },
+      el('h2', { id: 'library-levels-title', class: 'library-heading', text: 'Trilhas por nível' }));
     A().LV_ORDER.forEach(L => {
       const acc = A().levelAccess(L), tracks = st().filter(t => t.level === L);
       if (!tracks.length) return;
       const prio = new Set(window.JRN.order(tracks.filter(t => acc === 'open')).slice(0, 10).map(t => t.id));
       const cs = tracks.map(t => { const s = sentStat(t), lock = acc !== 'open'; return tile({ icon: ICON_CTX[t.ctx] || '📖', title: t.title.replace(/^História: |^Chunks: /, ''), sub: s.done + '/' + s.total, hue: HUE_CTX[t.ctx] || 'geral', frac: frac(s), locked: lock, star: prio.has(t.id) && window.JRN.isPriority(t), done: s.total && s.done === s.total, onclick: () => lock ? (isGuest() ? loginModal('Level ' + L) : levelModal(L)) : A().openSentenceTrack(t.id) }); });
-      map.append(group(L, 'Nível ' + L, acc === 'open' ? '' : 'Premium', cs));
+      levels.append(levelGroup(L, acc !== 'open', cs));
     });
-    root.append(map);
-    root.append(el('div', { class: 'nfx-two' }, extra, radarCard()));
+    map.append(levels);
+    root.append(map, el('details', { class: 'library-level library-plan' },
+      el('summary', { text: 'Plano de estudos e orientações' }), extra), el('details', { class: 'library-level library-progress' },
+      el('summary', { text: 'Ver meu progresso' }), radarCard()));
   }
   window.NFX = { home, radarInto, modal, loginModal, levelModal };
 })();
