@@ -59,17 +59,44 @@
   /* ---------- painel do professor ---------- */
   const csv = (rows, cols) => '﻿' + [cols.map(c => c[1]).join(';')].concat(rows.map(r => cols.map(c => '"' + String(r[c[0]] == null ? '' : r[c[0]]).replace(/"/g, '""') + '"').join(';'))).join('\n');
   const download = (name, text) => { const u = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+  function privateMedia(bucket, path, tag, label, ttl) {
+    const host = el('span');
+    const msg = el('span', { class: 'mini', 'aria-live': 'polite' });
+    let player;
+    const button = el('button', { class: 'ghost small', type: 'button', text: label, onclick: async () => {
+      button.disabled = true;
+      msg.textContent = 'Carregando…';
+      try {
+        const { data, error } = await A().storage().from(bucket).createSignedUrl(path, ttl);
+        if (error || !data?.signedUrl) throw error || new Error('missing_url');
+        player?.remove();
+        player = el(tag, { controls: '', class: tag === 'video' ? 'cam' : '', playsinline: '' });
+        player.addEventListener('error', () => {
+          window.EAAudio.log('playback', { code: 'media_error' });
+          msg.textContent = 'Não foi possível reproduzir. Atualize o link para tentar novamente.';
+        });
+        player.src = data.signedUrl;
+        host.append(player);
+        button.textContent = 'Atualizar link';
+        msg.textContent = '';
+      } catch (error) {
+        window.EAAudio.log('sign', error);
+        msg.textContent = 'Arquivo indisponível. Tente novamente.';
+      } finally { button.disabled = false; }
+    } });
+    host.append(button, msg);
+    return host;
+  }
   async function subsBlock(host, rows, onSaved) {
     if (!rows.length) { host.append(el('p', { class: 'mini', text: 'Nenhum envio ainda.' })); return; }
-    const sign = async (path, tag, mime) => { const r = await A().storage().from('submissions').createSignedUrl(path, 900); return r.data && r.data.signedUrl ? el(tag, { controls: '', src: r.data.signedUrl, class: tag === 'video' ? 'cam' : '', playsinline: '' }) : el('span', { class: 'mini', text: 'Arquivo indisponível' }); };
     rows.forEach(s => {
       const c = el('div', { class: 'card subcard' }), ttl = window.SKUI ? window.SKUI.title(s.item_id) : s.item_id;
       c.append(el('b', { text: (s.student ? s.student + ' · ' : '') + ttl }), el('span', { class: 'chip2 ' + (s.status === 'reviewed' ? 'done' : 'next'), text: s.status === 'reviewed' ? 'Avaliado' : 'Para avaliar' }), (s.status === 'sent' && /^s-fix-/.test(s.item_id) ? (() => { const h = Math.round(48 - (Date.now() - new Date(s.updated_at).getTime()) / 36e5); return el('span', { class: 'chip2 ' + (h < 0 ? '' : 'next'), text: h < 0 ? ' atrasado ' + (-h) + ' h' : ' vence em ' + h + ' h' }); })() : ''), el('span', { class: 'mini', text: ' ' + fdate(s.updated_at) + (s.stt_score != null ? ' · pronúncia ' + Math.round(s.stt_score * 100) + '%' : '') }));
       if (s.draft) c.append(el('p', { class: 'mini', text: 'Texto do aluno' }), el('p', { class: 'sk-read', text: s.draft }));
       if (s.improved) c.append(el('p', { class: 'mini', text: 'Versão melhorada que ele falou' }), el('p', { class: 'sk-read', text: s.improved }));
       const media = el('div', { class: 'actions' });
-      if (s.audio_path) media.append(el('button', { class: 'ghost small', type: 'button', onclick: async e => { const a = await sign(s.audio_path, 'audio'); e.target.replaceWith(a); } }, '▶ Ouvir áudio'));
-      if (s.video_path) media.append(el('button', { class: 'ghost small', type: 'button', onclick: async e => { const v = await sign(s.video_path, 'video'); e.target.replaceWith(v); } }, '🎥 Ver vídeo'));
+      if (s.audio_path) media.append(privateMedia('submissions', s.audio_path, 'audio', '▶ Ouvir áudio', 900));
+      if (s.video_path) media.append(privateMedia('submissions', s.video_path, 'video', '🎥 Ver vídeo', 900));
       c.append(media);
       const ta = el('textarea', { rows: 3, 'aria-label': 'Feedback', placeholder: 'Escreva o feedback para o aluno (pronúncia, vocabulário, o que treinar)…' }); ta.value = s.feedback || '';
       const msg = el('span', { class: 'mini' }), b = el('button', { class: 'primary small', type: 'button', onclick: async () => { b.disabled = true; const r = await A().rpc('teacher_feedback', { p_id: s.id, p_text: ta.value }); b.disabled = false; if (r.error) { msg.textContent = 'Erro ao salvar.'; return; } s.status = 'reviewed'; s.feedback = ta.value; msg.textContent = 'Feedback enviado ✓'; if (onSaved) onSaved(); } }, 'Enviar feedback');
@@ -86,8 +113,28 @@
     const rows = data || [], now = Date.now(), wk = rows.filter(r => r.last_attempt && now - new Date(r.last_attempt).getTime() < 7 * 864e5).length, req = rows.filter(r => r.premium === 'requested').length, idle = rows.filter(r => !r.last_attempt || now - new Date(r.last_attempt).getTime() > 14 * 864e5).length;
     const stat = (n, en, p) => el('div', { class: 'tstat' }, el('b', { text: String(n) }), el('span', null, en, pt(p)));
     root.append(el('div', { class: 'tstats' }, stat(rows.length, 'Students', 'Alunos'), stat(wk, 'Active in 7 days', 'Ativos em 7 dias'), stat(idle, 'Inactive 14+ days', 'Parados há 14+ dias'), stat(req, 'Premium requests', 'Pedidos de premium')));
-    const subs = await A().rpc('teacher_submissions', {}); const pend = (subs.data || []).filter(x => x.status === 'sent');
-    if (pend.length || (subs.data || []).length) { const hb = el('div', { class: 'subs' }, el('h2', { class: 'sk-h', text: '📬 Envios dos alunos' }), el('p', { class: 'mini', text: pend.length + ' para avaliar · ' + (subs.data || []).length + ' no total' })); const lst = el('div'); hb.append(lst); root.append(hb); subsBlock(lst, (subs.data || []).slice().sort((a, b) => (a.status === 'sent' ? 0 : 1) - (b.status === 'sent' ? 0 : 1) || (a.status === 'sent' ? new Date(a.updated_at) - new Date(b.updated_at) : new Date(b.updated_at) - new Date(a.updated_at))).slice(0, 30)); }
+    const queue = el('div', { class: 'subs' });
+    root.append(el('div', { class: 'subs' }, el('h2', { class: 'sk-h', text: '📬 Envios dos alunos' }), queue));
+    const loadQueue = async () => {
+      queue.replaceChildren(el('p', { class: 'mini', text: 'Carregando envios…' }));
+      try {
+        const { data, error } = await A().rpc('teacher_submissions', {});
+        if (error) throw error;
+        const submissions = data || [];
+        const pending = submissions.filter(row => row.status === 'sent');
+        const ordered = [...submissions].sort((a, b) =>
+          Number(b.status === 'sent') - Number(a.status === 'sent') ||
+          (a.status === 'sent' ? new Date(a.updated_at) - new Date(b.updated_at) : new Date(b.updated_at) - new Date(a.updated_at)));
+        queue.replaceChildren(el('p', { class: 'mini', text: pending.length + ' para avaliar · ' + submissions.length + ' no total' }));
+        subsBlock(queue, ordered.slice(0, 30), loadQueue);
+      } catch (error) {
+        window.EAAudio.log('teacher_list', error);
+        queue.replaceChildren(el('p', { class: 'note warn', text: 'Não foi possível carregar os envios.' }),
+          el('button', { class: 'ghost small', type: 'button', text: 'Tentar novamente', onclick: loadQueue }));
+      }
+    };
+    loadQueue();
+
     // Problemas reportados pelos alunos e erros técnicos dos últimos 7 dias
     try {
       const br = await A().rpc('teacher_bug_reports'), es = await A().rpc('teacher_error_summary');
@@ -134,13 +181,22 @@
         el('div', { class: 'actions' }, r.premium === 'active' ? el('button', { class: 'ghost small', type: 'button', onclick: () => set('none') }, 'Remove premium', pt('Remover premium')) : el('button', { class: 'primary small', type: 'button', onclick: () => set('active') }, 'Activate premium', pt('Ativar premium'))));
       if (o.ctx) det.append(el('p', { class: 'mini', text: 'Priorities: ' + Object.keys(o.ctx).filter(k => o.ctx[k] >= 2).join(', ') + '.' }));
       if (d.weak_words.length) det.append(el('p', { class: 'mini', text: 'Words to review: ' + d.weak_words.map(w => w.word + ' (' + w.misses + ')').join(', ') }));
-      const sr = await A().rpc('teacher_submissions', { p_user: r.user_id }); if ((sr.data || []).length) { det.append(el('h3', { class: 'sk-h3', text: 'Envios da Fala Guiada' })); const sh = el('div'); det.append(sh); subsBlock(sh, sr.data); }
+      const sr = await A().rpc('teacher_submissions', { p_user: r.user_id });
+      if (sr.error) {
+        window.EAAudio.log('teacher_list', sr.error);
+        det.append(el('p', { class: 'note warn', text: 'Não foi possível carregar os envios deste aluno.' }),
+          el('button', { class: 'ghost small', type: 'button', text: 'Tentar novamente', onclick: () => open(r) }));
+      } else if (sr.data?.length) {
+        const sh = el('div');
+        det.append(el('h3', { class: 'sk-h3', text: 'Envios da Fala Guiada' }), sh);
+        subsBlock(sh, sr.data, loadQueue);
+      }
       det.append(el('h3', { class: 'sk-h3', text: 'Recent sentence attempts' }), el('ul', { class: 'sk-list' }, d.attempts.slice(0, 10).map(a => el('li', { text: a.sentence_id + ' · ' + Math.round(a.accuracy * 100) + '% · ' + a.accent + ' · ' + fdate(a.created_at) }))));
       det.append(el('h3', { class: 'sk-h3', text: 'Skill activities' }), el('ul', { class: 'sk-list' }, d.skills.slice(0, 15).map(a => el('li', { text: a.item_id + ' · best ' + Math.round(a.best_score * 100) + '% · ' + (a.done ? 'done' : 'in progress') + ' · ' + a.attempts + ' tries' }))));
       if (d.recordings.length) {
         det.append(el('h3', { class: 'sk-h3', text: 'Recordings' }));
         d.recordings.forEach(rc => { const row = el('div', { class: 'trec' }, el('span', { class: 'mini', text: rc.target + ' · ' + (rc.stt_score == null ? 'no score' : Math.round(rc.stt_score * 100) + '%') + ' · ' + fdate(rc.created_at) + (rc.transcript ? ' · “' + rc.transcript.slice(0, 80) + '”' : '') }));
-          const b = el('button', { class: 'ghost small', type: 'button', onclick: async () => { const s = await A().storage().from('recordings').createSignedUrl(rc.storage_path, 300); if (s.data && s.data.signedUrl) { b.replaceWith(el('audio', { controls: '', src: s.data.signedUrl })); } } }, '▶ Play', pt('Ouvir')); row.append(b); det.append(row); });
+          row.append(privateMedia('recordings', rc.storage_path, 'audio', '▶ Ouvir', 300)); det.append(row); });
       }
       det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }

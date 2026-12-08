@@ -20,19 +20,21 @@
   window.OBS = { log, sid: SID, commit: () => COMMIT };
   addEventListener('error', e => { if (e.target && e.target !== window) return; log('js_error', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno); });
   addEventListener('unhandledrejection', e => log('promise_rejection', (e.reason && e.reason.message) || e.reason));
-  document.addEventListener('error', e => { const t = e.target; if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) log('audio_error', 'falha ao carregar áudio', String(t.currentSrc || t.src || '').split('?')[0].slice(-80)); }, true);
+  document.addEventListener('error', e => { const t = e.target; if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) log('audio_error', 'falha ao carregar áudio', t.tagName.toLowerCase()); }, true);
+  const endpoint = url => url.slice(C.SUPABASE_URL.length).split('?')[0]
+    .replace(/^(\/storage\/v1\/object\/(?:sign\/)?[^/]+)\/.*$/, '$1');
   window.fetch = async function (input, init) {
     const url = String(input && input.url || input), mine = url.startsWith(C.SUPABASE_URL) && !url.includes('log_client_event');
     const t0 = performance.now();
     try {
       const r = await realFetch(input, init);
       if (mine && !r.ok) {
-        const p = url.slice(C.SUPABASE_URL.length).split('?')[0];
+        const p = endpoint(url);
         log(p.startsWith('/auth') ? 'auth_error' : (init && init.method && init.method !== 'GET' ? 'persist_error' : 'api_error'), 'HTTP ' + r.status, p, { ms: Math.round(performance.now() - t0) });
       }
       return r;
     } catch (e) {
-      if (mine) log('api_error', 'falha de rede', url.slice(C.SUPABASE_URL.length).split('?')[0]);
+      if (mine) log('api_error', 'falha de rede', endpoint(url));
       throw e;
     }
   };

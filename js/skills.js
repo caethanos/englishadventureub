@@ -13,7 +13,7 @@
   const SIMPLE = { roleplay: 'Escreva, traduza, ouça e fale', alex: 'Resolva problemas por telefone (obrigatória)', vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos', guide: 'Crie seu texto, fale e envie ao instrutor', echo: 'Ouça, entenda e fale, degrau por degrau', fix: 'Envie um texto seu e receba a correção do instrutor' };
   const KIND_LABEL = { roleplay: 'sessões', alex: 'ligações', vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas', guide: 'roteiros', echo: 'textos', fix: 'pedidos' };
   const PASS = { listen: 0.66, cert: 0.5, neuro: 0.5, gringo: 0.8, exam: 0.6, speak: 0.8, hang: 0.75 };
-  let cur = null, timers = [], recStream = null, EMB = null;
+  let cur = null, timers = [], EMB = null;
   // Ritmo: a quantidade cresce com a evolução do aluno na plataforma (1 a 5), não a cada atividade.
   const evolution = () => { const P = A().P(); const n = o => Object.values(o || {}).filter(x => x && x.done).length; return n(P.skill) + n(P.prog); };
   const rhythmStage = () => { const n = evolution(); return n < 8 ? 1 : n < 20 ? 2 : n < 45 ? 3 : n < 90 ? 4 : 5; };
@@ -28,7 +28,6 @@
     timers.forEach(clearInterval); timers = [];
     try { A().stopSpeech(); } catch (e) { /* ok */ }
     if (window.GUIDE) window.GUIDE.stop(); if (window.NEURO) window.NEURO.stop();
-    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
   }
 
   /* ---------- barra lateral ---------- */
@@ -53,6 +52,7 @@
     const okItems = t.items.filter(A().itemOpen);
     let it = (itemId && t.items.find(i => i.id === itemId)) || okItems.find(i => !prog(i.id).done) || okItems[0];
     if (!A().itemOpen(it)) { if (!A().uid()) window.NFX.loginModal('Level ' + it.level); else window.NFX.levelModal(it.level); return; }
+    EMB = null;
     cur = { track: t, item: it };
     A().showView('skill'); render(); A().renderSide();
   }
@@ -216,35 +216,33 @@
   /* ---------- Fala: grave, compare e receba nota ---------- */
   function speak(area, it) {
     area.append(accBar(), el('p', { class: 'sk-en', text: it.en }), A().ptLine(it.pt, it.level), el('p', { class: 'note', text: 'Dica: ' + it.tip, en: 'Tip: ' + it.tip }));
-    const out = el('div', { class: 'sk-out', 'aria-live': 'polite' }), SR = A().SR;
-    const listen = el('button', { class: 'ghost', type: 'button', text: 'Ouvir o modelo', onclick: () => say(it.en, A().P().prefs.speed) });
-    const rec = el('button', { class: 'primary', type: 'button', text: 'Gravar e avaliar' });
-    area.append(el('div', { class: 'actions' }, listen, rec), out);
-    let mr = null, chunks = [], blob = null, sr = null, text = '', on = false;
-    const evalScore = () => {
-      const U = A().norm(text).split(' ').filter(Boolean), r = A().align(A().norm(it.en).split(' '), U), pass = r.acc >= ({ B2: 0.85, C1: 0.88, C2: 0.9 }[it.level] || PASS.speak);
-      out.textContent = '';
-      const strip = el('div', { class: 'strip' }); r.ops.forEach(o => strip.append(el('span', { class: 'w ' + o.k, text: o.k === 'extra' ? o.u : o.t }))); 
-      out.append(el('p', { class: 'mini', text: 'Entendi: “' + text + '”' }), strip, el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + (pass ? '. Atividade concluída.' : '. Precisa de ' + pct(({ B2: 0.85, C1: 0.88, C2: 0.9 }[it.level] || PASS.speak)) + '. Ouça o modelo e tente de novo.') }));
-      finish(r.acc, pass, {});
-      const sendIt = (acc, t) => el('button', { class: 'primary', type: 'button', text: 'Enviar', onclick: async e => { e.target.disabled = true; e.target.textContent = 'Enviando…'; try { if (blob) await A().skillRec(it.id, blob, acc, t); } catch (x) { /* segue mesmo assim */ } goNext(); } });
-      if (blob) { const au = el('audio', { controls: '', src: URL.createObjectURL(blob) }); out.append(au); }
-      out.append(el('div', { class: 'actions' }, sendIt(r.acc, text)));
-    };
-    rec.onclick = async () => {
-      if (on) { on = false; rec.textContent = 'Gravar e avaliar'; if (mr && mr.state !== 'inactive') mr.stop(); if (sr) sr.stop(); return; }
-      out.textContent = ''; blob = null; chunks = []; text = '';
-      try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); mr = new MediaRecorder(recStream); mr.ondataavailable = e => chunks.push(e.data); mr.onstop = () => { blob = new Blob(chunks, { type: mr.mimeType }); if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; } if (!SR) manual(); }; mr.start(); }
-      catch (e) { mr = null; if (!SR) { out.append(el('p', { class: 'note warn', text: 'Não consegui usar o microfone. Libere a permissão do navegador e tente de novo.' })); return; } }
-      if (SR) { sr = new SR(); sr.lang = A().accent().lang; sr.interimResults = false; sr.maxAlternatives = 1; sr.onresult = e => { text = [...e.results].map(r => r[0].transcript).join(' ').trim(); }; sr.onerror = e => { out.append(el('p', { class: 'note warn', text: 'Reconhecimento de voz: ' + e.error })); }; sr.onend = () => { on = false; rec.textContent = 'Gravar e avaliar'; if (mr && mr.state !== 'inactive') mr.stop(); if (text) setTimeout(evalScore, 150); }; try { sr.start(); } catch (e) { /* ok */ } }
-      on = true; rec.textContent = 'Parar';
-    };
-    function manual() {
-      out.textContent = '';
-      out.append(el('p', { class: 'note', text: 'Este navegador não avalia a pronúncia sozinho. Ouça sua gravação e compare com o modelo.', en: 'This browser cannot score pronunciation. Listen to your recording and compare it with the model.' }));
-      if (blob) out.append(el('audio', { controls: '', src: URL.createObjectURL(blob) }));
-      out.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Enviar', onclick: e => { e.target.disabled = true; finish(0.8, true, { self: 1 }); (async () => { try { if (blob) await A().skillRec(it.id, blob, 0.8, ''); } catch (x) { /* ok */ } goNext(); })(); } }), el('button', { class: 'ghost', type: 'button', text: 'Quero tentar de novo', onclick: render })));
-    }
+    area.append(el('button', { class: 'ghost', type: 'button', text: 'Ouvir o modelo', onclick: () => say(it.en, A().P().prefs.speed) }));
+    const capture = el('div'), result = el('div', { 'aria-live': 'polite' });
+    area.append(capture, result);
+    window.JRN.recorder(capture, {
+      target: it.en, label: 'Gravar e avaliar', maxSec: 30, maxBytes: 2 * 1024 * 1024,
+      onBusy: busy => { if (busy) result.textContent = ''; },
+      onDone: recording => {
+        result.textContent = '';
+        if (recording.acc != null) {
+          const minimum = { B2: 0.85, C1: 0.88, C2: 0.9 }[it.level] || PASS.speak;
+          const pass = recording.acc >= minimum;
+          result.append(el('p', { class: 'note', text: pass ? 'Atividade concluída.' : 'Meta: ' + pct(minimum) + '. Ouça o modelo e tente de novo.' }));
+          finish(recording.acc, pass, {});
+        }
+        if (recording.blob) {
+          window.JRN.savePractice(result, it.id, recording, () => {
+            if (recording.acc == null) finish(0.8, true, { self: 1 });
+            result.append(nextBtn());
+            if (EMB) result.append(el('button', { class: 'ghost', type: 'button', text: 'Continuar', onclick: goNext }));
+          });
+        } else {
+          result.append(el('button', { class: 'ghost', type: 'button', text: 'Continuar sem áudio', onclick: () => {
+            finish(0.8, true, { self: 1 }); goNext();
+          } }));
+        }
+      },
+    });
   }
 
   /* ---------- Certificados e Neurociência: leitura + quiz ---------- */
