@@ -1,0 +1,127 @@
+{
+  "commit": "a035ecc550307d9a25bbd620f8ab4bec640540b9",
+  "branch": "main",
+  "generated_at_utc": "2026-12-08T06:16:19+00:00",
+  "totals": {
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ok": true,
+  "tests": [
+    {
+      "name": "test_authenticated::test_login_and_progress_persist_in_database",
+      "status": "passed",
+      "seconds": 3.64,
+      "message": ""
+    },
+    {
+      "name": "test_explorer::test_static_content_audit",
+      "status": "passed",
+      "seconds": 0.0,
+      "message": ""
+    },
+    {
+      "name": "test_explorer::test_guest_sweep",
+      "status": "passed",
+      "seconds": 34.87,
+      "message": ""
+    },
+    {
+      "name": "test_explorer::test_premium_sweep",
+      "status": "passed",
+      "seconds": 46.58,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_load_and_guest_entry_without_critical_errors",
+      "status": "passed",
+      "seconds": 0.26,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_login_gate_options",
+      "status": "passed",
+      "seconds": 0.25,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_daily_flow_is_guided_and_gated",
+      "status": "passed",
+      "seconds": 1.16,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_step_order_flashcards_penultimate",
+      "status": "passed",
+      "seconds": 0.27,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_flashcards_session_completes",
+      "status": "passed",
+      "seconds": 1.35,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_pedagogical_feedback_on_wrong_and_right",
+      "status": "passed",
+      "seconds": 0.53,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_portuguese_is_on_demand",
+      "status": "passed",
+      "seconds": 0.35,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_audio_playback_is_invoked",
+      "status": "passed",
+      "seconds": 0.86,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_progress_persists_after_reload",
+      "status": "passed",
+      "seconds": 1.28,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
+      "status": "passed",
+      "seconds": 1.4,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
+      "status": "passed",
+      "seconds": 1.37,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[1280-800]",
+      "status": "passed",
+      "seconds": 1.35,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recovers_after_network_loss",
+      "status": "passed",
+      "seconds": 0.35,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_content_failure_does_not_blank_the_app",
+      "status": "passed",
+      "seconds": 2.16,
+      "message": ""
+    }
+  ],
+  "findings_summary": {
+    "erro": 0,
+    "confuso": 0,
+    "melhoria": 2,
+    "info": 5
+  }
+}
