@@ -17,7 +17,7 @@
       }).catch(() => {});
     } catch (e) { /* ignora */ }
   }
-  window.OBS = { log, sid: SID };
+  window.OBS = { log, sid: SID, commit: () => COMMIT };
   addEventListener('error', e => { if (e.target && e.target !== window) return; log('js_error', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno); });
   addEventListener('unhandledrejection', e => log('promise_rejection', (e.reason && e.reason.message) || e.reason));
   document.addEventListener('error', e => { const t = e.target; if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) log('audio_error', 'falha ao carregar áudio', String(t.currentSrc || t.src || '').split('?')[0].slice(-80)); }, true);

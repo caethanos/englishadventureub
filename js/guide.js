@@ -36,7 +36,13 @@
         mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
         mr.onstop = () => { blob = new Blob(chunks, { type: mr.mimeType || m || 'audio/webm' }); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } setTimeout(finishRec, SR ? 350 : 0); };
         mr.start();
-      } catch (e) { out.append(el('p', { class: 'note warn', text: 'Não consegui usar o microfone. Libere a permissão do navegador e tente de novo.' })); return; }
+      } catch (e) {
+        out.textContent = '';
+        out.append(el('p', { class: 'note warn', text: 'Não consegui usar o microfone. Libere a permissão do navegador (ícone de cadeado na barra de endereço) e tente de novo.' }),
+          el('button', { class: 'ghost', type: 'button', text: 'Não consigo gravar: continuar sem gravar', onclick: () => { out.textContent = ''; out.append(el('p', { class: 'note', text: 'Certo, seguimos sem gravação.' })); o.onDone({ blob: null, text: '', acc: null, manual: true, noMic: true }); } }));
+        if (window.OBS) window.OBS.log('audio_error', 'microfone indisponível', 'recorder');
+        return;
+      }
       if (SR) { sr = new SR(); sr.lang = A().accent().lang; sr.continuous = true; sr.interimResults = false; sr.onresult = e => { text = [...e.results].map(r => r[0].transcript).join(' ').trim(); }; sr.onerror = () => { }; sr.onend = () => { if (on) { try { sr.start(); } catch (x) { /* ok */ } } }; try { sr.start(); } catch (e) { /* ok */ } }
       on = true; btn.textContent = '⏹ Parar'; tm = setTimeout(stopAll, (o.maxSec || 150) * 1000);
     };
@@ -256,5 +262,6 @@
   }
 
   window.JRN = window.JRN || {}; window.JRN.kinds = Object.assign(window.JRN.kinds || {}, { guide, echo, fix });
+  window.JRN.recorder = recorder; window.JRN.stopMedia = stopMedia;
   window.GUIDE = { stop: stopMedia };
 })();

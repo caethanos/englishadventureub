@@ -88,6 +88,23 @@
     root.append(el('div', { class: 'tstats' }, stat(rows.length, 'Students', 'Alunos'), stat(wk, 'Active in 7 days', 'Ativos em 7 dias'), stat(idle, 'Inactive 14+ days', 'Parados há 14+ dias'), stat(req, 'Premium requests', 'Pedidos de premium')));
     const subs = await A().rpc('teacher_submissions', {}); const pend = (subs.data || []).filter(x => x.status === 'sent');
     if (pend.length || (subs.data || []).length) { const hb = el('div', { class: 'subs' }, el('h2', { class: 'sk-h', text: '📬 Envios dos alunos' }), el('p', { class: 'mini', text: pend.length + ' para avaliar · ' + (subs.data || []).length + ' no total' })); const lst = el('div'); hb.append(lst); root.append(hb); subsBlock(lst, (subs.data || []).slice().sort((a, b) => (a.status === 'sent' ? 0 : 1) - (b.status === 'sent' ? 0 : 1) || (a.status === 'sent' ? new Date(a.updated_at) - new Date(b.updated_at) : new Date(b.updated_at) - new Date(a.updated_at))).slice(0, 30)); }
+    // Problemas reportados pelos alunos e erros técnicos dos últimos 7 dias
+    try {
+      const br = await A().rpc('teacher_bug_reports'), es = await A().rpc('teacher_error_summary');
+      const reps = br.data || [], errs = es.data || [], news = reps.filter(x => x.status === 'new').length;
+      const box = el('div', { class: 'subs' }, el('h2', { class: 'sk-h', text: '⚠️ Problemas reportados (' + news + ' novos)' }));
+      if (!reps.length) box.append(el('p', { class: 'mini', text: 'Nenhum relato até agora.' }));
+      reps.slice(0, 20).forEach(r => {
+        const st = el('select', { 'aria-label': 'Situação' }, [['new', 'Novo'], ['seen', 'Visto'], ['fixed', 'Resolvido']].map(([v, t]) => el('option', { value: v, text: t })));
+        st.value = r.status; st.onchange = () => A().rpc('teacher_set_bug_status', { p_id: r.id, p_status: st.value });
+        box.append(el('div', { class: 'srow' }, el('p', { text: r.message }), el('p', { class: 'mini', text: new Date(r.created_at).toLocaleString('pt-BR') + ' · ' + r.student + ' · tela ' + (r.view || '—') + (r.item_ref ? ' · ' + r.item_ref : '') + ' · ' + (r.browser || '') + ' · v' + (r.commit_sha || '?') }), st));
+      });
+      root.append(box);
+      const eb = el('div', { class: 'subs' }, el('h2', { class: 'sk-h', text: '🛠 Erros técnicos (7 dias)' }));
+      if (!errs.length) eb.append(el('p', { class: 'mini', text: 'Nenhum erro registrado nos últimos 7 dias.' }));
+      errs.slice(0, 15).forEach(x => eb.append(el('p', { class: 'mini', text: x.n + '× ' + x.kind + ' · ' + (x.message || '') + ' · ' + (x.source || '') + ' · v' + (x.commit_sha || '?') + ' · último ' + new Date(x.last_at).toLocaleString('pt-BR') })));
+      root.append(eb);
+    } catch (e) { /* o painel segue sem essas seções */ }
     const q = el('input', { type: 'search', placeholder: 'Search name or email / Buscar nome ou e-mail', 'aria-label': 'Search' }), flt = el('select', { 'aria-label': 'Filter' }, [['all', 'All students / Todos'], ['requested', 'Premium requested / Pediram premium'], ['idle', 'Inactive / Parados'], ['alex', 'Alex calls pending / Alex pendente']].map(([v, t]) => el('option', { value: v, text: t })));
     const exp = el('button', { class: 'ghost small', type: 'button' }, '⬇ Students CSV', pt('Baixar alunos'));
     const mkt = el('button', { class: 'ghost small', type: 'button' }, '✉ Email list CSV', pt('Baixar lista de e-mails'));

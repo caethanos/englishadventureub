@@ -86,7 +86,7 @@ def sweep(page, base_url, logged):
         if gated and not logged:
             F.add('info', 'jornada', f"“{t['title']}” exige login (visitante vê um aviso)", 'esperado; verificado só com o aluno de teste')
             skipped += 1; continue
-        n = len(t['items']); idx = sorted(set([0, n // 2, n - 1] + ([1, 2] if n > 3 else [])))
+        n = len(t['items']); idx = list(range(n)) if os.environ.get('EAUB_FULL') else sorted(set([0, n // 2, n - 1] + ([1, 2] if n > 3 else [])))  # EAUB_FULL=1: todas as atividades (rodada noturna)
         for k in idx:
             it = t['items'][k]; ref = f"{t['id']}/{it['id']}"
             lvl = it.get('level') or 'A1'

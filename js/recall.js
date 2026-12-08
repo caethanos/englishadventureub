@@ -11,7 +11,7 @@
   window.RECALL = {
     // registra uma atividade concluída (qualquer trilha)
     log: (track, ref, score, seconds, data) => call('log_activity', {
-      p_kind: ref === 'start' ? 'start' : (KIND[track] || 'other'), p_ref: ref ? String(ref).slice(0, 80) : null,
+      p_kind: ref === 'start' || ref === 'abandon' ? ref : (KIND[track] || 'other'), p_ref: ref ? String(ref).slice(0, 80) : null,
       p_score: score == null ? null : Math.round(score * 1000) / 1000, p_seconds: seconds == null ? null : Math.round(seconds), p_data: data || {},
     }),
     // guarda uma palavra ou frase para o aluno relembrar depois: { front (inglês), back (português), example, ipa, level, source, ref }

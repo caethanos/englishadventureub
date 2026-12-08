@@ -132,3 +132,45 @@ def test_content_failure_does_not_blank_the_app(browser, base_url):
     page.wait_for_timeout(1500)
     assert page.locator('body').inner_text().strip() != ''   # a tela de entrada continua visível
     ctx.close()
+
+
+def test_report_problem_opens_validates_and_sends(mobile, base_url):
+    sent = []
+    mobile.route('**/rest/v1/rpc/report_problem', lambda r: (sent.append(r.request.post_data), r.fulfill(status=204, body='')))
+    enter_guest(mobile, base_url)
+    mobile.click('#rp-fab')
+    assert mobile.is_visible('.rp-bg textarea')
+    mobile.click('.rp-bg .primary')                      # vazio: pede uma frase
+    assert 'ao menos uma frase' in mobile.inner_text('.rp-bg [role=status]')
+    mobile.fill('.rp-bg textarea', 'O áudio da escuta não toca no meu celular')
+    mobile.click('.rp-bg .primary')
+    mobile.wait_for_selector('text=Recebemos seu aviso')
+    assert len(sent) == 1 and 'O áudio da escuta' in sent[0] and '"p_view"' in sent[0]
+    assert 'email' not in sent[0].lower()                # nada de dados pessoais no envio
+    mobile.wait_for_selector('.rp-bg', state='detached')
+
+
+def test_recorder_without_microphone_offers_a_way_forward(browser, base_url):
+    ctx, page = make_page(browser, base_url, permissions=[])
+    page.add_init_script("navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))")
+    enter_guest(page, base_url)
+    page.evaluate("JRN.recorder(document.querySelector('#v-home'), { target: 'Hello', onDone: r => window.__r = r })")
+    page.click('#v-home >> text=Gravar')
+    page.wait_for_selector('text=continuar sem gravar')
+    page.click('text=continuar sem gravar')
+    assert page.evaluate('window.__r.noMic') is True
+    ctx.close()
+
+
+def test_recorder_scores_speech_with_fake_microphone(browser, base_url):
+    """O gravador (usado também na Fala do teste de nível) grava com microfone falso e pontua com reconhecimento de voz simulado."""
+    ctx, page = make_page(browser, base_url)
+    page.add_init_script("""window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => this.onresult && this.onresult({ results: [[{ transcript: window.__said || '' }]] }), 300) } stop() { this.onend && this.onend() } abort() {} };""")
+    enter_guest(page, base_url)
+    page.evaluate("""() => { const T = EAUB.data().place.A2; window.__said = T.speak[0]; const box = document.createElement('div'); box.id = 'spk'; box.style.cssText = 'position:fixed;top:60px;left:0;z-index:99;background:#222;padding:10px'; document.body.append(box); window.__res = null;
+      const rec = (b, l, close) => { /* chama a mesma lógica de gravação usada no teste */ JRN.recorder(b, { target: l, label: '🎙️ Gravar', maxSec: 20, onDone: r => { window.__acc = r.acc; } }); }; rec(box, T.speak[0]); }""")
+    page.click('#spk >> text=Gravar')
+    page.wait_for_timeout(900)
+    page.click('#spk >> text=Parar')
+    page.wait_for_function('window.__acc != null && window.__acc > 0.9', timeout=8000)
+    ctx.close()

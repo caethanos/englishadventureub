@@ -526,3 +526,9 @@ select{max-width:100%}
 .td-act .sk-h{font-size:1.15rem}.td-act .praise{margin-bottom:10px}
 .td-nav .primary[disabled]{opacity:.45}
 .ptl{white-space:pre-line}
+
+/* Reportar problema: botão discreto no canto, longe da navegação da rotina */
+.rp-fab{position:fixed;right:10px;bottom:10px;z-index:40;background:var(--panel);color:var(--muted,#9aa);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.78rem;cursor:pointer;opacity:.85}
+.rp-fab:hover,.rp-fab:focus-visible{opacity:1}
+.rp-bg textarea{width:100%;margin:10px 0;box-sizing:border-box}
+@media (max-width:560px){.rp-fab span{display:none}.rp-fab{padding:8px 10px;bottom:76px}}

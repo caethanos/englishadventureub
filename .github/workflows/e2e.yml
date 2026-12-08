@@ -4,6 +4,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'   # varredura completa todo dia (03:17 em Brasília)
 permissions:
   contents: write   # publica o relatório na branch gh-pages
 concurrency:
@@ -26,6 +28,7 @@ jobs:
         env:
           EAUB_TEST_EMAIL: ${{ secrets.EAUB_TEST_EMAIL }}
           EAUB_TEST_PASSWORD: ${{ secrets.EAUB_TEST_PASSWORD }}
+          EAUB_FULL: ${{ github.event_name == 'schedule' && '1' || '' }}
         run: mkdir -p ../.report && python -m pytest
       - name: Relatório
         run: python tests/report.py tests/.report/junit.xml out/reports/${{ github.sha }} ${{ github.sha }} ${{ github.ref_name }} | tee -a "$GITHUB_STEP_SUMMARY"

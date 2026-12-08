@@ -301,9 +301,27 @@
         box.append(ta, info, el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Entregar esta parte', onclick: () => close(calc()) }))); ta.oninput(); }; return f;
     }
     function speaking(list) {
-      return (box, close) => { const sc = []; let i = 0; if (!SR()) { box.append(el('p', { class: 'note warn', text: 'Este navegador não avalia a fala. Abra no Chrome ou no Edge para concluir o teste.' }), el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: 'Pular (conta 0%)', onclick: () => close(0) }))); return; }
-        (function paint() { box.textContent = ''; if (i >= list.length) { close(sc.reduce((a, b) => a + b, 0) / list.length); return; }
-          const t = list[i], out = el('div', { 'aria-live': 'polite' }); box.append(el('p', { class: 'mini', text: 'Frase ' + (i + 1) + ' de ' + list.length }), el('p', { class: 'sk-en', text: t }), el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: '🔊 Ouvir o modelo', onclick: () => H().say(t, 0.85) }), el('button', { class: 'primary', type: 'button', text: '🎙️ Falar', onclick: e => { e.target.textContent = '… ouvindo'; hear(A().accent().lang, said => { const r = score(t, said); sc.push(r.acc); out.textContent = ''; out.append(strip(r), el('p', { class: 'mini', text: pct(r.acc) })); setTimeout(() => { i++; paint(); }, 1200); }, err => { e.target.textContent = '🎙️ Falar'; if (err) out.append(el('p', { class: 'note warn', text: 'Não consegui ouvir (' + err + '). Tente de novo.' })); }, false); } })), out); })(); };
+      return (box, close) => {
+        const sc = []; let i = 0;
+        const end = v => { try { window.JRN.stopMedia && window.JRN.stopMedia(); } catch (e) { /* ok */ } close(v); };
+        if (!window.JRN.recorder) { box.append(el('p', { class: 'note warn', text: 'O gravador não carregou. Recarregue a página.' }), el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: 'Pular (conta 0%)', onclick: () => end(0) }))); return; }
+        if (!SR()) box.append(el('p', { class: 'note warn', text: 'Este navegador não avalia a pronúncia sozinho. Você pode gravar, mas a nota só conta no Chrome ou no Edge (computador ou Android).' }));
+        (function paint() {
+          box.textContent = ''; try { window.JRN.stopMedia && window.JRN.stopMedia(); } catch (e) { /* ok */ }
+          if (i >= list.length) { end(sc.reduce((a, b) => a + b, 0) / list.length); return; }
+          const t = list[i], rec = el('div'), nxt = el('div', { class: 'actions' });
+          box.append(el('p', { class: 'mini', text: 'Frase ' + (i + 1) + ' de ' + list.length }), el('p', { class: 'sk-en', text: t }),
+            el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: '🔊 Ouvir o modelo', onclick: () => H().say(t, 0.85) })), rec, nxt);
+          const step = acc => { sc.push(acc); i++; paint(); };
+          const skip = el('button', { class: 'ghost', type: 'button', text: 'Pular esta frase (conta 0%)', onclick: () => step(0) });
+          nxt.append(skip);
+          window.JRN.recorder(rec, { target: t, label: '🎙️ Gravar', maxSec: 40, onDone: r => {
+            nxt.textContent = '';
+            if (r.acc != null) nxt.append(el('button', { class: 'primary', type: 'button', text: i + 1 < list.length ? 'Próxima frase →' : 'Concluir esta parte', onclick: () => step(r.acc) }));
+            nxt.append(skip);
+          } });
+        })();
+      };
     }
   }
 

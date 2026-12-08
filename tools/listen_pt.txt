@@ -70,3 +70,55 @@ What about Portugal? It's cheaper than Italy, and the food is amazing.|Que tal P
 Good idea. If we book early, we might get a discount.|Boa ideia. Se reservarmos cedo, podemos conseguir um desconto.
 I've never been to Porto. I'll check the hotels tonight.|Nunca fui ao Porto. Vou ver os hotéis hoje à noite.
 Perfect. Let's decide by Sunday.|Perfeito. Vamos decidir até domingo.
+Let's start with the dashboard project. Marco, where do we stand?|Vamos começar pelo projeto do painel. Marco, em que pé estamos?
+We're about two weeks behind. The data integration took longer than expected.|Estamos cerca de duas semanas atrasados. A integração dos dados levou mais tempo do que o esperado.
+What's the main risk if we keep this pace?|Qual é o principal risco se mantivermos esse ritmo?
+We'd miss the client demo on the twentieth, which could affect the renewal.|Perderíamos a demonstração para o cliente no dia vinte, o que pode afetar a renovação.
+Can we add resources?|Podemos colocar mais gente?
+One more developer would help, but only if we freeze new features.|Mais um desenvolvedor ajudaria, mas só se congelarmos novas funcionalidades.
+Fine. Let's freeze the scope and revisit on Thursday.|Certo. Vamos congelar o escopo e voltar ao assunto na quinta-feira.
+Thanks for taking my call. I'm afraid we won't be able to deliver on the fifteenth.|Obrigado por atender minha ligação. Receio que não conseguiremos entregar no dia quinze.
+That's concerning. We've already scheduled our launch.|Isso preocupa. Já marcamos o nosso lançamento.
+I understand. A supplier delayed a key component. We can offer a partial delivery on the fifteenth and the rest by the twenty-fifth.|Entendo. Um fornecedor atrasou uma peça essencial. Podemos fazer uma entrega parcial no dia quinze e o restante até o dia vinte e cinco.
+Would you cover the extra shipping costs?|Vocês cobririam o custo extra do frete?
+Yes, that's the least we can do.|Sim, é o mínimo que podemos fazer.
+Then I could accept that, provided we get weekly progress updates.|Então eu poderia aceitar, desde que recebamos atualizações semanais do andamento.
+Good afternoon, everyone. Revenue grew by twelve per cent this quarter, mostly thanks to the new subscription plan.|Boa tarde a todos. A receita cresceu doze por cento neste trimestre, principalmente graças ao novo plano de assinatura.
+However, our customer churn also rose slightly, from three to four per cent.|Porém, a perda de clientes também subiu um pouco, de três para quatro por cento.
+The main reason, according to our survey, is slow support response.|O principal motivo, segundo nossa pesquisa, é a demora no atendimento.
+So our priority next quarter is to cut response time in half, which requires hiring four support agents.|Então nossa prioridade no próximo trimestre é reduzir o tempo de resposta pela metade, o que exige contratar quatro atendentes.
+If we achieve this, we expect churn to drop below three per cent.|Se conseguirmos isso, esperamos que a perda de clientes caia para menos de três por cento.
+Our concern is the liability clause. As drafted, it exposes us to unlimited damages.|Nossa preocupação é a cláusula de responsabilidade. Do jeito que está redigida, ela nos expõe a indenizações ilimitadas.
+We can't accept a cap that low, though. Our exposure on this project is considerable.|Mas não podemos aceitar um limite tão baixo. Nossa exposição neste projeto é considerável.
+What if we tied the cap to the annual contract value, with carve-outs for gross negligence?|E se vinculássemos o limite ao valor anual do contrato, com exceções para negligência grave?
+That's a more workable framework. I'd need to run it past our legal team.|Essa é uma estrutura mais viável. Eu precisaria passar isso pelo nosso jurídico.
+Understandable. Shall we pencil it in and move on to payment terms?|Compreensível. Registramos provisoriamente e passamos às condições de pagamento?
+Please. I'd like net forty-five rather than net thirty, given our cash cycle.|Por favor. Eu gostaria de quarenta e cinco dias em vez de trinta, por causa do nosso ciclo de caixa.
+I'd argue that automation will create more jobs than it displaces, as it has done historically.|Eu diria que a automação criará mais empregos do que elimina, como já aconteceu historicamente.
+History is an imperfect guide. This wave targets cognitive tasks, not just manual ones.|A história é um guia imperfeito. Esta onda atinge tarefas cognitivas, não só as manuais.
+Fair, but new roles always emerge that we cannot foresee today.|Justo, mas sempre surgem novas funções que hoje não conseguimos prever.
+Perhaps, yet the transition could leave millions behind unless reskilling is funded seriously.|Talvez, mas a transição pode deixar milhões para trás se a requalificação não for financiada a sério.
+On that we agree. The question is who pays: governments or employers?|Nisso concordamos. A questão é quem paga: os governos ou os empregadores?
+Ideally both, with incentives for companies that retrain rather than dismiss.|O ideal é que ambos, com incentivos para empresas que requalificam em vez de demitir.
+Overall, your analytical work has been outstanding this year.|No geral, o seu trabalho analítico foi excelente este ano.
+Thank you. I've tried to be rigorous.|Obrigado. Eu tentei ser rigoroso.
+Where I'd like to see growth is in stakeholder communication. Your reports are accurate but sometimes too dense for executives.|Onde eu gostaria de ver evolução é na comunicação com as partes interessadas. Seus relatórios são precisos, mas às vezes densos demais para executivos.
+That's fair. I tend to include every caveat.|É justo. Eu costumo incluir todas as ressalvas.
+Try leading with the recommendation, then supporting detail. It'll make your insights more actionable.|Tente começar pela recomendação e depois dar os detalhes. Isso deixa suas conclusões mais fáceis de aplicar.
+I'll restructure the next report that way and ask for your feedback.|Vou reestruturar o próximo relatório assim e pedir a sua opinião.
+We like to believe that expertise immunises us against bias. The evidence suggests quite the opposite.|Gostamos de acreditar que a experiência nos protege do viés. As evidências sugerem exatamente o contrário.
+Experts are frequently more confident, and confidence, unlike accuracy, is rarely audited.|Especialistas costumam ser mais confiantes, e a confiança, ao contrário da precisão, raramente é auditada.
+Consider forecasting tournaments: the most reliable predictors were not the pundits but the humble generalists who revised their views as evidence shifted.|Pense nos torneios de previsão: os previsores mais confiáveis não eram os comentaristas, mas os generalistas humildes que revisavam suas opiniões conforme as evidências mudavam.
+The implication is uncomfortable: intellectual humility is not a virtue we merely admire, but a skill that measurably improves judgement.|A consequência é incômoda: a humildade intelectual não é só uma virtude que admiramos, mas uma habilidade que melhora o julgamento de forma mensurável.
+The synergies are compelling on paper, but I remain wary of cultural friction.|As sinergias são convincentes no papel, mas continuo receoso com o atrito cultural.
+Culture is invariably cited when deals falter, yet rarely quantified. Do we have anything beyond intuition?|A cultura sempre é citada quando os negócios fracassam, mas raramente é medida. Temos algo além da intuição?
+The engagement surveys diverge sharply: theirs reward autonomy, ours prize consensus.|As pesquisas de engajamento divergem muito: as deles valorizam a autonomia, as nossas, o consenso.
+Then integration should be phased, with joint teams on two pilot products before any structural merger.|Então a integração deve ser em fases, com equipes conjuntas em dois produtos-piloto antes de qualquer fusão estrutural.
+That tempers the risk without forfeiting the upside. I'd support it on that basis.|Isso reduz o risco sem abrir mão do ganho possível. Eu apoiaria nessa base.
+Then let's table the formal vote until the pilots report.|Então vamos adiar a votação formal até os pilotos apresentarem resultados.
+What distinguishes a good leader from a merely competent manager?|O que distingue um bom líder de um gerente apenas competente?
+Managers optimise what exists; leaders interrogate whether it should exist at all.|Gerentes otimizam o que existe; líderes questionam se aquilo deveria existir.
+That sounds almost disruptive.|Isso soa quase como uma ruptura.
+Occasionally it is. But the harder discipline is restraint: knowing when not to intervene so that others can develop judgement of their own.|Às vezes é. Mas a disciplina mais difícil é a contenção: saber quando não intervir para que os outros desenvolvam o próprio julgamento.
+Is that learned or innate?|Isso se aprende ou é inato?
+Largely learned, and usually through mistakes one would rather forget.|Em grande parte se aprende, e geralmente por meio de erros que preferiríamos esquecer.

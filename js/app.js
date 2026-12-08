@@ -127,6 +127,22 @@
     if (v) { n.className = 'voice'; n.textContent = 'Voz: ' + v.name + ' (' + v.lang + ')'; }
     else { n.className = 'voice warn'; n.textContent = 'Seu aparelho não tem voz ' + a.name.toLowerCase() + ' (' + a.lang + '). Vai tocar na voz padrão em inglês; instale a voz nas configurações do sistema para ouvir o sotaque real.'; }
   }
+  // Aviso global: o aparelho não tem NENHUMA voz em inglês (ou nenhuma síntese de voz). Sem isso o aluno só ouve silêncio e acha que o site quebrou.
+  let voiceBannerShown = false, emptyVoiceTicks = 0;
+  function checkEnglishVoice() {
+    if (voiceBannerShown || !$('app') || $('app').hidden) return;
+    const hasClips = Object.keys(VOICE.map || {}).length > 0;
+    const vs = synth ? synth.getVoices() : [];
+    if (hasClips || (synth && vs.some(v => /^en/i.test(v.lang.replace('_', '-'))))) return; // com voz em inglês: ok
+    if (synth && !vs.length && ++emptyVoiceTicks < 4) return; // a lista de vozes pode demorar a carregar: espera uns 12 s
+    voiceBannerShown = true;
+    const b = document.createElement('div'); b.className = 'voice warn'; b.setAttribute('role', 'alert'); b.id = 'no-voice';
+    b.textContent = synth ? 'Seu aparelho não tem voz em inglês instalada, então os áudios podem ficar mudos. No Android: Configurações > Idioma > Saída de texto para voz > instalar inglês. No iPhone: Ajustes > Acessibilidade > Conteúdo Falado > Vozes. Ou abra no Chrome ou Edge no computador. ' : 'Este navegador não tem síntese de voz, então os áudios não vão tocar. Use Chrome, Edge ou Safari. ';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'ghost small'; x.textContent = 'Entendi'; x.onclick = () => b.remove(); b.append(x);
+    $('app').insertBefore(b, $('app').children[1] || null);
+    if (window.OBS) window.OBS.log('audio_error', synth ? 'sem voz em inglês no aparelho' : 'sem síntese de voz', 'voices');
+  }
+  setInterval(checkEnglishVoice, 4000);
   const live = [];
   /* Voz própria: se existir um mp3 gravado para o texto (audio/voz/manifest.json), ele toca no lugar da voz do aparelho. */
   const VOICE = { map: null, lang: ['en-US'], el: null };

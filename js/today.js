@@ -67,8 +67,18 @@
   // início de cada etapa (uma vez por dia): mede quanto o aluno demora para começar
   const T0 = Date.now();
   function markStart() { try { const k = STEPS[S.step] && STEPS[S.step].k; S.started = S.started || {}; if (!k || S.started[k]) return; S.started[k] = 1; save(); window.RECALL && window.RECALL.log('today-' + k, 'start', null, null, { wait_s: Math.round((Date.now() - T0) / 1000) }); } catch (e) { /* segue */ } }
+  // saída de uma etapa começada e não concluída (aba oculta ou fechada): "abandono" = saiu sem terminar, no máximo uma vez por etapa e por dia
+  let T_STEP = Date.now();
+  function markAbandon() {
+    try {
+      const st = STEPS[S.step], k = st && st.k; if (!k || S.done[k] || !S.started || !S.started[k]) return;
+      S.abandoned = S.abandoned || {}; if (S.abandoned[k]) return; S.abandoned[k] = 1; save();
+      window.RECALL && window.RECALL.log('today-' + k, 'abandon', null, null, { active_s: Math.round((Date.now() - T_STEP) / 1000) });
+    } catch (e) { /* segue */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ROOT && document.body.contains(ROOT)) markAbandon(); });
   function draw() {
-    markStart();
+    markStart(); T_STEP = Date.now();
     const root = ROOT; root.textContent = ''; window.SKUI.unembed();
     const ds = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     const recBtn = el('button', { class: 'td-pill', type: 'button', onclick: openRecall }, '🧠 Recall');

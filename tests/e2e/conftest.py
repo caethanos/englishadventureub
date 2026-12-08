@@ -24,7 +24,7 @@ def base_url():
 @pytest.fixture(scope='session')
 def browser():
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])  # microfone falso para testar gravação
         yield b
         b.close()
 
