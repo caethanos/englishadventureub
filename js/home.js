@@ -91,8 +91,8 @@
   /* ---------- o que fazer agora ---------- */
   function todo() {
     const list = [], P = A().P(), g = isGuest(), c = window.JRN.course();
-    if (!P.prefs.onb) list.push({ icon: '🧭', title: 'Build your plan', sub: 'Monte seu plano · 3 perguntas', chip: 'Start here', hue: 'geral', required: true, onclick: () => A().showView('onb') });
-    if (!g && !A().acct.contactDone && P.prefs.onb) list.push({ icon: '📇', title: 'Save your contact', sub: 'Salve seu contato para o instrutor', chip: 'Required', hue: 'pro', required: true, onclick: () => {
+    if (!P.prefs.onb) list.push({ icon: '🧭', title: 'Monte seu plano', sub: 'Responda 3 perguntas', chip: 'Primeiros passos', hue: 'geral', required: true, onclick: () => A().showView('onb') });
+    if (!g && !A().acct.contactDone && P.prefs.onb) list.push({ icon: '📇', title: 'Salve seu contato', sub: 'Salve seu contato para o instrutor', chip: 'Obrigatório', hue: 'pro', required: true, onclick: () => {
       const contact = document.querySelector('.contact');
       if (!contact) return;
       const plan = contact.closest('details.library-plan');
@@ -100,23 +100,25 @@
       contact.scrollIntoView({ block: 'start' });
     } });
     const next = A().nextTrackToDo && A().nextTrackToDo();
-    if (next) { const s = sentStat(next); list.push({ icon: '📖', title: next.title, sub: next.level + ' · ' + s.done + '/' + s.total, chip: window.JRN.isPriority(next) ? '⭐ Priority' : 'Next', hue: next.ctx, frac: frac(s), required: true, onclick: () => A().openSentenceTrack(next.id) }); }
+    if (next) { const s = sentStat(next); list.push({ icon: '📖', title: next.title, sub: next.level + ' · ' + s.done + '/' + s.total, chip: window.JRN.isPriority(next) ? 'Prioridade' : 'Próxima atividade', hue: next.ctx, frac: frac(s), required: true, onclick: () => A().openSentenceTrack(next.id) }); }
     const alex = sk().find(t => t.kind === 'alex');
-    if (alex && c.ad < c.at) { const s = skillStat(alex); list.push({ icon: '📞', title: 'Fala Comigo!', sub: s.done + '/' + s.total + ' calls · required', chip: 'Required', hue: 'alex', frac: frac(s), locked: g, required: true, onclick: () => g ? loginModal('Fala Comigo!') : window.SKUI.open(alex.id) }); }
+    if (alex && c.ad < c.at) { const s = skillStat(alex); list.push({ icon: '📞', title: 'Fala Comigo!', sub: s.done + '/' + s.total + ' ligações obrigatórias', chip: 'Obrigatório', hue: 'alex', frac: frac(s), locked: g, required: true, onclick: () => g ? loginModal('Fala Comigo!') : window.SKUI.open(alex.id) }); }
     return list;
   }
 
   function home(root) {
     root.textContent = ''; root.classList.add('nfx');
-    const P = A().P(), name = (A().displayName ? A().displayName() : '').split(' ')[0], g = isGuest();
-    const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening', greetPt = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
-    const list = todo(), first = list[0];
-    const hero = el('section', { class: 'hero', style: '--h:' + (first && HUE[first.hue] != null ? HUE[first.hue] : 200) });
-    hero.append(el('p', { class: 'hero-hi' }, greet + (name && name !== 'aluno' ? ', ' + name : '') + '! 👋', pt(greetPt + '!')));
+    const g = isGuest(), first = todo()[0];
+    const hero = el('section', { class: 'hero' });
     if (first) {
-      hero.append(el('div', { class: 'hero-tag', text: first.chip }), el('h1', { class: 'hero-t', text: first.title }), el('p', { class: 'hero-s', text: first.sub }),
-        el('div', { class: 'actions' }, el('button', { class: 'primary big', type: 'button', onclick: first.onclick }, '▶ ' + (first.frac ? 'Continue' : 'Start'), pt(first.frac ? 'Continuar' : 'Começar'))));
-    } else hero.append(el('h1', { class: 'hero-t' }, 'You are all caught up! 🎉', pt('Você está em dia!')), el('p', { class: 'hero-s', text: 'Escolha qualquer trilha abaixo ou faça o teste de nivelamento.' }));
+      hero.append(el('div', { class: 'hero-tag', text: first.chip }),
+        el('h1', { class: 'hero-t', text: first.title }), el('p', { class: 'hero-s', text: first.sub }),
+        el('div', { class: 'actions' }, el('button', { class: 'primary big', type: 'button',
+          text: first.frac ? 'Continuar' : 'Começar', onclick: first.onclick })));
+    } else {
+      hero.append(el('h1', { class: 'hero-t', text: 'Você está em dia' }),
+        el('p', { class: 'hero-s', text: 'Escolha uma trilha ou faça o teste de nivelamento.' }));
+    }
     root.append(hero);
     const extra = el('div', { class: 'nfx-extra' }); window.JRN.homeExtra(extra);
 
@@ -125,7 +127,7 @@
     const HUE_CTX = { cultura: 'cul', esporte: 'esp', academico: 'aca', profissional: 'pro', familia: 'fam', escola: 'esc' };
     const map = el('section', { class: 'library', 'aria-label': 'Biblioteca de atividades' });
     const skills = sk().filter(t => skillStat(t).total > 0).map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return tile({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total, hue: t.kind, frac: frac(s), locked: lock, star: !!t.required, onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
-    skills.push(tile({ icon: '🚀', title: 'Challenge', sub: 'Desafio de nível', hue: 'exam', locked: g, onclick: () => g ? loginModal('Challenge') : A().showView('place') }));
+    skills.push(tile({ icon: '🚀', title: 'Desafio de nível', sub: 'Teste de nivelamento', hue: 'exam', locked: g, onclick: () => g ? loginModal('Challenge') : A().showView('place') }));
     const ai = window.SKUI.aiTrack;
     skills.push(tile({ title: ai.title, sub: 'Disponível em uma campanha futura', hue: 'neuro', locked: true,
       onclick: () => window.SKUI.open(ai.id) }));
