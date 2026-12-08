@@ -522,3 +522,6 @@ select{max-width:100%}
 .ptl{font-style:italic;color:var(--mute)}
 .ptline{margin:2px 0 8px}
 .ptbtn{min-height:44px;padding:0 4px}
+.ptbox{margin:4px 0 8px}.ptbtn{margin:4px 0}
+.td-act .sk-h{font-size:1.15rem}.td-act .praise{margin-bottom:10px}
+.td-nav .primary[disabled]{opacity:.45}

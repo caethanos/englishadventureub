@@ -13,7 +13,10 @@
   const SIMPLE = { roleplay: 'Escreva, traduza, ouça e fale', alex: 'Resolva problemas por telefone (obrigatória)', vocab: 'Aprenda palavras com cartões', listen: 'Ouça e responda', write: 'Escreva frases e veja a correção', speak: 'Fale e veja sua pronúncia', cert: 'Conheça os exames internacionais', gringo: 'Entenda como os gringos falam de verdade', neuro: 'Estude do jeito que o cérebro gosta', exam: 'Faça uma prova com tempo', hang: 'Converse com amigos', guide: 'Crie seu texto, fale e envie ao instrutor', echo: 'Ouça, entenda e fale, degrau por degrau', fix: 'Envie um texto seu e receba a correção do instrutor' };
   const KIND_LABEL = { roleplay: 'sessões', alex: 'ligações', vocab: 'cartões', listen: 'exercícios', write: 'textos', speak: 'frases', cert: 'exames', gringo: 'lições', neuro: 'lições', exam: 'simulados', hang: 'conversas', guide: 'roteiros', echo: 'textos', fix: 'pedidos' };
   const PASS = { listen: 0.66, cert: 0.5, neuro: 0.5, gringo: 0.8, exam: 0.6, speak: 0.8, hang: 0.75 };
-  let cur = null, timers = [], recStream = null;
+  let cur = null, timers = [], recStream = null, EMB = null;
+  // Ritmo: a quantidade cresce com a evolução do aluno na plataforma (1 a 5), não a cada atividade.
+  const evolution = () => { const P = A().P(); const n = o => Object.values(o || {}).filter(x => x && x.done).length; return n(P.skill) + n(P.prog); };
+  const rhythmStage = () => { const n = evolution(); return n < 8 ? 1 : n < 20 ? 2 : n < 45 ? 3 : n < 90 ? 4 : 5; };
 
   const tracks = () => A().data().tracks;
   const trackById = id => tracks().find(t => t.id === id);
@@ -54,6 +57,7 @@
     A().showView('skill'); render(); A().renderSide();
   }
   function render() {
+    if (EMB) { embedRender(); return; }
     stop();
     const t = cur.track, it = cur.item, root = $('sk-root'); root.textContent = '';
     root.append(el('div', { class: 'ctx' }, el('div', null, el('div', { class: 't' }, t.title, el('span', { class: 'lvl', text: it.level || 'A1' })), el('div', { class: 'p', text: t.desc })),
@@ -70,9 +74,9 @@
     const h = it.title || it.sit; if (h) area.append(el('h2', { class: 'sk-h', text: h }));
     Object.assign({ vocab, listen, write, speak, cert, neuro, gringo, exam, hang }, window.JRN ? window.JRN.kinds : {})[t.kind](area, it, t);
   }
-  const goNext = () => { const t = cur.track, i = t.items.indexOf(cur.item); const ok = t.items.filter(A().itemOpen), nx = t.items.slice(i + 1).find(x => A().itemOpen(x) && !prog(x.id).done) || ok.find(x => !prog(x.id).done) || ok[(ok.indexOf(cur.item) + 1) % ok.length]; open(t.id, nx.id); };
-  const nextBtn = () => el('button', { class: 'primary', type: 'button', text: 'Próxima atividade', onclick: goNext });
-  const finish = (score, pass, data) => { if (pass) { const a = document.querySelector('#sk-root .sk-area'); if (a && !a.querySelector('.praise')) a.prepend(el('div', { class: 'praise', role: 'status', text: '⭐ Muito bem! Atividade concluída.' })); } return A().skillSave(cur.item.id, cur.track.id, score, pass, data); };
+  const goNext = () => { if (EMB) { EMB.next(); return; } const t = cur.track, i = t.items.indexOf(cur.item); const ok = t.items.filter(A().itemOpen), nx = t.items.slice(i + 1).find(x => A().itemOpen(x) && !prog(x.id).done) || ok.find(x => !prog(x.id).done) || ok[(ok.indexOf(cur.item) + 1) % ok.length]; open(t.id, nx.id); };
+  const nextBtn = () => EMB ? el('span', { hidden: '' }) : el('button', { class: 'primary', type: 'button', text: 'Próxima atividade', onclick: goNext });
+  const finish = (score, pass, data) => { if (pass && EMB) EMB.onDone(true); if (pass) { const a = EMB ? EMB.area : document.querySelector('#sk-root .sk-area'); if (a && !a.querySelector('.praise')) a.prepend(el('div', { class: 'praise', role: 'status', text: '⭐ Muito bem! Atividade concluída.' })); } return A().skillSave(cur.item.id, cur.track.id, score, pass, data); };
   // Bandeira + nome do sotaque. Ao tocar, o sotaque é escolhido e o texto é pronunciado nele.
   const accBar = getText => {
     const b = el('div', { class: 'seg flags', role: 'group', 'aria-label': 'Accent / Sotaque' });
@@ -119,7 +123,8 @@
     const isDue = w => !S()[w] || S()[w].due <= today();
     const mastered = () => cards.filter(c => boxOf(c.w) >= 3).length;
     let queue = cards.filter(c => isDue(c.w)).map(c => c.w), asked = 0;
-    area.append(el('p', { class: 'mini', text: 'Cada cartão volta em intervalos crescentes. O baralho conclui quando todos chegam à caixa 3 (acertos em dias diferentes). Agora: ' + mastered() + ' de ' + cards.length + ' cartões na caixa 3 ou mais.', en: 'Each card returns at growing intervals. The deck is done when every card reaches box 3 (correct on different days). Now: ' + mastered() + ' of ' + cards.length + ' cards in box 3 or higher.' }), accBar());
+    if (EMB) queue = queue.slice(0, [3, 4, 5, 6, 8][rhythmStage() - 1]);
+    if (!EMB) area.append(el('p', { class: 'mini', text: 'Cada cartão volta em intervalos crescentes. O baralho conclui quando todos chegam à caixa 3 (acertos em dias diferentes). Agora: ' + mastered() + ' de ' + cards.length + ' cartões na caixa 3 ou mais.', en: 'Each card returns at growing intervals. The deck is done when every card reaches box 3 (correct on different days). Now: ' + mastered() + ' of ' + cards.length + ' cards in box 3 or higher.' }), accBar());
     const stage = el('div', { class: 'fc' }); area.append(stage);
     const fin = () => { const sc = mastered() / cards.length; finish(sc, mastered() === cards.length, {}); };
     const optsOf = {};
@@ -127,6 +132,7 @@
     (function show(revealed, pick) {
       stage.textContent = '';
       if (!queue.length) {
+        if (EMB) EMB.onDone(true);
         const done = mastered() === cards.length;
         stage.append(el('p', { class: 'sk-score ' + (done ? 'ok' : ''), text: asked ? 'Sessão concluída. ' + mastered() + ' de ' + cards.length + ' cartões na caixa 3 ou mais.' : 'Nenhum cartão para revisar agora. Volte amanhã para a próxima revisão.' }));
         const row = el('div', { class: 'actions' });
@@ -173,7 +179,8 @@
   /* ---------- Escrita guiada ---------- */
   function write(area, it) {
     const known = A().allWords(); const list = [...known];
-    area.append(el('p', { class: 'sk-task', text: it.task }), el('p', { class: 'mini', text: it.pt }));
+    const MIN = EMB ? Math.max(5, Math.ceil(it.min * [0.5, 0.6, 0.75, 0.9, 1][rhythmStage() - 1])) : it.min;
+    area.append(el('p', { class: 'sk-task', text: it.task }), A().ptLine(it.pt, it.level));
     const ta = el('textarea', { id: 'sk-ta', 'aria-label': 'Seu texto em inglês', placeholder: 'Escreva aqui em inglês…' }), out = el('div', { class: 'sk-out', 'aria-live': 'polite' });
     const btn = el('button', { class: 'primary', type: 'button', text: 'Corrigir meu texto' });
     area.append(ta, el('div', { class: 'actions' }, btn), out);
@@ -181,7 +188,7 @@
       const txt = ta.value.trim(); out.textContent = '';
       if (!txt) { out.append(el('p', { class: 'note warn', text: 'Escreva algo primeiro.' })); return; }
       const words = A().norm(txt).split(' ').filter(Boolean), low = txt.toLowerCase();
-      const checks = [{ ok: words.length >= it.min, label: 'Pelo menos ' + it.min + ' palavras (você escreveu ' + words.length + ')' }];
+      const checks = [{ ok: words.length >= MIN, label: 'Pelo menos ' + MIN + ' palavras (você escreveu ' + words.length + ')' }];
       it.must.forEach(m => checks.push({ ok: new RegExp(m.re, 'i').test(low), label: m.label }));
       const ul = el('ul', { class: 'sk-list' }); checks.forEach(c => ul.append(el('li', { class: c.ok ? 'okc' : 'badc', text: (c.ok ? 'Ok: ' : 'Falta: ') + c.label })));
       out.append(ul);
@@ -198,7 +205,7 @@
       if (tips.length) out.append(el('p', { class: 'mini', text: 'Dicas' }), el('ul', { class: 'sk-list' }, tips.map(t => el('li', { text: t }))));
       const n = checks.filter(c => c.ok).length, sc = n / checks.length, pass = n === checks.length;
       out.append(el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: pass ? 'Texto completo. Atividade concluída.' : 'Quase lá: complete os itens que faltam e corrija de novo.' }));
-      out.append(el('details', null, el('summary', { text: it.level ? 'Ver um exemplo resumido (o seu precisa ter ' + it.min + '+ palavras)' : 'Ver um texto de exemplo' }), el('p', { class: 'sk-model', text: it.model }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir o exemplo', onclick: () => say(it.model, A().P().prefs.speed) })));
+      out.append(el('details', null, el('summary', { text: it.level ? 'Ver um exemplo resumido (o seu precisa ter ' + MIN + '+ palavras)' : 'Ver um texto de exemplo' }), el('p', { class: 'sk-model', text: it.model }), el('button', { class: 'ghost small', type: 'button', text: 'Ouvir o exemplo', onclick: () => say(it.model, A().P().prefs.speed) })));
       if (pass) out.append(nextBtn());
       finish(sc, pass, { w: words.length });
     };
@@ -218,9 +225,9 @@
       const strip = el('div', { class: 'strip' }); r.ops.forEach(o => strip.append(el('span', { class: 'w ' + o.k, text: o.k === 'extra' ? o.u : o.t }))); 
       out.append(el('p', { class: 'mini', text: 'Entendi: “' + text + '”' }), strip, el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + (pass ? '. Atividade concluída.' : '. Precisa de ' + pct(({ B2: 0.85, C1: 0.88, C2: 0.9 }[it.level] || PASS.speak)) + '. Ouça o modelo e tente de novo.') }));
       finish(r.acc, pass, {});
-      if (blob) out.append(el('button', { class: 'ghost', type: 'button', text: 'Salvar gravação', onclick: async e => { e.target.disabled = true; try { const w = await A().skillRec(it.id, blob, r.acc, text); e.target.textContent = w === 'banco' ? 'Salva no seu banco' : 'Salva neste aparelho'; } catch (x) { e.target.disabled = false; out.append(el('p', { class: 'note warn', text: 'Não foi possível salvar: ' + (x.message || 'erro') })); } } }));
+      const sendIt = (acc, t) => el('button', { class: 'primary', type: 'button', text: 'Enviar', onclick: async e => { e.target.disabled = true; e.target.textContent = 'Enviando…'; try { if (blob) await A().skillRec(it.id, blob, acc, t); } catch (x) { /* segue mesmo assim */ } goNext(); } });
       if (blob) { const au = el('audio', { controls: '', src: URL.createObjectURL(blob) }); out.append(au); }
-      if (pass) out.append(nextBtn());
+      out.append(el('div', { class: 'actions' }, sendIt(r.acc, text)));
     };
     rec.onclick = async () => {
       if (on) { on = false; rec.textContent = 'Gravar e avaliar'; if (mr && mr.state !== 'inactive') mr.stop(); if (sr) sr.stop(); return; }
@@ -234,7 +241,7 @@
       out.textContent = '';
       out.append(el('p', { class: 'note', text: 'Este navegador não avalia a pronúncia sozinho. Ouça sua gravação e compare com o modelo.', en: 'This browser cannot score pronunciation. Listen to your recording and compare it with the model.' }));
       if (blob) out.append(el('audio', { controls: '', src: URL.createObjectURL(blob) }));
-      out.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Soou parecido com o modelo', onclick: () => { out.append(el('p', { class: 'sk-score ok', text: 'Concluída pela sua autoavaliação.' }), nextBtn()); finish(0.8, true, { self: 1 }); } }), el('button', { class: 'ghost', type: 'button', text: 'Quero tentar de novo', onclick: render })));
+      out.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Enviar', onclick: e => { e.target.disabled = true; finish(0.8, true, { self: 1 }); (async () => { try { if (blob) await A().skillRec(it.id, blob, 0.8, ''); } catch (x) { /* ok */ } goNext(); })(); } }), el('button', { class: 'ghost', type: 'button', text: 'Quero tentar de novo', onclick: render })));
     }
   }
 
@@ -351,6 +358,19 @@
         el('span', { class: 'stars', 'aria-label': s.done + ' de ' + s.total + ' feitos', text: '★'.repeat(n) + '☆'.repeat(5 - n) + '  ' + s.done + '/' + s.total }))); });
     root.append(g);
   }
-  window.SKH = { say, accBar, quiz, finish, nextBtn, render, el };
-  window.SKUI = { side, open, stop, title, home, ICON, KIND: KIND_LABEL };
+  /* ---------- atividade dentro da tela "Hoje" ---------- */
+  const KINDS = () => Object.assign({ vocab, listen, write, speak, cert, neuro, gringo, exam, hang }, window.JRN ? window.JRN.kinds : {});
+  function embedRender() {
+    stop(); const E = EMB, a = E.area; a.textContent = ''; a.classList.add('sk-area');
+    const it = cur.item, h = it.title || it.sit; if (h) a.append(el('h2', { class: 'sk-h', text: h }));
+    KINDS()[cur.track.kind](a, it, cur.track);
+  }
+  function embed(area, trackId, itemId, onDone, next) {
+    const t = trackById(trackId); if (!t) return false;
+    const it = t.items.find(x => x.id === itemId); if (!it || !A().itemOpen(it)) return false;
+    cur = { track: t, item: it }; EMB = { area, onDone, next }; embedRender(); return true;
+  }
+  function unembed() { if (EMB) { EMB = null; stop(); } }
+  window.SKH = { say, accBar, quiz, finish, nextBtn, render, goNext, el };
+  window.SKUI = { side, open, stop, title, home, ICON, KIND: KIND_LABEL, embed, unembed, stage: rhythmStage, evolution };
 })();

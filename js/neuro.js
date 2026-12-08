@@ -114,7 +114,7 @@
   }
 
   function intro(root, t) {
-    const k = t.kind; if (!INTRO[k]) return;
+    const k = t.kind; if (!INTRO[k] || (window.APP_CONFIG && window.APP_CONFIG.VIDEO === false)) return;
     const host = el('div', { class: 'neuro-intro' }); root.append(host);
     const label = INTRO[k][0];
     const idle = () => { host.textContent = ''; host.append(el('div', { class: 'neuro-card' }, el('div', null, el('b', { text: '🧠 ' + (seen(k) ? 'Rever o vídeo desta trilha' : 'Antes de começar: por que isto funciona') }), el('div', { class: 'mini', text: label + ' · cerca de 1 minuto · Oakley, Levelt e Krashen' })), el('button', { class: seen(k) ? 'ghost small' : 'primary small', type: 'button', text: '▶ Assistir', onclick: () => { host.textContent = ''; player(host, k, idle); } }))); };

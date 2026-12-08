@@ -80,7 +80,7 @@
         const pass = r.manual || r.acc == null ? false : r.acc >= (NEED[it.level] || 0.7), msg = el('div');
         if (r.acc != null) msg.append(el('p', { class: 'sk-score ' + (pass ? 'ok' : 'bad'), text: 'Pronúncia ' + pct(r.acc) + (pass ? '. Atividade concluída.' : '. Ouça o modelo e tente de novo.') }));
         const row = el('div', { class: 'actions' });
-        if (r.blob) { const sv = el('button', { class: 'ghost', type: 'button', text: 'Enviar gravação ao instrutor', onclick: async () => { sv.disabled = true; try { await A().skillRec(it.id, r.blob, r.acc, r.text); sv.textContent = 'Enviada ✓'; } catch (x) { sv.disabled = false; sv.textContent = 'Não foi possível enviar'; } } }); row.append(sv); }
+        if (r.blob) { const sv = el('button', { class: 'primary', type: 'button', text: 'Enviar', onclick: async () => { sv.disabled = true; try { await A().skillRec(it.id, r.blob, r.acc, r.text); sv.textContent = 'Enviada ✓'; if (r.acc != null && pass) H().finish(r.acc, true, {}); H().goNext(); } catch (x) { sv.disabled = false; sv.textContent = 'Não foi possível enviar'; } } }); row.append(sv); }
         if (r.manual) row.append(el('button', { class: 'primary', type: 'button', text: 'Soou parecido com o modelo', onclick: () => { H().finish(0.8, true, { self: 1 }); row.append(H().nextBtn()); } }));
         if (pass) { H().finish(r.acc, true, {}); row.append(H().nextBtn()); }
         msg.append(row); rbox.querySelectorAll('.echo-res').forEach(n => n.remove()); msg.classList.add('echo-res'); rbox.append(msg);
@@ -193,7 +193,7 @@
           let p = null, m = null; if (audio && audio.blob) { m = (audio.blob.type || 'audio/webm').split(';')[0]; p = A().uid() + '/' + Date.now() + '-' + it.id + '-fala.' + ext(m); const up = await A().storage().from('submissions').upload(p, audio.blob, { contentType: m }); if (up.error) throw up.error; }
           const r = await A().rpc('save_submission', { p_item: it.id, p_draft: st.draft, p_improved: st.improved, p_audio: p, p_audio_mime: m, p_score: audio && audio.acc != null ? Math.round(audio.acc * 1000) / 1000 : null, p_video: null, p_video_mime: null, p_send: true });
           if (r.error) throw r.error; sub = r.data; fb(); msg.textContent = '✓ Enviado! Seu instrutor vai ouvir e escrever o feedback. Ele aparece aqui no topo.';
-          H().finish(1, true, { sent: 1 }); body.append(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Gravar o vídeo final →', onclick: () => go(6) }), H().nextBtn()));
+          H().finish(1, true, { sent: 1 }); body.append(el('div', { class: 'actions' }, (window.APP_CONFIG && window.APP_CONFIG.VIDEO === false) ? null : el('button', { class: 'primary', type: 'button', text: 'Gravar o vídeo final →', onclick: () => go(6) }), H().nextBtn()));
         } catch (e) { sendBtn.disabled = false; msg.textContent = 'Não foi possível enviar: ' + (e.message || 'erro') + '. Tente de novo.'; }
       } }), msg = el('p', { class: 'note', 'aria-live': 'polite' });
       body.append(el('p', { class: 'sk-read', text: st.improved }), el('p', { class: 'mini', text: nw(st.improved) + ' palavras · ' + (audio && audio.blob ? 'áudio gravado' + (audio.acc != null ? ' (' + pct(audio.acc) + ')' : '') : 'sem áudio (volte e grave para o instrutor ouvir)') }), el('div', { class: 'actions' }, el('button', { class: 'ghost', type: 'button', text: '← Gravar de novo', onclick: () => go(4) }), sendBtn), msg);

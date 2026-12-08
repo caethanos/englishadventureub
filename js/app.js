@@ -185,14 +185,12 @@
     if (autoplay && userActed) setTimeout(playCurrent, 350);
   }
 
-  // Português abaixo do inglês: sempre visível (em itálico) em A1, A2 e B1; de B2 em diante só ao clicar em "Mostrar".
-  const PT_OPEN = ['A1', 'A2', 'B1'];
-  function ptInto(node, text, level) {
+  // Português sob demanda: botão "Mostrar em português" em todos os níveis (texto em itálico).
+  function ptInto(node, text) {
     node.textContent = ''; if (!text) return;
-    if (PT_OPEN.includes(level || 'A1')) { node.append(el('em', { class: 'ptl', text })); return; }
-    const em = el('em', { class: 'ptl', text, hidden: true }), b = el('button', { class: 'linklike ptbtn', type: 'button', text: 'Mostrar português', 'aria-expanded': 'false' });
-    b.onclick = () => { em.hidden = !em.hidden; b.textContent = em.hidden ? 'Mostrar português' : 'Esconder português'; b.setAttribute('aria-expanded', String(!em.hidden)); };
-    node.append(b, ' ', em);
+    const em = el('em', { class: 'ptl', text, hidden: true }), b = el('button', { class: 'ghost small ptbtn', type: 'button', text: 'Mostrar em português', 'aria-expanded': 'false' });
+    b.onclick = () => { em.hidden = !em.hidden; b.textContent = em.hidden ? 'Mostrar em português' : 'Esconder português'; b.setAttribute('aria-expanded', String(!em.hidden)); };
+    node.append(b, el('div', { class: 'ptbox' }, em));
   }
   const ptLine = (text, level) => { const d = el('div', { class: 'ptline' }); ptInto(d, text, level); return d; };
   function renderSentence() {

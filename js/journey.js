@@ -248,7 +248,7 @@
     root.append(el('h1', { class: 'hello', text: '🚀 Desafio de nível', en: '🚀 Level challenge' }));
     if (!targets.length) { root.append(el('p', { class: 'hello-sub', text: 'Você já está no nível mais alto disponível (' + cur + ').' })); return; }
     root.append(el('p', { class: 'hello-sub', text: 'Seu nível hoje: ' + cur + '. Está achando fácil? Aceite o desafio: passe nas 4 habilidades para subir de nível.', en: 'Your level today: ' + cur + '. Finding it easy? Take the challenge: pass all 4 skills to move up.' }),
-      el('ul', { class: 'sk-list' }, ['Leitura (10 min)', 'Escuta com áudios e vídeos (10 min)', 'Escrita (10 min)', 'Fala (10 min)'].map(x => el('li', { text: x })), el('li', { text: 'Duração total: 40 minutos. Você pode entregar cada parte antes do tempo acabar. Para passar, tire 70% ou mais em cada habilidade.' })), el('p', { class: 'mini', text: 'Faça em um lugar silencioso, com som ligado. Os áudios e vídeos são fictícios e usam o vocabulário do nível. A parte de fala precisa do microfone e do Chrome ou Edge.' }));
+      el('ul', { class: 'sk-list' }, ['Leitura (10 min)', 'Escuta com áudios (10 min)', 'Escrita (10 min)', 'Fala (10 min)'].map(x => el('li', { text: x })), el('li', { text: 'Duração total: 40 minutos. Você pode entregar cada parte antes do tempo acabar. Para passar, tire 70% ou mais em cada habilidade.' })), el('p', { class: 'mini', text: 'Faça em um lugar silencioso, com som ligado. Os áudios e vídeos são fictícios e usam o vocabulário do nível. A parte de fala precisa do microfone e do Chrome ou Edge.' }));
     const pick = el('div', { class: 'seg' }); root.append(el('p', { class: 'enun', text: 'Quero fazer o teste para o nível:', en: 'I want to take the test for level:' }), pick);
     targets.forEach(L => pick.append(el('button', { type: 'button', text: L, onclick: () => run(L) })));
     const stage = el('div', { class: 'ex' }); root.append(stage);
@@ -273,6 +273,7 @@
       }
     }
     function mcq(items, kind) {
+      if ((window.APP_CONFIG && window.APP_CONFIG.VIDEO === false)) { const ok = items.filter(x => !x.video); if (ok.length) items = ok; }
       const f = (box, close) => { const ans = new Array(items.length).fill(-1), plays = {}; let i = 0; if (kind === 'listen') box.append(H().accBar());
         const q = el('div'); box.append(q); const grade = () => items.reduce((a, it, k) => a + (ans[k] === it.a ? 1 : 0), 0) / items.length; f.partial = grade;
         function vid(v, k) {

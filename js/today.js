@@ -37,16 +37,24 @@
   /* ---------- escolha da atividade de cada etapa ---------- */
   const tracks = () => (A().data().tracks || []);
   const prog = id => A().P().skill[id] || {};
+  // Tamanho do texto por etapa; o limite sobe conforme o aluno evolui na plataforma (ritmo 1 a 5), não a cada atividade.
+  const W = s => (String(s || '').match(/\S+/g) || []).length;
+  const SIZE = { listen: i => (i.lines || []).reduce((n, l) => n + W(l.en), 0), read: i => W(i.en), speak: i => W(i.en), write: i => i.min || 0 };
+  const CAP = { listen: [26, 34, 45, 60, 1e9], read: [12, 29, 42, 55, 1e9], speak: [8, 12, 16, 20, 1e9], write: [10, 15, 30, 45, 1e9] };
+  const rhythm = () => window.SKUI.stage();
   function pick(step) {
     const t = tracks().find(x => x.id === step.track); if (!t) return null;
     let it = S.picks[step.k] && t.items.find(i => i.id === S.picks[step.k]);
-    if (!it) { const open = t.items.filter(A().itemOpen); it = open.find(i => !prog(i.id).done) || open[0]; if (it) { S.picks[step.k] = it.id; save(); } }
+    if (!it) {
+      const open = t.items.filter(A().itemOpen), undone = open.filter(i => !prog(i.id).done), sz = SIZE[step.k], cap = CAP[step.k] ? CAP[step.k][rhythm() - 1] : 1e9;
+      it = (sz ? undone.find(i => sz(i) <= cap) || undone.slice().sort((a, b) => sz(a) - sz(b))[0] : undone[0]) || open[0];
+      if (it) { S.picks[step.k] = it.id; save(); }
+    }
     return it ? { t, it } : null;
   }
   function isDone(step) {
     if (S.done[step.k]) return true;
-    if (!step.track) return false;
-    const p = pick(step); return !!(p && prog(p.it.id).done);
+    return false;
   }
 
   /* ---------- tela ---------- */
@@ -57,7 +65,7 @@
   }
   function go(i) { S.step = Math.max(0, Math.min(LAST, i)); save(); draw(); window.scrollTo(0, 0); }
   function draw() {
-    const root = ROOT; root.textContent = '';
+    const root = ROOT; root.textContent = ''; window.SKUI.unembed();
     const ds = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     const recBtn = el('button', { class: 'td-pill', type: 'button', onclick: openRecall }, '🧠 Recall');
     recBtn.append(el('b', { text: '·' })); dueCount().then(n => { if (recBtn.lastChild) recBtn.lastChild.textContent = String(n); });
@@ -71,12 +79,15 @@
     root.append(S.step === 0 ? intro() : S.step === LAST ? finish() : cur.k === 'words' ? words() : cur.k === 'call' ? call() : activity(cur));
     const nav = el('div', { class: 'td-nav' });
     if (S.step > 0) nav.append(el('button', { class: 'ghost', type: 'button', onclick: () => go(S.step - 1) }, '← Voltar'));
-    nav.append(el('button', { class: 'primary', type: 'button', onclick: () => go(S.step >= LAST ? 0 : S.step + 1) }, S.step === 0 ? 'Começar →' : S.step === STEPS.length ? 'Concluir ✓' : S.step >= LAST ? 'Voltar ao início' : 'Próximo →'));
+    const nx = el('button', { id: 'td-next', class: 'primary', type: 'button', onclick: () => go(S.step >= LAST ? 0 : S.step + 1) }, S.step === 0 ? 'Começar →' : S.step === STEPS.length ? 'Concluir ✓' : S.step >= LAST ? 'Voltar ao início' : 'Próximo →');
+    const gated = S.step >= 1 && S.step <= STEPS.length && !STEPS[S.step - 1].opt && !isDone(STEPS[S.step - 1]);
+    if (gated) { nx.disabled = true; nx.title = 'Termine a atividade para continuar'; }
+    nav.append(nx);
     root.append(nav);
   }
   function intro() {
     const c = el('div', { class: 'td-card' }, el('span', { class: 'td-tag', text: 'Plano de hoje' }), el('h2', { text: 'Sua rotina de 30 minutos' }),
-      el('p', { class: 'td-mut', text: 'Um passo por vez, sem pressa. Deixe o celular em outro cômodo e fale em voz alta. O que você errar ou guardar vai para o seu Recall.' }));
+      el('p', { class: 'td-mut', text: 'Um passo por vez, sem pressa. Deixe o celular em outro cômodo e fale em voz alta. O que você errar ou guardar vai para o seu Recall.' }), el('p', { class: 'td-mut', text: 'Ritmo ' + rhythm() + ' de 5: os textos começam curtos e crescem aos poucos, conforme você evolui na plataforma.' }));
     const ul = el('ul', { class: 'td-list' });
     STEPS.forEach((s, i) => ul.append(el('li', null, el('span', { class: 'td-dot', text: isDone(s) ? '✓' : String(i + 1) }), el('div', null, el('b', { text: s.n }), el('small', { text: s.sub })), el('span', { class: 'td-min', text: s.opt ? 'opcional · até ' + s.m + ' min' : s.m + ' min' }))));
     c.append(ul);
@@ -86,12 +97,12 @@
 
   /* ---------- etapas que abrem uma atividade que já existe ---------- */
   function activity(step) {
-    const p = pick(step), done = isDone(step);
+    const p = pick(step);
     const c = el('div', { class: 'td-card' }, el('span', { class: 'td-tag', text: step.ic + ' ' + step.n + ' · ' + step.m + ' min' }));
     if (!p) { c.append(el('h2', { text: 'Nenhuma atividade aberta aqui' }), el('p', { class: 'td-mut', text: 'Veja outras opções na Biblioteca.' })); return c; }
-    c.append(el('h2', { text: p.it.title || p.it.sit || step.n }), el('p', { class: 'td-mut', text: step.sub + ' · ' + (p.it.level || 'A1') }));
-    if (done) c.append(el('p', { class: 'td-ok', text: '✓ Concluída hoje' }));
-    c.append(el('div', { class: 'td-row' }, el('button', { class: 'primary big', type: 'button', onclick: () => { TODAY.from = true; window.SKUI.open(p.t.id, p.it.id); } }, done ? 'Rever' : 'Começar')));
+    const host = el('div', { class: 'td-act' }); c.append(host);
+    const ok = () => { S.done[step.k] = 1; save(); const n = document.getElementById('td-next'); if (n) { n.disabled = false; n.title = ''; } const b = document.querySelector('.td-stp.cur'); if (b) b.classList.add('done'); };
+    if (!window.SKUI.embed(host, p.t.id, p.it.id, ok, () => go(S.step + 1))) { host.append(el('p', { class: 'td-mut', text: 'Esta atividade não está disponível agora.' })); }
     return c;
   }
   // botão flutuante para voltar à sessão depois de abrir uma atividade
@@ -103,7 +114,7 @@
   }
 
   /* ---------- Meu vocabulário: escreve em português, vê em inglês ---------- */
-  const sentences = t => (t.match(/[^.!?\n]+[.!?]?/g) || []).map(x => x.trim()).filter(x => x.length > 1).slice(0, 6);
+  const sentences = t => (t.match(/[^.!?\n]+[.!?]?/g) || []).map(x => x.trim()).filter(x => x.length > 1).slice(0, [1, 2, 3, 4, 6][rhythm() - 1]);
   function words() {
     const c = el('div', { class: 'td-card' }, el('span', { class: 'td-tag', text: '🌎 Meu vocabulário · 5 min' }), el('h2', { text: 'Escreva em português, veja em inglês' }),
       el('p', { class: 'td-mut', text: 'Conte o que você precisa dizer no dia a dia. A tradução aparece enquanto você escreve. Guarde no Recall as frases que quiser lembrar.' }));
@@ -124,8 +135,9 @@
           WCACHE[pt] = res.translation;
         }
         r.querySelector('.en-s').textContent = WCACHE[pt];
+        if (!S.done.words) { S.done.words = 1; save(); const n = document.getElementById('td-next'); if (n) n.disabled = false; }
         const en = WCACHE[pt], b = el('button', { class: 'ghost small', type: 'button' }, '+ Recall');
-        b.onclick = async () => { b.disabled = true; const ok = await window.RECALL.add({ front: en, back: pt, source: 'translate', ref: 'today-words' }); if (ok) { b.textContent = '✓ No Recall'; S.saved++; if (S.saved >= 2) S.done.words = 1; save(); window.RECALL.log('today-words', 'frase', null, null, { n: S.saved }); } else { b.disabled = false; b.textContent = 'Tentar de novo'; } };
+        b.onclick = async () => { b.disabled = true; const ok = await window.RECALL.add({ front: en, back: pt, source: 'translate', ref: 'today-words' }); if (ok) { b.textContent = '✓ No Recall'; S.saved++; save(); window.RECALL.log('today-words', 'frase', null, null, { n: S.saved }); } else { b.disabled = false; b.textContent = 'Tentar de novo'; } };
         r.append(el('div', { class: 'td-row', style: 'margin-top:0' }, el('button', { class: 'ghost small', type: 'button', onclick: () => A().speak(en, 0.85) }, '🔊 Ouvir'), b));
       }
     }
