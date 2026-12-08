@@ -1,0 +1,71 @@
+{
+  "findings": [
+    {
+      "sev": "erro",
+      "area": "acessibilidade",
+      "title": "Elements must meet minimum color contrast ratio thresholds (color-contrast, serious) na tela home: 2 elemento(s)",
+      "detail": "header > .brand > span"
+    },
+    {
+      "sev": "erro",
+      "area": "acessibilidade",
+      "title": "Elements must meet minimum color contrast ratio thresholds (color-contrast, serious) na tela study: 3 elemento(s)",
+      "detail": "header > .brand > span"
+    },
+    {
+      "sev": "erro",
+      "area": "acessibilidade",
+      "title": "Elements must meet minimum color contrast ratio thresholds (color-contrast, serious) na tela prog: 1 elemento(s)",
+      "detail": "header > .brand > span"
+    },
+    {
+      "sev": "melhoria",
+      "area": "áudio",
+      "title": "Nenhum áudio gravado publicado: todo o som depende da voz do navegador/aparelho",
+      "detail": "audio/voz/manifest.json sem clips. Qualidade e sotaque variam por aparelho; alguns celulares não têm voz em inglês instalada."
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Fala Guiada” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Correção pontual” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Roleplay” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "“Fala Comigo!” exige login (visitante vê um aviso)",
+      "detail": "esperado; verificado só com o aluno de teste"
+    },
+    {
+      "sev": "info",
+      "area": "jornada",
+      "title": "Desafio pede login ao visitante (esperado)",
+      "detail": ""
+    }
+  ],
+  "stats": {
+    "axe_home": 1,
+    "axe_study": 1,
+    "axe_prog": 1,
+    "atividades": 340,
+    "perguntas": 316,
+    "frases": 552,
+    "links_na_tela": 0,
+    "visitante_abertas": 41,
+    "visitante_puladas": 11,
+    "premium_abertas": 66,
+    "premium_puladas": 0
+  }
+}
