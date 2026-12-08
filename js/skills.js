@@ -102,6 +102,7 @@
       }
       const q = qs[i];
       box.append(el('p', { class: 'sk-q', text: (i + 1) + '. ' + q.q }));
+      if (q.qpt) box.append(A().ptLine(q.qpt));
       const opts = el('div', { class: 'opts' }), fb = el('div', { class: 'sk-fb', 'aria-live': 'polite' });
       q.o.forEach((o, k) => opts.append(el('button', {
         type: 'button', class: 'opt', text: o, onclick: () => {
@@ -167,12 +168,13 @@
   function listen(area, it) {
     area.append(accBar());
     const row = el('div', { class: 'actions' }), tx = el('div', { class: 'sk-tx', hidden: true });
-    it.lines.forEach(l => tx.append(el('p', null, it.lines.length > 1 ? el('b', { text: l.w + ': ' }) : null, l.en, l.pt ? A().ptLine(l.pt, it.level) : null)));
+    it.lines.forEach(l => tx.append(el('p', null, it.lines.length > 1 ? el('b', { text: l.w + ': ' }) : null, l.en)));
     const play = (rate) => { let i = 0; (function nxt() { if (i < it.lines.length) say(it.lines[i++].en, rate, nxt); })(); };
     row.append(el('button', { class: 'primary', type: 'button', text: 'Ouvir', onclick: () => play(A().P().prefs.speed) }),
       el('button', { class: 'ghost', type: 'button', text: 'Ouvir devagar', onclick: () => play(0.6) }),
       el('button', { class: 'ghost', type: 'button', text: 'Mostrar o texto', onclick: e => { tx.hidden = !tx.hidden; e.target.textContent = tx.hidden ? 'Mostrar o texto' : 'Esconder o texto'; } }));
     area.append(el('p', { class: 'mini', text: 'Ouça quantas vezes quiser, depois responda. Teste outro sotaque para treinar o ouvido.', en: 'Listen as many times as you like, then answer. Try another accent to train your ear.' }), row, tx);
+    if (it.lines.every(l => l.pt)) area.append(A().ptLine(it.lines.map(l => (it.lines.length > 1 ? l.w + ': ' : '') + l.pt).join('\n')));
     quiz(area, it.qs, PASS.listen, (sc, p) => finish(sc, p, {}));
   }
 
@@ -371,6 +373,6 @@
     cur = { track: t, item: it }; EMB = { area, onDone, next }; embedRender(); return true;
   }
   function unembed() { if (EMB) { EMB = null; stop(); } }
-  window.SKH = { say, accBar, quiz, finish, nextBtn, render, goNext, el };
+  window.SKH = { say, accBar, quiz, finish, nextBtn, render, goNext, embedded: () => !!EMB, ptLine: (t, l) => A().ptLine(t, l), el };
   window.SKUI = { side, open, stop, title, home, ICON, KIND: KIND_LABEL, embed, unembed, stage: rhythmStage, evolution };
 })();

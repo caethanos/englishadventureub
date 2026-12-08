@@ -56,7 +56,7 @@
     const qbox = el('div', { class: 'quiz' }), rbox = el('div');
     const listen = el('button', { class: 'primary', type: 'button', text: '👂 1. Ouvir', onclick: () => { heard++; say(it.en, 0.95); unlock(); } });
     const slow = el('button', { class: 'ghost', type: 'button', text: 'Ouvir devagar', onclick: () => { heard++; say(it.en, 0.7); unlock(); } });
-    box.append(el('div', { class: 'actions' }, listen, slow, showBtn), view, qbox, rbox);
+    box.append(el('div', { class: 'actions' }, listen, slow, showBtn), view, H().ptLine ? H().ptLine(it.pt) : '', qbox, rbox);
     let unlocked = false;
     function unlock() { if (unlocked) return; unlocked = true; if (NAME[it.level] <= 1) { view.hidden = false; showBtn.textContent = 'Esconder o texto'; } questions(); }
     function questions() {
@@ -69,10 +69,11 @@
           if (!pass) { qbox.append(el('button', { class: 'ghost', type: 'button', text: 'Responder de novo', onclick: () => { view.hidden = false; questions(); } })); return; }
           view.hidden = false; showBtn.textContent = 'Esconder o texto'; speakPart(); return;
         }
-        const q = it.qs[i]; qbox.append(el('p', { class: 'sk-q', text: '2. ' + q.q }));
+        const q = it.qs[i]; qbox.append(el('p', { class: 'sk-q', text: '2. ' + q.q })); if (q.qpt) qbox.append(A().ptLine(q.qpt));
         const opts = el('div', { class: 'opts' }), ord = q.o.map((o, k) => k).sort(() => Math.random() - 0.5); ord.forEach(k => opts.append(el('button', { class: 'opt', type: 'button', 'data-k': k, text: q.o[k], onclick: e => { opts.querySelectorAll('button').forEach(b => { b.disabled = true; }); const right = k === q.a; if (right) ok++; e.target.classList.add(right ? 'right' : 'wrong'); opts.querySelector('[data-k="' + q.a + '"]').classList.add('right'); setTimeout(() => { i++; ask(); }, 900); } }))); qbox.append(opts);
       })();
     }
+    if (H().embedded()) unlock(); // dentro de "Hoje": a atividade já aparece, sem precisar clicar em Ouvir
     function speakPart() {
       if (rbox.childElementCount) return;
       rbox.append(el('p', { class: 'sk-q', text: '3. Agora você: leia o texto em voz alta e grave.' }), el('p', { class: 'mini', text: 'Meta de pronúncia: ' + pct(NEED[it.level] || 0.7) + '. Fale no seu ritmo.' }));

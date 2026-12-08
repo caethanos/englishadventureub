@@ -73,5 +73,15 @@ for t in tracks:
             if l['en'] in _pt: l['pt'] = _pt[l['en']]
             elif it.get('level', 'A1') in ('A1', 'A2', 'B1'): _miss += 1
 print('Escuta A1-B1 sem tradução:', _miss)
+# Tradução das perguntas (qpt) de Escuta e Leitura
+_qpt = dict(l.rstrip('\n').split('|', 1) for l in open('tools/q_pt.txt', encoding='utf-8') if '|' in l)
+_qmiss = 0
+for t in tracks:
+    if t['id'] not in ('k-listen', 'k-echo'): continue
+    for it in t['items']:
+        for q in it['qs']:
+            if q['q'] in _qpt: q['qpt'] = _qpt[q['q']]
+            elif it.get('level', 'A1') in ('A1', 'A2', 'B1'): _qmiss += 1
+print('Perguntas A1-B1 sem tradução:', _qmiss)
 json.dump({"level": "A1", "place": PLACE, "tracks": tracks}, open('content/skills.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 for t in tracks: print(t['id'], len(t['items']))

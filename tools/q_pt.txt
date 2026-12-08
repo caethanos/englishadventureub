@@ -1,0 +1,71 @@
+What does the customer drink?|O que o cliente bebe?
+What does the customer eat?|O que o cliente come?
+How much is it?|Quanto custa?
+Where is Tom?|Onde está o Tom?
+When does the train leave?|Quando o trem sai?
+Where should Ana wait?|Onde a Ana deve esperar?
+How is the weather in the morning?|Como está o tempo de manhã?
+What should you take?|O que você deve levar?
+How is tomorrow?|Como será amanhã?
+Where do you turn?|Onde você vira?
+The bank is next to the...|O banco fica ao lado da...
+How far is it?|Qual é a distância?
+What is Carla's mother's job?|Qual é a profissão da mãe da Carla?
+How many brothers does Carla have?|Quantos irmãos a Carla tem?
+How old is her brother?|Quantos anos tem o irmão dela?
+What does she want to try on?|O que ela quer experimentar?
+Where is the fitting room?|Onde fica o provador?
+What is the problem?|Qual é o problema?
+What hurts?|O que dói?
+When should he take the pills?|Quando ele deve tomar os comprimidos?
+What else should he do?|O que mais ele deve fazer?
+How does he go to work?|Como ele vai para o trabalho?
+What are his work hours?|Qual é o horário de trabalho dele?
+What does he do after work?|O que ele faz depois do trabalho?
+What does she do in the morning?|O que ela faz de manhã?
+Who does she visit?|Quem ela visita?
+What does she do at night?|O que ela faz à noite?
+How many nights?|Quantas noites?
+What is the room number?|Qual é o número do quarto?
+When is breakfast?|Quando é o café da manhã?
+Which platform is the train to Manchester?|Em qual plataforma está o trem para Manchester?
+What time does it leave?|A que horas ele sai?
+Which train is late?|Qual trem está atrasado?
+How many people?|Quantas pessoas?
+Which day?|Qual dia?
+What time?|Que horas?
+Why does Paula call?|Por que a Paula liga?
+Why can't she come in the morning?|Por que ela não pode vir de manhã?
+What time is the appointment?|A que horas é a consulta?
+Where is the man going?|Para onde o homem vai?
+When does he come back?|Quando ele volta?
+Which platform?|Qual plataforma?
+What is the invitation for?|Para que é o convite?
+What will Lucy bring?|O que a Lucy vai levar?
+When is the dinner?|Quando é o jantar?
+How long has she worked in sales?|Há quanto tempo ela trabalha com vendas?
+What did she enjoy most?|Do que ela mais gostou?
+Why does she want to change jobs?|Por que ela quer mudar de emprego?
+How long has the customer waited?|Há quanto tempo o cliente espera?
+What does the waiter offer?|O que o garçom oferece?
+What does the speaker want?|O que a pessoa quer?
+Why Portugal?|Por que Portugal?
+When will they decide?|Quando eles vão decidir?
+Where is Ana from?|De onde a Ana é?
+What is her name?|Qual é o nome dela?
+What pets does Tom have?|Que animais de estimação o Tom tem?
+How is the dog?|Como está o cachorro?
+When does the speaker wake up?|Quando a pessoa acorda?
+Why does the speaker like the job?|Por que a pessoa gosta do trabalho?
+What was cold?|O que estava frio?
+What did they do until the evening?|O que eles fizeram até a noite?
+What did she cook yesterday?|O que ela cozinhou ontem?
+What does she want to do next week?|O que ela quer fazer na semana que vem?
+When is the trip?|Quando é a viagem?
+When will the speaker take a boat tour?|Quando a pessoa fará o passeio de barco?
+Why was the speaker nervous?|Por que a pessoa estava nervosa?
+What changed after three months?|O que mudou depois de três meses?
+What matters most, according to the speaker?|O que mais importa, segundo a pessoa?
+How should you treat mistakes?|Como você deve tratar os erros?
+What happened to sales?|O que aconteceu com as vendas?
+What are other firms asking?|O que as outras empresas estão pedindo?
