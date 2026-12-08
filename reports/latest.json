@@ -1,18 +1,24 @@
 {
-  "commit": "a035ecc550307d9a25bbd620f8ab4bec640540b9",
+  "commit": "ce1cdd8e8aa34e4de9a9be2bfdfb3950810a191a",
   "branch": "main",
-  "generated_at_utc": "2026-12-08T06:16:19+00:00",
+  "generated_at_utc": "2026-12-08T06:29:48+00:00",
   "totals": {
-    "passed": 18,
-    "failed": 0,
+    "passed": 20,
+    "failed": 2,
     "skipped": 0
   },
-  "ok": true,
+  "ok": false,
   "tests": [
     {
       "name": "test_authenticated::test_login_and_progress_persist_in_database",
       "status": "passed",
-      "seconds": 3.64,
+      "seconds": 4.71,
+      "message": ""
+    },
+    {
+      "name": "test_authenticated::test_level_challenge_speaking_part_works",
+      "status": "passed",
+      "seconds": 7.42,
       "message": ""
     },
     {
@@ -24,104 +30,122 @@
     {
       "name": "test_explorer::test_guest_sweep",
       "status": "passed",
-      "seconds": 34.87,
+      "seconds": 34.39,
       "message": ""
     },
     {
       "name": "test_explorer::test_premium_sweep",
       "status": "passed",
-      "seconds": 46.58,
+      "seconds": 47.83,
       "message": ""
     },
     {
       "name": "test_site::test_load_and_guest_entry_without_critical_errors",
-      "status": "passed",
-      "seconds": 0.26,
-      "message": ""
+      "status": "failed",
+      "seconds": 0.25,
+      "message": "AssertionError: ['http 404: /version.json']\nassert ['http 404: /version.json'] == []\n  \n  Left contains one more item: 'http 404: /version.json'\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n  - []\n  + [\n  +     'http 404: /version.json',\n  + ]"
     },
     {
       "name": "test_site::test_login_gate_options",
       "status": "passed",
-      "seconds": 0.25,
+      "seconds": 0.2,
       "message": ""
     },
     {
       "name": "test_site::test_daily_flow_is_guided_and_gated",
       "status": "passed",
-      "seconds": 1.16,
+      "seconds": 1.12,
       "message": ""
     },
     {
       "name": "test_site::test_step_order_flashcards_penultimate",
       "status": "passed",
-      "seconds": 0.27,
+      "seconds": 0.24,
       "message": ""
     },
     {
       "name": "test_site::test_flashcards_session_completes",
       "status": "passed",
-      "seconds": 1.35,
+      "seconds": 1.34,
       "message": ""
     },
     {
       "name": "test_site::test_pedagogical_feedback_on_wrong_and_right",
       "status": "passed",
-      "seconds": 0.53,
+      "seconds": 0.51,
       "message": ""
     },
     {
       "name": "test_site::test_portuguese_is_on_demand",
       "status": "passed",
-      "seconds": 0.35,
+      "seconds": 0.33,
       "message": ""
     },
     {
       "name": "test_site::test_audio_playback_is_invoked",
-      "status": "passed",
-      "seconds": 0.86,
-      "message": ""
+      "status": "failed",
+      "seconds": 0.8,
+      "message": "AssertionError: ['http 404: /version.json']\nassert ['http 404: /version.json'] == []\n  \n  Left contains one more item: 'http 404: /version.json'\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n  - []\n  + [\n  +     'http 404: /version.json',\n  + ]"
     },
     {
       "name": "test_site::test_progress_persists_after_reload",
       "status": "passed",
-      "seconds": 1.28,
+      "seconds": 1.21,
       "message": ""
     },
     {
       "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
       "status": "passed",
-      "seconds": 1.4,
+      "seconds": 1.3,
       "message": ""
     },
     {
       "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
       "status": "passed",
-      "seconds": 1.37,
+      "seconds": 1.4,
       "message": ""
     },
     {
       "name": "test_site::test_responsive_no_horizontal_overflow[1280-800]",
       "status": "passed",
-      "seconds": 1.35,
+      "seconds": 1.43,
       "message": ""
     },
     {
       "name": "test_site::test_recovers_after_network_loss",
       "status": "passed",
-      "seconds": 0.35,
+      "seconds": 0.33,
       "message": ""
     },
     {
       "name": "test_site::test_content_failure_does_not_blank_the_app",
       "status": "passed",
-      "seconds": 2.16,
+      "seconds": 1.66,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_report_problem_opens_validates_and_sends",
+      "status": "passed",
+      "seconds": 2.13,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recorder_without_microphone_offers_a_way_forward",
+      "status": "passed",
+      "seconds": 0.39,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recorder_scores_speech_with_fake_microphone",
+      "status": "passed",
+      "seconds": 1.71,
       "message": ""
     }
   ],
   "findings_summary": {
     "erro": 0,
     "confuso": 0,
-    "melhoria": 2,
+    "melhoria": 1,
     "info": 5
   }
 }
