@@ -1,0 +1,103 @@
+{
+  "commit": "dc2e98cafdf2241844ba639ce65585bd04fcaa37",
+  "branch": "main",
+  "generated_at_utc": "2026-12-08T05:56:28+00:00",
+  "totals": {
+    "passed": 14,
+    "failed": 1,
+    "skipped": 0
+  },
+  "ok": false,
+  "tests": [
+    {
+      "name": "test_authenticated::test_login_and_progress_persist_in_database",
+      "status": "failed",
+      "seconds": 32.22,
+      "message": "playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".td-date\") to be visible\n    64 × locator resolved to hidden <h1 class=\"td-date\">Terça-feira, 8 de dezembro</h1>"
+    },
+    {
+      "name": "test_site::test_load_and_guest_entry_without_critical_errors",
+      "status": "passed",
+      "seconds": 0.25,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_login_gate_options",
+      "status": "passed",
+      "seconds": 0.23,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_daily_flow_is_guided_and_gated",
+      "status": "passed",
+      "seconds": 1.15,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_step_order_flashcards_penultimate",
+      "status": "passed",
+      "seconds": 0.26,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_flashcards_session_completes",
+      "status": "passed",
+      "seconds": 1.32,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_pedagogical_feedback_on_wrong_and_right",
+      "status": "passed",
+      "seconds": 0.51,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_portuguese_is_on_demand",
+      "status": "passed",
+      "seconds": 0.33,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_audio_playback_is_invoked",
+      "status": "passed",
+      "seconds": 0.83,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_progress_persists_after_reload",
+      "status": "passed",
+      "seconds": 1.29,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
+      "status": "passed",
+      "seconds": 1.33,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
+      "status": "passed",
+      "seconds": 1.32,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[1280-800]",
+      "status": "passed",
+      "seconds": 1.32,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recovers_after_network_loss",
+      "status": "passed",
+      "seconds": 0.33,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_content_failure_does_not_blank_the_app",
+      "status": "passed",
+      "seconds": 2.34,
+      "message": ""
+    }
+  ]
+}
