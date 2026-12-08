@@ -1,0 +1,103 @@
+{
+  "commit": "28201d3c2d59ba9593493b597dfc9ac47dcf04d5",
+  "branch": "main",
+  "generated_at_utc": "2026-12-08T05:24:35+00:00",
+  "totals": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 1
+  },
+  "ok": true,
+  "tests": [
+    {
+      "name": "test_authenticated::test_login_and_progress_persist_in_database",
+      "status": "skipped",
+      "seconds": 0.0,
+      "message": "sem usuário de teste configurado"
+    },
+    {
+      "name": "test_site::test_load_and_guest_entry_without_critical_errors",
+      "status": "passed",
+      "seconds": 2.95,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_login_gate_options",
+      "status": "passed",
+      "seconds": 0.25,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_daily_flow_is_guided_and_gated",
+      "status": "passed",
+      "seconds": 1.12,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_step_order_flashcards_penultimate",
+      "status": "passed",
+      "seconds": 0.22,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_flashcards_session_completes",
+      "status": "passed",
+      "seconds": 1.25,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_pedagogical_feedback_on_wrong_and_right",
+      "status": "passed",
+      "seconds": 0.48,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_portuguese_is_on_demand",
+      "status": "passed",
+      "seconds": 0.28,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_audio_playback_is_invoked",
+      "status": "passed",
+      "seconds": 0.87,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_progress_persists_after_reload",
+      "status": "passed",
+      "seconds": 1.24,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
+      "status": "passed",
+      "seconds": 1.3,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
+      "status": "passed",
+      "seconds": 1.3,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[1280-800]",
+      "status": "passed",
+      "seconds": 1.3,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recovers_after_network_loss",
+      "status": "passed",
+      "seconds": 0.29,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_content_failure_does_not_blank_the_app",
+      "status": "passed",
+      "seconds": 2.21,
+      "message": ""
+    }
+  ]
+}
