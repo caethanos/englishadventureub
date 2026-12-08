@@ -627,8 +627,8 @@
   async function signInEmail(ev) {
     if (ev) ev.preventDefault();
     const note = $('gate-note'), email = $('gate-email').value.trim().toLowerCase();
-    if (!sb) { showGate('O login ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { note.textContent = 'Digite um e-mail válido.'; return; }
+    if (!sb) { showGate('O login ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
     const btn = $('btn-email'); btn.disabled = true; note.textContent = 'Enviando…';
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
     btn.disabled = false;

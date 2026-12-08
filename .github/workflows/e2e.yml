@@ -1,0 +1,48 @@
+name: e2e
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write   # publica o relatório na branch gh-pages
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pytest playwright && playwright install --with-deps chromium
+      - name: Testes (Playwright)
+        id: tests
+        working-directory: tests/e2e
+        continue-on-error: true
+        env:
+          EAUB_TEST_EMAIL: ${{ secrets.EAUB_TEST_EMAIL }}
+          EAUB_TEST_PASSWORD: ${{ secrets.EAUB_TEST_PASSWORD }}
+        run: mkdir -p ../.report && python -m pytest
+      - name: Relatório
+        run: python tests/report.py tests/.report/junit.xml out/reports/${{ github.sha }} ${{ github.sha }} ${{ github.ref_name }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-${{ github.sha }}
+          path: out/reports
+      - name: Publicar no GitHub Pages (somente main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git fetch origin gh-pages || true
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then git worktree add ../pages -B gh-pages origin/gh-pages; else git worktree add --orphan -b gh-pages ../pages; fi
+          mkdir -p ../pages/reports && cp -r out/reports/${{ github.sha }} ../pages/reports/
+          cp out/reports/${{ github.sha }}/report.json ../pages/reports/latest.json
+          cd ../pages && ls reports | grep -v '^latest.json$' | grep -v '^index.html$' | sort -r | head -50 | awk '{print "<li><a href=\""$1"/\">"$1"</a></li>"}' | sed '1i <!doctype html><meta charset=utf-8><title>Relatórios</title><h1>Relatórios por commit</h1><p><a href=latest.json>latest.json</a></p><ul>' > reports/index.html
+          touch .nojekyll; git add -A && git commit -qm "relatório ${{ github.sha }}" && git push origin gh-pages
+      - name: Falhar se algum teste falhou
+        if: steps.tests.outcome == 'failure'
+        run: exit 1
