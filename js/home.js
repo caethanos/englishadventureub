@@ -126,6 +126,9 @@
     const map = el('section', { class: 'library', 'aria-label': 'Biblioteca de atividades' });
     const skills = sk().filter(t => skillStat(t).total > 0).map(t => { const s = skillStat(t), lock = isGuest() && LOCKED_SKILLS.includes(t.kind); return tile({ icon: window.SKUI.ICON[t.kind], title: t.title, sub: s.done + '/' + s.total, hue: t.kind, frac: frac(s), locked: lock, star: !!t.required, onclick: () => lock ? loginModal(t.title) : window.SKUI.open(t.id) }); });
     skills.push(tile({ icon: '🚀', title: 'Challenge', sub: 'Desafio de nível', hue: 'exam', locked: g, onclick: () => g ? loginModal('Challenge') : A().showView('place') }));
+    const ai = window.SKUI.aiTrack;
+    skills.push(tile({ title: ai.title, sub: 'Disponível em uma campanha futura', hue: 'neuro', locked: true,
+      onclick: () => window.SKUI.open(ai.id) }));
     map.append(el('h2', { class: 'library-heading', text: 'Habilidades' }), el('div', { class: 'tiles' }, skills));
     const levels = el('section', { class: 'library-levels', 'aria-labelledby': 'library-levels-title' },
       el('h2', { id: 'library-levels-title', class: 'library-heading', text: 'Trilhas por nível' }));

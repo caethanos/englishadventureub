@@ -30,6 +30,14 @@
     if (window.GUIDE) window.GUIDE.stop(); if (window.NEURO) window.NEURO.stop();
   }
 
+  const aiTrack = { id: 'inteligencia-artificial', title: 'Inteligência Artificial' };
+  function openAITrack() {
+    window.NFX.modal([aiTrack.title], [
+      el('p', { text: 'Esta trilha será liberada exclusivamente para quem adquirir acesso na futura campanha.' }),
+      el('p', { text: 'As inscrições ainda não estão abertas.' }),
+    ], () => []);
+  }
+
   /* ---------- barra lateral ---------- */
   function side(L) {
     if (!tracks().length) return;
@@ -42,10 +50,14 @@
         el('div', { class: 'row1' }, el('span', { class: 'name', text: ICON[t.kind] + ' ' + t.title }), el('span', { class: 'chip2 ' + (done ? 'done' : isCur ? 'cur' : ''), text: done ? 'Concluída' : isCur ? 'Atual' : t.required ? 'Obrigatória' : 'A fazer' })),
         m, el('div', { class: 'mini', text: s.done + '/' + s.total + ' ' + KIND_LABEL[t.kind] })));
     });
+    L.append(el('button', { class: 'track', type: 'button', onclick: () => open(aiTrack.id) },
+      el('div', { class: 'row1' }, el('span', { class: 'name', text: '🔒 ' + aiTrack.title }),
+        el('span', { class: 'chip2', text: 'Em breve' }))));
   }
 
   /* ---------- casca da tela ---------- */
   function open(trackId, itemId) {
+    if (trackId === aiTrack.id) { openAITrack(); return; }
     stop();
     const t = trackById(trackId); if (!t) return;
     if (!A().uid() && ['roleplay', 'alex', 'guide', 'fix'].includes(t.kind)) { window.NFX.loginModal(t.title); return; }
@@ -372,5 +384,5 @@
   }
   function unembed() { if (EMB) { EMB = null; stop(); } }
   window.SKH = { say, accBar, quiz, finish, nextBtn, render, goNext, embedded: () => !!EMB, ptLine: (t, l) => A().ptLine(t, l), el };
-  window.SKUI = { side, open, stop, title, home, ICON, KIND: KIND_LABEL, embed, unembed, stage: rhythmStage, evolution };
+  window.SKUI = { side, open, aiTrack, stop, title, home, ICON, KIND: KIND_LABEL, embed, unembed, stage: rhythmStage, evolution };
 })();
