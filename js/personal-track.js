@@ -37,7 +37,9 @@ async function onEnter() {
   const tab = document.getElementById('tab-personal');
   const owner = A().uid();
   tab.hidden = true;
+  document.getElementById('pt-login-feedback')?.remove();
   if (!owner) return;
+  if (!A().acct.instructor) feedbackLoginNotice(owner);
   let pending = requested;
   try { pending ||= localStorage.getItem(key); localStorage.removeItem(key); } catch (error) { /* URL may be enough */ }
   if (idPattern.test(pending || '')) {
@@ -223,6 +225,8 @@ async function preparing(host, row, refresh) {
   host.append(el('h2', { text: row.plan_title }));
   if (!owner) host.append(el('p', { text: row.student_label }));
   host.append(share(row));
+  if (owner) studentNotifications(host, row);
+  else feedbackComposer(host, row);
   if (owner && !result.data) {
     const status = el('p', { class: 'note', 'aria-live': 'polite' });
     const fields = intakeFields.map(([key, label, max, min]) => {
@@ -373,6 +377,7 @@ function summary(host, records, row) {
 function instructor(host, row, records, material) {
   const lessons = material ? { ...catalog, ...material } : catalog;
   host.append(el('h2', { text: row.student_label }), el('p', { text: row.plan_title }), share(row));
+  feedbackComposer(host, row);
   summary(host, records, row);
   const keys = [...new Set([...sessionsFor(row), ...records.keys()])].filter(key => lessons[key]);
   keys.forEach(id => {
@@ -454,6 +459,87 @@ function submissionPanel(exercise, item, label, getInput, lock) {
   return send;
 }
 
+const feedbackBucket = 'personal-track-feedback';
+function feedbackComposer(host, row) {
+  const detail = el('details', { class: 'card pt-record' }, el('summary', { text: 'Postar feedback ao aluno' }));
+  const note = el('textarea', { id: 'pt-feedback-text', maxlength: 2000, rows: 3 });
+  const file = el('input', { id: 'pt-feedback-video', type: 'file', accept: 'video/mp4,video/webm,video/quicktime' });
+  const recorder = el('div');
+  const status = el('p', { 'aria-live': 'polite', class: 'mini' });
+  let audio, recording = false, pending;
+  window.JRN.recorder(recorder, { target: '', label: 'Gravar áudio de feedback', maxSec: 120,
+    maxBytes: 20971520, onBusy: value => { recording = value; if (value) audio = null; },
+    onDone: result => { audio = result.blob; if (audio) file.value = ''; } });
+  file.onchange = () => { if (file.files.length) audio = null; };
+  const submit = button('Publicar feedback', async () => {
+    if (recording || submit.disabled) return;
+    const video = file.files[0];
+    const blob = video || audio;
+    const body = note.value.trim();
+    if (!body && !blob) { status.textContent = 'Escreva, grave um áudio ou selecione um vídeo.'; return; }
+    const type = blob?.type.split(';')[0];
+    const extensions = {'audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg','audio/mpeg':'mp3','audio/wav':'wav','audio/aac':'aac',
+      'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+    if (blob && (!extensions[type] || blob.size > 20971520)) { status.textContent = 'O formato não é aceito ou excede 20 MB.'; return; }
+    if (blob && pending?.blob !== blob) pending = { blob, path: row.id + '/' + crypto.randomUUID() + '.' + extensions[type] };
+    submit.disabled = true; recorder.inert = true; file.disabled = true; note.disabled = true;
+    status.textContent = 'Publicando…';
+    try {
+      if (blob && !pending.uploaded) {
+        const upload = await A().storage().from(feedbackBucket).upload(pending.path, blob, { contentType: type });
+        if (upload.error && String(upload.error.statusCode) !== '409') throw upload.error;
+        pending.uploaded = true;
+      }
+      const result = await A().from('personal_track_notifications').insert({
+        enrollment_id: row.id, body, media_kind: blob ? (video ? 'video' : 'audio') : null, media_path: blob ? pending.path : null
+      });
+      if (result.error) throw result.error;
+      note.value = ''; file.value = ''; audio = null; pending = null;
+      status.textContent = 'Feedback publicado. O aluno verá o aviso ao entrar.';
+    } catch { status.textContent = 'Não foi possível confirmar a publicação. Tente novamente.'; }
+    finally { submit.disabled = false; recorder.inert = false; file.disabled = false; note.disabled = false; }
+  }, true);
+  detail.append(el('label', { for: 'pt-feedback-text', text: 'Comentário escrito' }), note, recorder,
+    el('label', { for: 'pt-feedback-video', text: 'Anexar vídeo de até 20 MB' }), file, submit, status);
+  host.append(detail);
+}
+async function studentNotifications(host, row) {
+  const messages = el('details', { class: 'card pt-record', id: 'pt-notifications', ...(location.hash === '#pt-notifications' ? { open: '' } : {}) }, el('summary', { text: 'Notificações' }));
+  host.append(messages);
+  const response = await A().from('personal_track_notifications').select('id,body,media_kind,media_path,read_at,created_at')
+    .eq('enrollment_id', row.id).order('created_at', { ascending: false });
+  if (response.error) { messages.append(el('p', { text: 'Não foi possível carregar as notificações.' })); return; }
+  if (!response.data.length) messages.append(el('p', { text: 'Nenhum feedback publicado.' }));
+  for (const item of response.data) {
+    const card = el('div', { class: 'card' }, el('p', { class: 'mini', text: new Date(item.created_at).toLocaleString('pt-BR') }),
+      item.body ? el('p', { text: item.body }) : null);
+    if (item.media_path) card.append(button(item.media_kind === 'audio' ? 'Abrir áudio' : 'Abrir vídeo', async event => {
+      const control = event.currentTarget;
+      control.disabled = true;
+      const result = await A().storage().from(feedbackBucket).createSignedUrl(item.media_path, 600);
+      if (result.error) { control.textContent = 'Falha ao abrir. Tentar novamente'; control.disabled = false; return; }
+      control.replaceWith(el(item.media_kind, { controls: '', preload: 'metadata', src: result.data.signedUrl }));
+    }));
+    if (!item.read_at) card.append(button('Marcar como lido', async event => {
+      const control = event.currentTarget;
+      control.disabled = true;
+      const update = await A().from('personal_track_notifications').update({ read_at: new Date().toISOString() }).eq('id', item.id).select('id').single();
+      if (update.error) { control.disabled = false; control.textContent = 'Tentar marcar como lido'; return; }
+      control.replaceWith(el('span', { class: 'mini', text: 'Lido' }));
+      feedbackLoginNotice(A().uid());
+    }));
+    messages.append(card);
+  }
+}
+async function feedbackLoginNotice(owner) {
+  document.getElementById('pt-login-feedback')?.remove();
+  const result = await A().from('personal_track_notifications').select('enrollment_id').is('read_at', null).limit(1).maybeSingle();
+  if (result.error || A().uid() !== owner || !result.data) return;
+  const bar = el('aside', { id: 'pt-login-feedback', class: 'note', 'aria-live': 'polite' },
+    el('a', { href: link(result.data.enrollment_id) + '#pt-notifications', text: 'Você tem feedback novo. Abrir notificações.' }));
+  document.getElementById('app')?.prepend(bar);
+}
+
 function a1Pilot(host, row) {
   const storage = 'eaub-a1-review-v1-' + row.id + '-' + A().uid();
   const day = 86400000;
@@ -526,6 +612,12 @@ function student(host, row, records, material) {
   const navigation = el('div'), body = el('div', { class: 'card' });
   const notice = el('p', { class: 'note', 'aria-live': 'polite' });
   host.append(el('h2', { text: row.plan_title }), navigation, body, notice, share(row));
+  studentNotifications(host, row);
+  if (location.hash === '#pt-notifications') {
+    const messages = host.querySelector('#pt-notifications');
+    messages.open = true;
+    messages.scrollIntoView({ block: 'start' });
+  }
   async function save(id, change) {
     const result = await A().from('personal_track_progress').upsert({
       enrollment_id: row.id, session_key: id, ...change,
