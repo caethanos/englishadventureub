@@ -1,7 +1,7 @@
 /* Private, invitation-only learning pilot. */
 (function () {
 'use strict';
-const lessons = {
+const catalog = {
   ride:{title:'Confirmar o destino da corrida',goal:'Mostrar o endereço e pedir confirmação.',phrases:[['Are you my driver?','Você é meu motorista?'],['Is this the right address?','Este é o endereço certo?'],['Could you say that again, please?','Poderia repetir, por favor?']],dialogue:['Hi. Are you my driver?','Yes. Can you show me the address?','Sure. Is this the right address?','Yes, it is.'],listen:'O motorista pede para ver o endereço ou pede o nome da passageira?',answer:'Pede para ver o endereço.',write:'Escreva duas falas para confirmar o endereço de uma corrida fictícia.',speak:'Faça o papel da passageira. Cumprimente e confirme o endereço.',twist:'Diga que existem duas ruas com nomes parecidos. Peça que ela confirme o endereço.'},
   house:{title:'Apresentar-me na comunidade',goal:'Apresentar-se e confirmar o horário de uma atividade da casa.',phrases:[['Hello. I’m Sister Ana.','Olá. Sou a irmã Ana.'],['It’s my first day here.','É meu primeiro dia aqui.'],['What time do we meet?','A que horas nos encontramos?']],dialogue:['Hello. I’m Sister Ana. It’s my first day here.','Welcome, Sister Ana.','Thank you. What time do we meet?','We meet at seven.'],listen:'Elas se encontram às sete ou às oito?',answer:'Às sete.',write:'Escreva uma apresentação de duas frases e uma pergunta sobre o horário.',speak:'Apresente-se e pergunte o horário sem consultar o caderno.',twist:'Troque o horário para oito horas e peça que ela confirme.'},
   ward:{title:'Apresentar-me no plantão',goal:'Dizer que é enfermeira, pedir uma direção e saber pedir repetição.',phrases:[['Hello. I’m a nurse.','Olá. Sou enfermeira.'],['Where is the ward?','Onde fica a enfermaria?'],['Could you say that again, please?','Poderia repetir, por favor?']],dialogue:['Hello. I’m Ana. I’m a nurse.','Hi, Ana. Welcome.','Thank you. Where is the ward?','It’s over there, on the left.','Could you say that again, please?','On the left.'],listen:'A enfermaria fica à esquerda ou à direita?',answer:'À esquerda.',write:'Escreva duas frases para se apresentar à equipe e pedir uma direção.',speak:'Primeira rodada: apresente-se à equipe e pergunte onde fica a enfermaria. Segunda rodada: apresente-se a um paciente fictício e peça repetição.',twist:'Mude a direção para a direita. Depois faça o papel de um paciente que dá o nome rapidamente.'},
@@ -11,8 +11,9 @@ const lessons = {
   help:{title:'Pedir ajuda ou repetição',goal:'Pedir esclarecimento quando você não entender uma fala.',phrases:[['Can you help me, please?','Você pode me ajudar, por favor?'],['Could you say that again, please?','Poderia repetir, por favor?'],['More slowly, please.','Mais devagar, por favor.']],dialogue:['Hi. Can you help me, please?','Sure. What do you need?','Could you say that again, please?','Of course.'],listen:'A pessoa aceitou ajudar?',answer:'Sim.',write:'Escolha duas formas de pedir ajuda e anote quando usaria cada uma.',speak:'Peça ajuda e, se não entender a resposta simulada, peça que repitam mais devagar.',twist:'Faça a primeira pergunta em ritmo normal e repita mais devagar quando solicitado.'}
 };
 const steps = [['Recall',4],['Vocabulário',6],['Escuta',6],['Escrita',6],['Fala',8]];
+const individualKeys = ['individual-1','individual-2','individual-3','individual-4'];
 const fallbackSessions = ['ride','house','ward','review'];
-const sessionsFor = row => row.session_keys || fallbackSessions;
+const sessionsFor = row => row.plan_mode === 'individual' ? individualKeys : row.session_keys || fallbackSessions;
 const topics={time:'Confirmar um horário',shop:'Confirmar o preço',ride:'Confirmar um endereço ou destino',ward:'Pedir uma direção no plantão',house:'Apresentar-me na comunidade',help:'Pedir ajuda ou repetição'};
 const rules={time:/hor[aá]rio|(?:^|\s)[àa]s (?:duas|tr[eê]s|sete|oito|\d+)/i,shop:/pre[cç]o|quanto custa|comprar|valor/i,ride:/corrida|motorista|endere[cç]o|destino/i,ward:/enfermaria|setor|plant[aã]o/i,house:/comunidade|convento|morad|apresent/i,help:/repeti|de novo|devagar/i};
 const A = () => window.EAUB;
@@ -29,7 +30,7 @@ const button = (label, onclick, primary = false) => el('button', {
   type: 'button', class: primary ? 'primary' : 'ghost', text: label, onclick,
 });
 const enrollments = () => A().from('personal_track_enrollments')
-  .select('id,student_id,instructor_id,student_label,plan_title,session_keys').order('created_at', { ascending: true });
+  .select('id,student_id,instructor_id,student_label,plan_title,session_keys,plan_mode').order('created_at', { ascending: true });
 
 async function onEnter() {
   const tab = document.getElementById('tab-personal');
@@ -72,42 +73,29 @@ function inviteForm(onInvite) {
   const name = el('input', { id: 'pt-invite-name', required: '', maxlength: 80 });
   const email = el('input', { id: 'pt-invite-email', type: 'email', required: '', maxlength: 254 });
   const title = el('input', { id: 'pt-invite-title', required: '', maxlength: 80 });
-  const fields = fallbackSessions.map((session, index) => {
-    const id = 'pt-invite-session-' + index;
-    const field = el('select', { id }, Object.entries(lessons).map(([key, lesson]) =>
-      el('option', { value: key, text: lesson.title })));
-    field.value = session;
-    return field;
-  });
   const submit = el('button', { type: 'submit', class: 'primary', text: 'Liberar trilha e gerar link' });
   const result = el('div');
   const form = el('form', { class: 'pt-invite-form', onsubmit: async event => {
     event.preventDefault();
     if (submit.disabled) return;
-    const selected = fields.map(field => field.value);
-    if (new Set(selected).size !== selected.length) {
-      status.textContent = 'Escolha quatro sessões diferentes.';
-      return;
-    }
     submit.disabled = true;
     result.replaceChildren();
     status.textContent = 'Verificando a conta…';
     try {
       const response = await A().rpc('personal_track_invite', {
-        p_email: email.value.trim(), p_label: name.value.trim(), p_title: title.value.trim(), p_sessions: selected,
+        p_email: email.value.trim(), p_label: name.value.trim(), p_title: title.value.trim(), p_sessions: fallbackSessions,
       });
       if (response.error) throw response.error;
       if (!idPattern.test(response.data || '')) throw new Error('unexpected response');
-      status.textContent = 'Acesso disponível. Se a trilha já existia, o plano anterior foi preservado.';
+      status.textContent = 'Link disponível. Para uma nova trilha, envie à aluna para responder à entrevista. Convites existentes foram preservados.';
       result.append(share({ id: response.data, instructor_id: A().uid() }));
       form.reset();
-      fields.forEach((field, index) => { field.value = fallbackSessions[index]; });
       onInvite();
     } catch (error) {
       const messages = {
         student_not_eligible: 'Use o e-mail de uma conta com login confirmado e Premium ativo.',
         existing_assignment: 'A conta já tem uma trilha atribuída ou desativada. A atribuição anterior foi preservada.',
-        invalid_invitation: 'Confira o e-mail, o nome, o título e as quatro sessões.',
+        invalid_invitation: 'Confira o e-mail, o nome e o título.',
         instructor_required: 'Esta operação exige uma conta de instrutor.',
       };
       status.textContent = Object.hasOwn(messages, error?.message) ? messages[error.message] : 'Não foi possível liberar a trilha agora. Tente novamente.';
@@ -116,7 +104,6 @@ function inviteForm(onInvite) {
     el('label', { for: 'pt-invite-email', text: 'E-mail de acesso do aluno' }), email,
     el('label', { for: 'pt-invite-name', text: 'Nome na ficha' }), name,
     el('label', { for: 'pt-invite-title', text: 'Título da trilha' }), title,
-    fields.map((field, index) => el('div', null, el('label', { for: field.id, text: 'Sessão ' + (index + 1) }), field)),
     submit, status, result);
   return el('details', { class: 'card pt-record' }, el('summary', { text: 'Liberar trilha para aluno Premium' }), form);
 }
@@ -168,28 +155,151 @@ async function render(root) {
       } else showList(view, response.data);
       return;
     }
+    let material;
+    if (row.plan_mode === 'individual') {
+      const plan = await A().from('personal_track_individual_plans').select('sessions').eq('enrollment_id', row.id).maybeSingle();
+      if (plan.error) throw plan.error;
+      if (!plan.data) {
+        view.replaceChildren();
+        await preparing(view, row, () => render(root));
+        return;
+      }
+      material = Object.fromEntries(individualKeys.map((id, index) => [id, plan.data.sessions[index]]));
+    }
     const progress = await A().from('personal_track_progress').select('session_key,writing,completed,practice,updated_at')
       .eq('enrollment_id', row.id);
     if (progress.error) throw progress.error;
     const records = new Map(progress.data.map(item => [item.session_key, item]));
     view.replaceChildren();
-    if (row.student_id === A().uid()) student(view, row, records);
-    else instructor(view, row, records);
+    if (row.student_id === A().uid()) student(view, row, records, material);
+    else instructor(view, row, records, material);
   } catch (error) {
     view.replaceChildren(el('p', { class: 'note warn', text: 'Não foi possível carregar a trilha.' }),
       button('Tentar novamente', () => render(root)));
   }
 }
 
-function summary(host, records, row) {
-  const completed = sessionsFor(row).filter(id => records.get(id)?.completed).length;
-  host.append(el('p', { class: 'note', text: completed + ' de 4 sessões da semana concluídas · 30 min por sessão' }));
+const intakeFields = [
+  ['goal', 'Qual resultado você mais quer alcançar em inglês?', 500, 8],
+  ['situation', 'Conte uma situação real. Com quem você precisa falar e o que quer conseguir dizer?', 1000, 8],
+  ['availability', 'Em quais dias você consegue estudar e por quanto tempo?', 250, 3],
+];
+const levels = ['unsure','A0','A1','A2','B1','B2','C1','C2'];
+
+async function preparing(host, row, refresh) {
+  const result = await A().from('personal_track_intakes').select('goal,situation,availability,level')
+    .eq('enrollment_id', row.id).maybeSingle();
+  if (result.error) throw result.error;
+  const owner = row.student_id === A().uid();
+  host.append(el('h2', { text: row.plan_title }));
+  if (!owner) host.append(el('p', { text: row.student_label }), share(row));
+  if (owner && !result.data) {
+    const status = el('p', { class: 'note', 'aria-live': 'polite' });
+    const fields = intakeFields.map(([key, label, max, min]) => {
+      const input = el('textarea', { id: 'intake-' + key, rows: 2, required: '', minlength: min, maxlength: max });
+      return { key, input, group: el('div', null, el('label', { for: input.id, text: label }), input) };
+    });
+    const level = el('select', { id: 'intake-level' }, levels.map(value => el('option', {
+      value, text: value === 'unsure' ? 'Não sei meu nível' : value === 'A0' ? 'Começando do zero' : value,
+    })));
+    const submit = el('button', { type: 'submit', class: 'primary', text: 'Enviar entrevista' });
+    host.append(el('form', { class: 'card pt-invite-form', onsubmit: async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      status.textContent = 'Salvando entrevista…';
+      try {
+        const payload = Object.fromEntries(fields.map(({ key, input }) => [key, input.value.trim()]));
+        const saved = await A().from('personal_track_intakes').insert({ ...payload, level: level.value, enrollment_id: row.id });
+        if (saved.error && saved.error.code !== '23505') throw saved.error;
+        await refresh();
+      } catch (error) { status.textContent = 'Não foi possível salvar agora. Suas respostas continuam nesta tela.'; }
+      finally { submit.disabled = false; }
+    } }, el('h3', { text: 'Monte sua trilha' }),
+    el('p', { text: 'Seu instrutor usará essas respostas para preparar a primeira semana. Evite nomes de terceiros e dados sensíveis.' }),
+    fields.map(field => field.group), el('label', { for: level.id, text: 'Qual é seu nível atual?' }), level, submit, status));
+  } else if (owner) {
+    host.append(el('p', { class: 'note', text: 'Entrevista recebida. Seu instrutor está preparando uma trilha para você. Volte a este mesmo link para acompanhar.' }));
+  } else if (!result.data) {
+    host.append(el('p', { class: 'note', text: 'Aguardando o aluno preencher a entrevista.' }));
+  } else {
+    const briefing = el('section', { class: 'card' }, el('h3', { text: 'Entrevista recebida' }));
+    for (const [key, label] of intakeFields) briefing.append(el('strong', { text: label }), el('p', { class: 'pt-writing', text: result.data[key] }));
+    briefing.append(el('p', { text: 'Nível informado: ' + (result.data.level === 'unsure' ? 'a confirmar' : result.data.level) }));
+    host.append(briefing, planEditor(row, refresh));
+  }
 }
 
-function instructor(host, row, records) {
+function planEditor(row, refresh) {
+  const status = el('p', { class: 'note', 'aria-live': 'polite' });
+  const fields = [
+    ['title','Título da sessão'], ['minutes','Duração em minutos'], ['goal','Objetivo na conversa'],
+    ['phrases','Expressões · uma por linha, inglês | português'],
+    ['dialogue','Diálogo em inglês · uma fala por linha'],
+    ['listen','Pergunta para a escuta'], ['answer','Resposta da escuta'],
+    ['write','Tarefa de escrita'], ['speak','Tarefa de fala'], ['twist','Variação para simular com o instrutor'],
+  ];
+  const pages = individualKeys.map((_key, index) => {
+    const controls = {};
+    const details = el('details', { class: 'pt-plan-day', ...(index === 0 ? { open: '' } : {}) },
+      el('summary', { text: 'Sessão ' + (index + 1) }));
+    for (const [key, label] of fields) {
+      const id = 'pt-plan-' + index + '-' + key;
+      const control = key === 'minutes'
+        ? el('input', { id, type: 'number', min: 10, max: 90, value: 30 })
+        : el('textarea', { id, rows: ['phrases','dialogue'].includes(key) ? 3 : 1, maxlength: ['phrases','dialogue'].includes(key) ? 2000 : 500 });
+      controls[key] = control;
+      details.append(el('label', { for: id, text: label }), control);
+    }
+    return { controls, details };
+  });
+  const submit = el('button', { type: 'submit', class: 'primary', text: 'Publicar trilha para este aluno' });
+  const lines = value => value.split('\n').map(line => line.trim()).filter(Boolean);
+  return el('form', { class: 'card pt-invite-form', onsubmit: async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const sessions = [];
+    for (const { controls, details } of pages) {
+      const session = Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.value.trim()]));
+      session.minutes = Number(session.minutes);
+      session.phrases = lines(session.phrases).map(line => line.split('|').map(part => part.trim()));
+      session.dialogue = lines(session.dialogue);
+      const valid = fields.filter(([key]) => !['minutes','phrases','dialogue'].includes(key))
+        .every(([key]) => session[key].length > 0 && session[key].length <= 500) &&
+        Number.isInteger(session.minutes) && session.minutes >= 10 && session.minutes <= 90 &&
+        session.phrases.length >= 2 && session.phrases.length <= 5 &&
+        session.phrases.every(pair => pair.length === 2 && pair.every(part => part.length > 0 && part.length <= 180)) &&
+        session.dialogue.length >= 2 && session.dialogue.length <= 8 && session.dialogue.every(line => line.length <= 250);
+      if (!valid) {
+        details.open = true; controls.title.focus();
+        status.textContent = 'Complete a sessão ' + (sessions.length + 1) + ' com 2 a 5 expressões e 2 a 8 falas no diálogo.';
+        return;
+      }
+      sessions.push(session);
+    }
+    submit.disabled = true;
+    status.textContent = 'Publicando no link individual…';
+    try {
+      const result = await A().from('personal_track_individual_plans').insert({ enrollment_id: row.id, sessions });
+      if (result.error) throw result.error;
+      await refresh();
+    } catch (error) { status.textContent = 'A trilha não foi publicada. Confira se esta ficha já tem um plano e tente novamente.'; }
+    finally { submit.disabled = false; }
+  } }, el('h3', { text: 'Criar primeira semana' }),
+    el('p', { text: 'Preencha as quatro sessões com atividades que atendam às situações da entrevista.' }),
+    pages.map(page => page.details), submit, status);
+}
+
+function summary(host, records, row) {
+  const completed = sessionsFor(row).filter(id => records.get(id)?.completed).length;
+  host.append(el('p', { class: 'note', text: completed + ' de 4 sessões da semana concluídas' + (row.plan_mode === 'individual' ? '' : ' · 30 min por sessão') }));
+}
+
+function instructor(host, row, records, material) {
+  const lessons = material || catalog;
   host.append(el('h2', { text: row.student_label }), el('p', { text: row.plan_title }), share(row));
   summary(host, records, row);
-  const keys = [...new Set([...sessionsFor(row), ...records.keys()])];
+  const keys = [...new Set([...sessionsFor(row), ...records.keys()])].filter(key => lessons[key]);
   keys.forEach(id => {
     const data = lessons[id], saved = records.get(id);
     const box = el('details', { class: 'card pt-record' }, el('summary', { text: data.title + ' · ' +
@@ -204,7 +314,8 @@ function instructor(host, row, records) {
   host.append(el('a', { href: 'https://cal.com/lockinaprendaingles/small-talking', text: 'Ver agenda no Cal.com' }));
 }
 
-function student(host, row, records) {
+function student(host, row, records, material) {
+  const lessons = material || catalog;
   const first = sessionsFor(row);
   let current = first.find(id => !records.get(id)?.completed) || first[0];
   let step = 0, busy = false, recording = false;
@@ -229,14 +340,20 @@ function student(host, row, records) {
     const id = current, data = lessons[id], progress = records.get(id);
     navigation.replaceChildren();
     summary(navigation, records, row);
-    const keys = [...new Set([...first, ...records.keys(), id])];
+    const keys = [...new Set([...first, ...records.keys(), id])].filter(key => lessons[key]);
     navigation.append(el('div', { class: 'actions' }, keys.map((key, i) =>
       el('button', { type: 'button', class: key === id ? 'primary small' : 'ghost small',
         'aria-pressed': String(key === id), text: i < 4 ? 'Dia ' + (i + 1) : lessons[key].title,
         onclick: () => select(key, 0) }))));
-    const controls = el('div', { class: 'actions' }, steps.map(([name, time], index) =>
+    let remaining = data.minutes || 30;
+    const times = steps.map(([_name, weight], index) => {
+      const minutes = index === steps.length - 1 ? remaining : Math.max(1, Math.round(weight * (data.minutes || 30) / 30));
+      remaining -= minutes;
+      return minutes;
+    });
+    const controls = el('div', { class: 'actions' }, steps.map(([name], index) =>
       el('button', { type: 'button', class: step === index ? 'primary small' : 'ghost small',
-        'aria-pressed': String(step === index), text: name + ' · ' + time + ' min', onclick: () => select(id, index) })));
+        'aria-pressed': String(step === index), text: name + ' · ' + times[index] + ' min', onclick: () => select(id, index) })));
     const exercise = el('div', { class: 'pt-exercise' }, el('h3', { text: steps[step][0] }));
     body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), controls, exercise);
     if (step === 0) exercise.append(el('p', { text: 'Tente lembrar uma expressão da sessão anterior. No primeiro dia, tente dizer uma saudação que já conhece.' }));
@@ -282,7 +399,7 @@ function student(host, row, records) {
         } catch (error) { notice.textContent = 'A mentora está temporariamente indisponível. Continue com o exercício preparado acima.'; }
         finally { busy = false; newPractice.disabled = false; }
       });
-      exercise.append(variety, el('div', { class: 'actions' }, newPractice, button('Marcar sessão concluída', async () => {
+      exercise.append(variety, el('div', { class: 'actions' }, material ? null : newPractice, button('Marcar sessão concluída', async () => {
         if (busy || recording) return;
         busy = true;
         try { await save(id, { completed: true }); draw(); notice.textContent = 'Sessão concluída. Seu instrutor já pode acompanhar.'; }
@@ -292,6 +409,7 @@ function student(host, row, records) {
     }
   }
   draw();
+  if (material) return;
   const story = el('textarea', { id: 'pt-story', rows: 2, maxlength: 500, placeholder: 'Ex.: Não entendi se era para voltar às duas ou às três.' });
   const topic = el('select', { id: 'pt-topic' }, el('option', { value: '', text: 'Escolha o objetivo' }),
     Object.entries(topics).map(([value, label]) => el('option', { value, text: label })));
