@@ -172,7 +172,7 @@ def test_premium_sweep(browser, base_url):
     assert err is None
     page.reload(); page.wait_for_function('window.EAUB && EAUB.uid && EAUB.uid()')
     page.wait_for_selector('#v-home:not([hidden]), #v-onb:not([hidden])', state='attached'); page.wait_for_timeout(1500)
-    page.evaluate("EAUB.showView('home')")
+    page.click('#tutorial-today')
     o, s = sweep(page, base_url, True)
     tabs_and_links(page)
     STATS.update(premium_abertas=o, premium_puladas=s)

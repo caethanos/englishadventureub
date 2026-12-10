@@ -15,3 +15,11 @@
 .pt-plan-day{border-top:1px solid var(--line);padding:5px 0}
 .pt-plan-day>summary{font-weight:700;cursor:pointer}
 .pt-invite-form textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--ink);color:var(--text)}
+.pt-invite-form .pt-consent{display:flex;align-items:flex-start;gap:8px}
+.pt-invite-form .pt-consent input{width:auto;min-height:auto;margin-top:5px;flex:none}
+.tutorial-home{width:min(100%,860px);margin:auto}
+.tutorial-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0}
+.tutorial-item{border:1px solid var(--line);border-radius:12px;padding:12px}
+.tutorial-item h2{font-size:1.1em;margin:0}
+#close-tracks{margin-bottom:8px}
+@media(max-width:600px){.tutorial-home{padding:14px}.tutorial-item{padding:10px}.tutorial-links{gap:7px}}

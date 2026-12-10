@@ -94,7 +94,7 @@ def test_progress_persists_after_reload(mobile, base_url):
     mobile.wait_for_selector('#btn-guest', state='visible')
     mobile.click('#btn-guest')
     mobile.wait_for_function('window.EAUB && EAUB.data() && EAUB.data().tracks')
-    mobile.evaluate("EAUB.showView('home')")
+    mobile.click('#tutorial-today')
     mobile.wait_for_selector('.td-date')
     assert 'done' in mobile.locator('.td-stp').first.get_attribute('class')
 
@@ -121,7 +121,7 @@ def test_recovers_after_network_loss(browser, base_url):
     ctx.set_offline(False)
     page.reload()
     page.wait_for_function('window.EAUB && EAUB.data() && EAUB.data().tracks')
-    assert page.is_visible('#btn-guest') or page.is_visible('.td-date')
+    assert page.is_visible('#btn-guest') or page.is_visible('#tutorial-today')
     assert [e for e in page.watch.errors if e.startswith('pageerror')] == []
     ctx.close()
 
@@ -198,3 +198,16 @@ def test_internal_files_are_not_public(browser, path):
     r = ctx.request.get(os.environ['EAUB_PROD_URL'].rstrip('/') + path)
     assert r.status == 404, f'{path} respondeu {r.status}'
     ctx.close()
+
+
+def test_tutorial_leads_to_today_and_drawer_closes(mobile, base_url):
+    mobile.goto(base_url + '/')
+    mobile.locator('#btn-guest').click()
+    assert mobile.get_by_role('heading', name='Como usar a English Adventure').is_visible()
+    assert mobile.locator('#track-drawer').get_attribute('inert') is not None
+    mobile.locator('#menu-btn').click()
+    assert mobile.locator('#menu-btn').get_attribute('aria-expanded') == 'true'
+    mobile.get_by_role('button', name='Recolher menu').click()
+    assert mobile.locator('#track-drawer').get_attribute('inert') is not None
+    mobile.locator('#tutorial-today').click()
+    assert mobile.locator('.td-date').is_visible()

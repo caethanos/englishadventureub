@@ -89,7 +89,7 @@ def enter_guest(page, base_url):
     page.wait_for_selector('#btn-guest', state='visible')
     page.click('#btn-guest')
     page.wait_for_function('window.EAUB && EAUB.data() && EAUB.data().tracks')
-    page.evaluate("EAUB.showView('home')")
+    page.click('#tutorial-today')
     page.wait_for_selector('.td-date')
 
 

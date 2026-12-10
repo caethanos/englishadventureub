@@ -39,7 +39,7 @@
 
 <div class="app" id="app" hidden>
   <header class="top">
-    <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir trilhas"><span aria-hidden="true">☰</span> <span class="mb-t">Trilhas</span></button>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir trilhas" aria-controls="track-drawer" aria-expanded="false"><span aria-hidden="true">☰</span> <span class="mb-t">Trilhas</span></button>
     <div class="brand">English <span>Adventure</span> UB</div>
     <nav class="tabs" role="tablist" aria-label="Seções">
       <button role="tab" aria-selected="true" data-v="home"><span class="tab-icon" aria-hidden="true">🏠</span>Início</button>
@@ -69,7 +69,8 @@
   <div class="drawer-bg" id="drawer-bg" hidden></div>
   <div class="layout">
     <!-- TRILHAS À ESQUERDA -->
-    <aside class="side" aria-label="Trilhas">
+    <aside class="side" id="track-drawer" aria-label="Trilhas" inert>
+      <button id="close-tracks" class="ghost small" type="button">Recolher menu</button>
       <details class="side-fold" open>
         <summary>Minhas trilhas</summary>
         <section class="general" id="general" aria-label="Trilha geral"></section>
