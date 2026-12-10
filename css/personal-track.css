@@ -12,3 +12,6 @@
 .pt-invite-form input,.pt-invite-form select{width:100%;min-height:44px;padding:6px 8px;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:8px}
 .pt-invite-form label{display:block}
 .pt-invite-form .primary{justify-self:start}
+.pt-plan-day{border-top:1px solid var(--line);padding:5px 0}
+.pt-plan-day>summary{font-weight:700;cursor:pointer}
+.pt-invite-form textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--ink);color:var(--text)}
