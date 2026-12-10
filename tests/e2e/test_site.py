@@ -127,5 +127,6 @@ def test_tutorial_opens_library_without_today_and_drawer_closes(mobile, base_url
     assert mobile.locator('#menu-btn').get_attribute('aria-expanded') == 'true'
     mobile.get_by_role('button', name='Recolher menu').click()
     assert mobile.locator('#track-drawer').get_attribute('inert') is not None
-    mobile.locator('#tutorial-today').click()
-    assert mobile.locator('.td-date').is_visible()
+    assert mobile.get_by_role('heading', name='Hoje', exact=True).count() == 0
+    mobile.get_by_role('button', name='Abrir Biblioteca').click()
+    assert mobile.get_by_role('button', name='Voltar ao tutorial').is_visible()
