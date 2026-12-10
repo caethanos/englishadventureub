@@ -528,7 +528,7 @@ async function studentNotifications(host, row) {
     .eq('enrollment_id', row.id).order('created_at', { ascending: false });
   if (response.error) { messages.append(el('p', { text: 'Não foi possível carregar as notificações.' })); return; }
   const unread = response.data.filter(item => !item.read_at).length;
-  const updateLabel = count => { toggle.textContent = count ? 'Notificações (' + count + ' novas)' : 'Notificações'; };
+  const updateLabel = count => { toggle.textContent = count ? 'Notificações (' + count + (count === 1 ? ' nova)' : ' novas)') : 'Notificações'; };
   let remainingUnread = unread;
   updateLabel(remainingUnread);
   if (!response.data.length) messages.append(el('p', { text: 'Nenhum feedback publicado.' }));
