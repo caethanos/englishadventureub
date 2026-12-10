@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/personal-track.css">
 </head>
 <body>
 
@@ -46,6 +47,7 @@
       <button role="tab" aria-selected="false" data-v="place" id="tab-place"><span class="tab-icon" aria-hidden="true">🚀</span>Desafio</button>
       <button role="tab" aria-selected="false" data-v="prog"><span class="tab-icon" aria-hidden="true">⭐</span>Progresso</button>
       <button role="tab" aria-selected="false" data-v="recs"><span class="tab-icon" aria-hidden="true">🎙️</span>Gravações</button>
+      <button role="tab" aria-selected="false" data-v="personal" id="tab-personal" hidden>Minha Trilha</button>
       <button role="tab" aria-selected="false" data-v="teach" id="tab-teach" hidden><span class="tab-icon" aria-hidden="true">👩‍🏫</span>Instrutor</button>
     </nav>
     <details class="reading-settings">
@@ -81,6 +83,7 @@
       <section class="view" id="v-place" hidden><div class="card" id="place-root"></div></section>
       <section class="view" id="v-teach" hidden><div class="card" id="teach-root"></div></section>
 
+      <section class="view" id="v-personal" hidden><div id="personal-root"></div></section>
       <section class="view" id="v-home"><div class="home" id="home-root"></div></section>
 
       <section class="view" id="v-study" hidden>
@@ -202,6 +205,7 @@
 <script src="js/today.js"></script>
 <script src="js/home.js"></script>
 <script src="js/recall.js"></script>
+<script src="js/personal-track.js"></script>
 <script src="js/app.js"></script>
 <script src="js/report.js"></script>
 </body>

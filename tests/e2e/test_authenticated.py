@@ -8,12 +8,12 @@ pytestmark = pytest.mark.skipif(not (EMAIL and PWD), reason='sem usuário de tes
 
 def login(page, base_url):
     page.goto(base_url + '/')
-    page.wait_for_function('window.supabase && window.APP_CONFIG')
+    page.wait_for_function('() => Boolean(window.supabase && window.APP_CONFIG)')
     err = page.evaluate("""async ([e, p]) => { const c = supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY);
       const r = await c.auth.signInWithPassword({ email: e, password: p }); return r.error ? r.error.message : null }""", [EMAIL, PWD])
     assert err is None, 'falha no login do usuário de teste'
     page.reload()
-    page.wait_for_function('window.EAUB && EAUB.uid && EAUB.uid()')
+    page.locator('#app:not([hidden]) #btn-out:not([hidden])').wait_for(state='visible')
 
 
 def test_login_and_progress_persist_in_database(browser, base_url):
