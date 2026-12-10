@@ -21,8 +21,7 @@ def test_login_and_progress_persist_in_database(browser, base_url):
     login(page, base_url)
     page.wait_for_selector('#v-home:not([hidden]), #v-onb:not([hidden])', state='attached')  # o app escolhe a tela inicial depois de carregar o perfil
     page.wait_for_timeout(1500)
-    page.click('#tutorial-today')
-    page.wait_for_selector('.td-date')
+    page.get_by_role('heading', name='Como usar a English Adventure').wait_for()
     ok = page.evaluate("""async () => { const r = await EAUB.rpc('log_activity', { p_kind: 'other', p_ref: 'e2e', p_score: 1, p_seconds: 1, p_data: { e2e: true } }); return !r.error }""")
     assert ok
     n = page.evaluate("""async () => { const r = await EAUB.from('activity_log').select('id').eq('item_ref', 'e2e'); return r.data.length }""")

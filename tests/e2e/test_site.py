@@ -1,11 +1,11 @@
 import os
 import pytest
-from conftest import enter_guest, solve_listening, make_page
+from conftest import enter_guest, make_page
 
 
 def test_load_and_guest_entry_without_critical_errors(mobile, base_url):
     enter_guest(mobile, base_url)
-    assert mobile.is_visible('.td-date')
+    assert mobile.get_by_role('heading', name='Como usar a English Adventure').is_visible()
     assert mobile.watch.errors == [], mobile.watch.errors
 
 
@@ -20,95 +20,13 @@ def test_login_gate_options(mobile, base_url):
     assert 'e-mail válido' in mobile.inner_text('#gate-note')
 
 
-def test_daily_flow_is_guided_and_gated(mobile, base_url):
-    enter_guest(mobile, base_url)
-    assert mobile.locator('.td-stp').count() == 7
-    mobile.click('.td-nav .primary')            # Começar
-    assert 'Escuta' in mobile.inner_text('.td-tag')
-    assert mobile.is_disabled('#td-next')       # Próximo só depois de concluir
-    assert mobile.is_visible('.td-act .quiz .sk-q')  # atividade já aparece, sem clicar em Ouvir
-    solve_listening(mobile)
-    assert mobile.is_enabled('#td-next')
-    mobile.click('#td-next')
-    assert 'Leitura' in mobile.inner_text('.td-tag')
-
-
-def test_step_order_flashcards_penultimate(mobile, base_url):
-    enter_guest(mobile, base_url)
-    labels = mobile.eval_on_selector_all('.td-stp span', 'e => e.map(x => x.textContent)')
-    assert labels[-2] == 'Cartões' and labels[-1] == 'Ligação'
-
-
-def test_flashcards_session_completes(mobile, base_url):
-    enter_guest(mobile, base_url)
-    mobile.click('.td-stp:nth-child(6)')
-    for _ in range(30):
-        if mobile.is_enabled('#td-next'): break
-        w = mobile.inner_text('.fc-w').strip()
-        pt = mobile.evaluate("w => { for (const t of EAUB.data().tracks) for (const d of (t.items||[])) for (const c of (d.cards||[])) if (c.w === w) return c.pt }", w)
-        mobile.locator('.fc .opt', has_text=pt).first.click()
-        mobile.wait_for_timeout(150)
-        btn = mobile.locator('.fc .actions .primary')
-        if btn.count(): btn.first.click(); mobile.wait_for_timeout(150)
-    assert mobile.is_enabled('#td-next')
-
-
-def test_pedagogical_feedback_on_wrong_and_right(mobile, base_url):
-    enter_guest(mobile, base_url)
-    mobile.click('.td-nav .primary')
-    correct = mobile.evaluate("""() => { const k = Object.keys(localStorage).find(x => x.startsWith('eaub_today_')); const id = JSON.parse(localStorage[k]).picks.listen; return EAUB.data().tracks.find(t => t.id === 'k-listen').items.find(i => i.id === id).qs[0].a }""")
-    wrong = 0 if correct != 0 else 1
-    mobile.locator('.td-act .quiz .opt').nth(wrong).click()
-    mobile.wait_for_timeout(200)
-    assert mobile.locator('.td-act .sk-fb, .td-act .opt.bad, .td-act .opt.no').count() > 0  # feedback visível ao errar
-
-
-def test_portuguese_is_on_demand(mobile, base_url):
-    enter_guest(mobile, base_url)
-    mobile.click('.td-stp:nth-child(2)')        # Leitura
-    btn = mobile.locator('.td-act .ptbtn').first
-    assert btn.inner_text() == 'Mostrar em português'
-    assert mobile.locator('.td-act .ptbox em').first.is_hidden()
-    btn.click()
-    assert mobile.locator('.td-act .ptbox em').first.is_visible()
-
-
-def test_audio_playback_is_invoked(mobile, base_url):
-    mobile.add_init_script("""window.__spoken = []; const S = window.speechSynthesis;
-      if (S) { const o = S.speak.bind(S); S.speak = u => { window.__spoken.push(u.text); try { o(u) } catch (e) {} }; }
-      const P = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__spoken.push('audio:' + (this.src || '').slice(-40)); return P.call(this).catch(() => {}) };""")
-    enter_guest(mobile, base_url)
-    mobile.click('.td-nav .primary')
-    mobile.locator('.td-act button', has_text='Ouvir').first.click()
-    mobile.wait_for_timeout(500)
-    assert mobile.evaluate('window.__spoken.length') >= 1
-    assert mobile.watch.errors == [], mobile.watch.errors
-
-
-def test_progress_persists_after_reload(mobile, base_url):
-    enter_guest(mobile, base_url)
-    mobile.click('.td-nav .primary')
-    solve_listening(mobile)
-    assert mobile.is_enabled('#td-next')
-    mobile.reload()
-    mobile.wait_for_selector('#btn-guest', state='visible')
-    mobile.click('#btn-guest')
-    mobile.wait_for_function('window.EAUB && EAUB.data() && EAUB.data().tracks')
-    mobile.click('#tutorial-today')
-    mobile.wait_for_selector('.td-date')
-    assert 'done' in mobile.locator('.td-stp').first.get_attribute('class')
-
-
 @pytest.mark.parametrize('w,h', [(390, 800), (768, 900), (1280, 800)])
 def test_responsive_no_horizontal_overflow(browser, base_url, w, h):
     ctx, page = make_page(browser, base_url, w, h)
     enter_guest(page, base_url)
-    for step in (1, 2, 3, 4):
-        page.click(f'.td-stp:nth-child({step})')
-        page.wait_for_timeout(250)
-        over = page.evaluate('document.documentElement.scrollWidth - window.innerWidth')
-        assert over <= 1, f'overflow {over}px no passo {step} em {w}px'
-    assert page.is_visible('#td-next')
+    assert page.evaluate('document.documentElement.scrollWidth - window.innerWidth') <= 1
+    page.get_by_role('button', name='Abrir Biblioteca').click()
+    assert page.evaluate('document.documentElement.scrollWidth - window.innerWidth') <= 1
     ctx.close()
 
 
@@ -116,12 +34,12 @@ def test_recovers_after_network_loss(browser, base_url):
     ctx, page = make_page(browser, base_url)
     enter_guest(page, base_url)
     ctx.set_offline(True)
-    page.click('.td-nav .primary')              # conteúdo é estático: o fluxo segue offline
-    page.wait_for_selector('.td-act .quiz')
+    page.get_by_role('button', name='Abrir Biblioteca').click()
+    page.get_by_role('button', name='Voltar ao tutorial').wait_for()
     ctx.set_offline(False)
     page.reload()
     page.wait_for_function('window.EAUB && EAUB.data() && EAUB.data().tracks')
-    assert page.is_visible('#btn-guest') or page.is_visible('#tutorial-today')
+    assert page.is_visible('#btn-guest') or page.get_by_role('heading', name='Como usar a English Adventure').is_visible()
     assert [e for e in page.watch.errors if e.startswith('pageerror')] == []
     ctx.close()
 
@@ -155,7 +73,7 @@ def test_recorder_without_microphone_offers_a_way_forward(browser, base_url):
     ctx, page = make_page(browser, base_url, permissions=[])
     page.add_init_script("navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))")
     enter_guest(page, base_url)
-    page.evaluate("JRN.recorder(document.querySelector('#home-root .td-card'), { target: 'Hello', onDone: r => window.__r = r })")
+    page.evaluate("JRN.recorder(document.querySelector('#home-root .tutorial-home'), { target: 'Hello', onDone: r => window.__r = r })")
     page.get_by_role('button', name='🎙️ Gravar', exact=True).click()
     page.wait_for_selector('text=continuar sem gravar')
     page.click('text=continuar sem gravar')
@@ -200,7 +118,7 @@ def test_internal_files_are_not_public(browser, path):
     ctx.close()
 
 
-def test_tutorial_leads_to_today_and_drawer_closes(mobile, base_url):
+def test_tutorial_opens_library_without_today_and_drawer_closes(mobile, base_url):
     mobile.goto(base_url + '/')
     mobile.locator('#btn-guest').click()
     assert mobile.get_by_role('heading', name='Como usar a English Adventure').is_visible()
