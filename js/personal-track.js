@@ -389,7 +389,7 @@ function instructor(host, row, records, material) {
   host.append(el('a', { href: 'https://cal.com/lockinaprendaingles/small-talking', text: 'Ver agenda no Cal.com' }));
 }
 
-function listenButton(label, text, rate, status) {
+function listenButton(label, text, rate, status, volume = 1) {
   return button(label, () => {
     if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
       status.textContent = 'Este navegador não tem voz disponível. Confira a transcrição ou tente em outro navegador.';
@@ -399,6 +399,7 @@ function listenButton(label, text, rate, status) {
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = A().accent().lang;
     speech.rate = rate;
+    speech.volume = volume;
     speech.onstart = () => { status.textContent = 'Reproduzindo…'; };
     speech.onend = () => { status.textContent = ''; };
     speech.onerror = event => {
@@ -451,6 +452,70 @@ function submissionPanel(exercise, item, label, getInput, lock) {
   exercise.append(send, status, feedback);
   read();
   return send;
+}
+
+function a1Pilot(host, row) {
+  const storage = 'eaub-a1-review-v1-' + row.id + '-' + A().uid();
+  const day = 86400000;
+  const cards = [
+    ['help', 'Você pode me ajudar?', 'Can you help me?', 'Na loja, peça ajuda para encontrar algo.'],
+    ['bag', 'Você pode me ajudar com esta bolsa?', 'Can you help me with this bag?', 'Reaproveite “Can you help me?” para falar de um objeto.'],
+    ['check', 'Você pode verificar isto?', 'Can you check this?', 'Troque “help me” por “check this” para pedir uma verificação.'],
+    ['brake', 'Você pode verificar o freio?', 'Can you check the brake?', 'Use o mesmo pedido para apontar uma peça na oficina.'],
+    ['today', 'Você pode verificar o freio hoje?', 'Can you check the brake today?', 'Acrescente “today” ao pedido.'],
+  ];
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem(storage) || '{}') || {}; } catch {}
+  const now = Date.now();
+  const status = el('p', { class: 'mini', 'aria-live': 'polite' });
+  const practice = el('div');
+  const cardBox = el('div');
+  const panel = el('details', { class: 'card pt-record' }, el('summary', { text: 'Piloto A1 · Flashcards e ditado' }),
+    el('p', { text: 'Recupere palavras conhecidas e use-as em novos pedidos, da loja à oficina.' }), cardBox, practice, status);
+  host.append(panel);
+  const due = cards.filter(([id]) => progress[id]?.due <= now);
+  const fresh = cards.filter(([id]) => !progress[id]);
+  const queue = [...due.slice(0, 3), ...fresh.slice(0, 2)];
+  if (queue.length < 5) queue.push(...due.slice(3, 3 + 5 - queue.length));
+  function drawCard() {
+    const next = queue.shift();
+    cardBox.replaceChildren(el('h3', { text: 'Flashcards e revisão' }));
+    if (!next) {
+      cardBox.append(el('p', { text: 'Revisão do dia concluída. Você pode continuar no ditado.' }));
+      return;
+    }
+    const [id, prompt, answer, context] = next;
+    const details = el('details', null, el('summary', { text: 'Mostrar resposta' }), el('p', { lang: 'en', text: answer }),
+      listenButton('Ouvir expressão', answer, 0.85, status));
+    for (const [label, rating] of [['Ainda não lembro',0],['Lembro com ajuda',1],['Já domino',2]]) {
+      details.append(button(label, () => {
+        const streak = rating === 2 ? (progress[id]?.streak || 0) + 1 : 0;
+        const interval = rating === 0 ? 0.25 : rating === 1 ? 1 : [3,7,14,30][Math.min(streak - 1,3)];
+        progress[id] = { streak, due: Date.now() + interval * day };
+        try { localStorage.setItem(storage, JSON.stringify(progress)); }
+        catch { status.textContent = 'Não foi possível guardar a revisão neste navegador.'; }
+        drawCard();
+      }));
+    }
+    cardBox.append(el('p', { text: context }), el('strong', { text: prompt }), details);
+  }
+  drawCard();
+  const target = 'Can you help me with this bag?';
+  const input = el('textarea', { id: 'pt-a1-dictation', maxlength: 250, rows: 2 });
+  const result = el('p', { 'aria-live': 'polite' });
+  const tokens = value => value.toLowerCase().match(/[a-z]+/g) || [];
+  practice.append(el('h3', { text: 'Ditado com sussurro' }),
+    el('p', { text: 'Ouça o pedido, escreva o que entendeu e use a pista se travar.' }),
+    listenButton('Ouvir frase', target, 0.82, status),
+    listenButton('Sussurrar pista', 'with this bag', 0.72, status, 0.28),
+    el('label', { for: 'pt-a1-dictation', text: 'Digite a frase em inglês' }), input,
+    button('Conferir ditado', () => {
+      const words = tokens(input.value);
+      if (!words.length) { result.textContent = 'Digite uma tentativa primeiro.'; return; }
+      const expected = tokens(target);
+      result.textContent = words.join(' ') === expected.join(' ') ? 'Você acertou. Agora tente usar o pedido com outro objeto.' :
+        'Compare com a frase: ' + target + ' Ouça de novo e tente reescrever.';
+    }, true), result);
 }
 
 function student(host, row, records, material) {
@@ -570,6 +635,7 @@ function student(host, row, records, material) {
     }
   }
   draw();
+  if (material && row.id === 'c6a99bd4-a7ab-46dd-864f-5c7ada7aaa32' && row.student_id === A().uid()) a1Pilot(host, row);
   if (material) return;
   const story = el('textarea', { id: 'pt-story', rows: 2, maxlength: 500, placeholder: 'Ex.: Não entendi se era para voltar às duas ou às três.' });
   const topic = el('select', { id: 'pt-topic' }, el('option', { value: '', text: 'Escolha o objetivo' }),
