@@ -17,6 +17,7 @@ const sessionsFor = row => row.plan_mode === 'individual' ? individualKeys : row
 const topics={time:'Confirmar um horário',shop:'Confirmar o preço',ride:'Confirmar um endereço ou destino',ward:'Pedir uma direção no plantão',house:'Apresentar-me na comunidade',help:'Pedir ajuda ou repetição'};
 const rules={time:/hor[aá]rio|(?:^|\s)[àa]s (?:duas|tr[eê]s|sete|oito|\d+)/i,shop:/pre[cç]o|quanto custa|comprar|valor/i,ride:/corrida|motorista|endere[cç]o|destino/i,ward:/enfermaria|setor|plant[aã]o/i,house:/comunidade|convento|morad|apresent/i,help:/repeti|de novo|devagar/i};
 const A = () => window.EAUB;
+const premium = () => A().acct.premium === 'active';
 const el = (...args) => A().el(...args);
 const key = 'eaub-personal-track-link';
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -44,7 +45,23 @@ async function onEnter() {
     A().showView('personal');
   }
   const check = await enrollments().limit(1);
-  if (owner === A().uid() && !check.error) tab.hidden = !check.data?.length;
+  if (owner === A().uid() && !check.error) tab.hidden = !premium() && !check.data?.length;
+}
+
+function startTrack(refresh, label = 'Iniciar minha trilha') {
+  const status = el('p', { class: 'mini', 'aria-live': 'polite' });
+  const start = button(label, async () => {
+    start.disabled = true;
+    try {
+      const result = await A().rpc('personal_track_start_premium');
+      if (result.error) throw result.error;
+      requested = result.data;
+      await refresh();
+    } catch {
+      status.textContent = 'Não foi possível iniciar sua trilha. Tente novamente ou fale com seu instrutor.';
+    } finally { start.disabled = false; }
+  }, true);
+  return el('div', { class: 'actions' }, start, status);
 }
 
 function share(row) {
@@ -152,26 +169,38 @@ async function render(root) {
             history.replaceState(null, '', clean.href);
             render(root);
           }));
-      } else showList(view, response.data);
+      } else if (!response.data.length && premium()) view.append(startTrack(() => render(root)));
+      else showList(view, response.data);
       return;
     }
-    let material;
+    let material, pendingPlan = false;
     if (row.plan_mode === 'individual') {
       const plan = await A().from('personal_track_individual_plans').select('sessions').eq('enrollment_id', row.id).maybeSingle();
       if (plan.error) throw plan.error;
-      if (!plan.data) {
-        view.replaceChildren();
-        await preparing(view, row, () => render(root));
-        return;
-      }
-      material = Object.fromEntries(individualKeys.map((id, index) => [id, plan.data.sessions[index]]));
+      pendingPlan = !plan.data;
+      if (plan.data) material = Object.fromEntries(individualKeys.map((id, index) => [id, plan.data.sessions[index]]));
     }
     const progress = await A().from('personal_track_progress').select('session_key,writing,completed,practice,updated_at')
       .eq('enrollment_id', row.id);
     if (progress.error) throw progress.error;
     const records = new Map(progress.data.map(item => [item.session_key, item]));
     view.replaceChildren();
-    if (row.student_id === A().uid()) student(view, row, records, material);
+    if (pendingPlan) {
+      await preparing(view, row, () => render(root));
+      const legacy = row.session_keys.some(id => records.has(id));
+      if (legacy) {
+        const history = el('details', { class: 'card' }, el('summary', { text: 'Progresso no roteiro anterior' }));
+        view.append(history);
+        const previous = { ...row, plan_mode: 'catalog' };
+        if (row.student_id === A().uid()) student(history, previous, records);
+        else instructor(history, previous, records);
+      }
+      return;
+    }
+    if (row.student_id === A().uid()) {
+      if (row.plan_mode === 'catalog' && premium()) view.append(startTrack(() => render(root), 'Preparar minha trilha individual'));
+      student(view, row, records, material);
+    }
     else instructor(view, row, records, material);
   } catch (error) {
     view.replaceChildren(el('p', { class: 'note warn', text: 'Não foi possível carregar a trilha.' }),
@@ -187,7 +216,7 @@ const intakeFields = [
 const levels = ['unsure','A0','A1','A2','B1','B2','C1','C2'];
 
 async function preparing(host, row, refresh) {
-  const result = await A().from('personal_track_intakes').select('goal,situation,availability,level,study_days,session_minutes,ai_opt_in')
+  const result = await A().from('personal_track_intakes').select('goal,situation,availability,level,study_days,session_minutes,claude_opt_in')
     .eq('enrollment_id', row.id).maybeSingle();
   if (result.error) throw result.error;
   const owner = row.student_id === A().uid();
@@ -215,7 +244,7 @@ async function preparing(host, row, refresh) {
         const payload = Object.fromEntries(fields.map(({ key, input }) => [key, input.value.trim()]));
         const saved = await A().from('personal_track_intakes').insert({
           ...payload, level: level.value, study_days: Number(days.value), session_minutes: Number(minutes.value),
-          ai_opt_in: consent.checked, enrollment_id: row.id,
+          claude_opt_in: consent.checked, enrollment_id: row.id,
         });
         if (saved.error && saved.error.code !== '23505') throw saved.error;
         if (!saved.error && consent.checked) {
@@ -226,16 +255,31 @@ async function preparing(host, row, refresh) {
       } catch (error) { status.textContent = 'Não foi possível salvar agora. Suas respostas continuam nesta tela.'; }
       finally { submit.disabled = false; }
     } }, el('h3', { text: 'Monte sua trilha' }),
-    el('p', { text: 'Seu instrutor usará essas respostas para preparar a primeira semana. Evite nomes de terceiros e dados sensíveis.' }),
+    el('p', { text: 'Seu instrutor usará essas respostas para preparar suas primeiras sessões. Evite nomes de terceiros e dados sensíveis.' }),
     fields.map(field => field.group), el('label', { for: level.id, text: 'Qual é seu nível atual?' }), level,
     el('label', { for: days.id, text: 'Dias de estudo por semana' }), days,
     el('label', { for: minutes.id, text: 'Minutos por sessão' }), minutes,
-    el('label', { class: 'pt-consent' }, consent, ' Autorizo o uso do Gemini para elaborar meu rascunho. Escrevi somente situações de estudo, sem informações identificáveis.'),
-    el('p', { class: 'mini', text: 'O Gemini recebe o objetivo, a situação, o nível e o tempo de estudo. Na faixa gratuita, o Google pode usar o conteúdo para melhorar seus produtos. Se preferir, envie sem marcar e seu instrutor prepara manualmente.' }),
+    el('label', { class: 'pt-consent' }, consent, ' Autorizo o uso do Claude para elaborar meu rascunho. Escrevi somente situações de estudo, sem informações identificáveis.'),
+    el('p', { class: 'mini', text: 'O Claude recebe o objetivo, a situação, o nível e o tempo de estudo. O conteúdo é enviado à Anthropic para gerar o rascunho. Se preferir, envie sem marcar e seu instrutor prepara manualmente.' }),
     submit, status));
   } else if (owner) {
     host.append(el('p', { class: 'note', text: 'Entrevista recebida. Seu instrutor vai revisar a trilha antes de publicar. Volte a este mesmo link para acompanhar.' }));
-    if (result.data.ai_opt_in) host.append(draftRequest(row, null));
+    if (result.data.claude_opt_in) host.append(draftRequest(row, null));
+    else if (premium()) {
+      const status = el('p', { class: 'mini', 'aria-live': 'polite' });
+      const consent = button('Autorizar a geração com Claude', async () => {
+        consent.disabled = true;
+        try {
+          const saved = await A().from('personal_track_intakes').update({ claude_opt_in: true }).eq('enrollment_id', row.id).select('enrollment_id').single();
+          if (saved.error) throw saved.error;
+          await refresh();
+        } catch {
+          status.textContent = 'Não foi possível salvar a autorização. Tente novamente.';
+          consent.disabled = false;
+        }
+      });
+      host.append(el('p', { class: 'mini', text: 'Ao autorizar, você permite que objetivo, situação, nível e tempo de estudo sejam enviados à Anthropic. Se a situação contém dados pessoais, aguarde seu instrutor.' }), consent, status);
+    }
   } else if (!result.data) {
     host.append(el('p', { class: 'note', text: 'Aguardando o aluno preencher a entrevista.' }));
   } else {
@@ -245,17 +289,17 @@ async function preparing(host, row, refresh) {
     if (result.data.study_days && result.data.session_minutes) briefing.append(el('p', {
       text: result.data.study_days + ' dias por semana · ' + result.data.session_minutes + ' min por sessão',
     }));
-    const draft = await A().from('personal_track_ai_drafts').select('sessions').eq('enrollment_id', row.id).maybeSingle();
+    const draft = await A().from('personal_track_ai_drafts').select('sessions,provider').eq('enrollment_id', row.id).maybeSingle();
     host.append(briefing);
     if (draft.error) host.append(el('p', { class: 'note warn', text: 'Não consegui verificar o rascunho. Você pode recarregar a ficha ou preencher o plano manualmente.' }));
-    if (!draft.data && result.data.ai_opt_in) host.append(draftRequest(row, refresh));
-    host.append(planEditor(row, refresh, draft.data?.sessions, result.data.session_minutes));
+    if (draft.data?.provider !== 'claude' && result.data.claude_opt_in) host.append(draftRequest(row, refresh));
+    host.append(planEditor(row, refresh, draft.data?.sessions, result.data.session_minutes, draft.data?.provider));
   }
 }
 
 function draftRequest(row, refresh) {
   const status = el('p', { class: 'mini', 'aria-live': 'polite' });
-  const request = button('Preparar rascunho com Gemini', async () => {
+  const request = button('Preparar rascunho com Claude', async () => {
     if (request.disabled) return;
     request.disabled = true;
     status.textContent = 'Preparando o rascunho…';
@@ -272,7 +316,7 @@ function draftRequest(row, refresh) {
   return el('div', { class: 'actions' }, request, status);
 }
 
-function planEditor(row, refresh, draft, preferredMinutes) {
+function planEditor(row, refresh, draft, preferredMinutes, provider) {
   const status = el('p', { class: 'note', 'aria-live': 'polite' });
   const fields = [
     ['title','Título da sessão'], ['minutes','Duração em minutos'], ['goal','Objetivo na conversa'],
@@ -330,18 +374,18 @@ function planEditor(row, refresh, draft, preferredMinutes) {
       await refresh();
     } catch (error) { status.textContent = 'A trilha não foi publicada. Confira se esta ficha já tem um plano e tente novamente.'; }
     finally { submit.disabled = false; }
-  } }, el('h3', { text: 'Criar primeira semana' }),
-    el('p', { text: draft ? 'Rascunho do Gemini. Revise o nível, o tempo e as situações antes de publicar para o aluno.' : 'Preencha as quatro sessões com atividades que atendam às situações da entrevista.' }),
+  } }, el('h3', { text: 'Preparar as primeiras sessões' }),
+    el('p', { text: draft ? (provider === 'claude' ? 'Rascunho do Claude. ' : 'Rascunho anterior. ') + 'Revise o nível, o tempo e as situações antes de publicar para o aluno.' : 'Preencha as quatro sessões com atividades que atendam às situações da entrevista.' }),
     pages.map(page => page.details), submit, status);
 }
 
 function summary(host, records, row) {
   const completed = sessionsFor(row).filter(id => records.get(id)?.completed).length;
-  host.append(el('p', { class: 'note', text: completed + ' de 4 sessões da semana concluídas' + (row.plan_mode === 'individual' ? '' : ' · 30 min por sessão') }));
+  host.append(el('p', { class: 'note', text: completed + ' de 4 sessões concluídas' + (row.plan_mode === 'individual' ? '' : ' · 30 min por sessão') }));
 }
 
 function instructor(host, row, records, material) {
-  const lessons = material || catalog;
+  const lessons = material ? { ...catalog, ...material } : catalog;
   host.append(el('h2', { text: row.student_label }), el('p', { text: row.plan_title }), share(row));
   summary(host, records, row);
   const keys = [...new Set([...sessionsFor(row), ...records.keys()])].filter(key => lessons[key]);
@@ -360,7 +404,7 @@ function instructor(host, row, records, material) {
 }
 
 function student(host, row, records, material) {
-  const lessons = material || catalog;
+  const lessons = material ? { ...catalog, ...material } : catalog;
   const first = sessionsFor(row);
   let current = first.find(id => !records.get(id)?.completed) || first[0];
   let step = 0, busy = false, recording = false;
@@ -388,7 +432,7 @@ function student(host, row, records, material) {
     const keys = [...new Set([...first, ...records.keys(), id])].filter(key => lessons[key]);
     navigation.append(el('div', { class: 'actions' }, keys.map((key, i) =>
       el('button', { type: 'button', class: key === id ? 'primary small' : 'ghost small',
-        'aria-pressed': String(key === id), text: i < 4 ? 'Dia ' + (i + 1) : lessons[key].title,
+        'aria-pressed': String(key === id), text: i < 4 ? 'Sessão ' + (i + 1) : lessons[key].title,
         onclick: () => select(key, 0) }))));
     let remaining = data.minutes || 30;
     const times = steps.map(([_name, weight], index) => {
