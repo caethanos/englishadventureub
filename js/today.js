@@ -130,7 +130,7 @@
   // botão flutuante para voltar à sessão depois de abrir uma atividade
   function ensureBack() {
     if (document.getElementById('td-back')) return;
-    const b = el('button', { id: 'td-back', class: 'td-back', type: 'button', onclick: () => A().showView('home') }, '← Voltar para Hoje'); b.hidden = true; document.body.append(b);
+    const b = el('button', { id: 'td-back', class: 'td-back', type: 'button', onclick: () => A().showToday() }, '← Voltar para Hoje'); b.hidden = true; document.body.append(b);
     const v = document.getElementById('v-skill'), upd = () => { b.hidden = !(TODAY.from && !v.hidden); };
     new MutationObserver(upd).observe(v, { attributes: true, attributeFilter: ['hidden'] }); upd();
   }
