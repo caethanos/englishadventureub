@@ -309,7 +309,7 @@ function planEditor(row, refresh, draft, preferredMinutes) {
     ['phrases','Expressões · uma por linha, inglês | português'],
     ['dialogue','Diálogo em inglês · uma fala por linha'],
     ['listen','Pergunta para a escuta'], ['answer','Resposta da escuta'],
-    ['write','Tarefa de escrita'], ['speak','Tarefa de fala'], ['twist','Variação para simular com o instrutor'],
+    ['theory','Teoria · quando usar e como formar a expressão'], ['write','Tarefa de escrita'], ['speak','Tarefa de fala'], ['twist','Variação para simular com o instrutor'],
   ];
   const pages = individualKeys.map((_key, index) => {
     const controls = {};
@@ -339,7 +339,7 @@ function planEditor(row, refresh, draft, preferredMinutes) {
       session.minutes = Number(session.minutes);
       session.phrases = lines(session.phrases).map(line => line.split('|').map(part => part.trim()));
       session.dialogue = lines(session.dialogue);
-      const valid = fields.filter(([key]) => !['minutes','phrases','dialogue'].includes(key))
+      const valid = fields.filter(([key]) => !['minutes','phrases','dialogue','theory'].includes(key))
         .every(([key]) => session[key].length > 0 && session[key].length <= 500) &&
         Number.isInteger(session.minutes) && session.minutes >= 10 && session.minutes <= 90 &&
         session.phrases.length >= 2 && session.phrases.length <= 5 &&
@@ -382,11 +382,75 @@ function instructor(host, row, records, material) {
       el('p', { text: 'Objetivo: ' + data.goal }),
       el('p', { text: 'Expressões: ' + data.phrases.map(([phrase]) => phrase).join(' · ') }),
       el('p', { text: 'Simulação: ' + data.twist }));
-    if (saved?.writing) box.append(el('h3', { text: 'Escrita salva pela aluna' }), el('p', { class: 'pt-writing', text: saved.writing }));
+    if (saved?.writing) box.append(el('h3', { text: 'Escrita salva pelo aluno' }), el('p', { class: 'pt-writing', text: saved.writing }));
     if (saved?.practice?.line) box.append(el('p', { text: 'Variação praticada: ' + saved.practice.line }));
     host.append(box);
   });
   host.append(el('a', { href: 'https://cal.com/lockinaprendaingles/small-talking', text: 'Ver agenda no Cal.com' }));
+}
+
+function listenButton(label, text, rate, status) {
+  return button(label, () => {
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+      status.textContent = 'Este navegador não tem voz disponível. Confira a transcrição ou tente em outro navegador.';
+      return;
+    }
+    A().stopSpeech();
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = A().accent().lang;
+    speech.rate = rate;
+    speech.onstart = () => { status.textContent = 'Reproduzindo…'; };
+    speech.onend = () => { status.textContent = ''; };
+    speech.onerror = event => {
+      if (!['interrupted','canceled'].includes(event.error)) {
+        status.textContent = 'Não foi possível tocar a voz em inglês. Confira a transcrição ou tente em outro navegador.';
+      }
+    };
+    status.textContent = 'Preparando a voz…';
+    window.speechSynthesis.resume();
+    window.speechSynthesis.speak(speech);
+  });
+}
+
+function submissionPanel(exercise, item, label, getInput, lock) {
+  const feedback = el('div', { class: 'pt-feedback' });
+  const status = el('p', { class: 'mini', 'aria-live': 'polite' });
+  let pending;
+  const read = async () => {
+    const response = await A().from('submissions').select('status,feedback')
+      .like('item_id', item + '-%').order('updated_at', { ascending: false }).limit(1).maybeSingle();
+    if (response.error) {
+      feedback.replaceChildren(el('p', { class: 'mini', text: 'Não foi possível consultar o feedback.' }));
+      return;
+    }
+    const latest = response.data;
+    feedback.replaceChildren();
+    if (latest?.feedback) feedback.append(el('h4', { text: 'Feedback do instrutor' }), el('p', { text: latest.feedback }));
+    else if (latest) feedback.append(el('p', { class: 'mini', text: 'Envio recebido. Aguardando feedback do instrutor.' }));
+  };
+  const send = button(label, async () => {
+    if (send.disabled) return;
+    const input = getInput();
+    if (!input) {
+      status.textContent = 'Prepare sua resposta primeiro.';
+      return;
+    }
+    if (pending?.draft !== input.draft || pending?.audio !== input.audio) {
+      pending = { ...input, send: window.EAAudio.submission(A(), item, input.audio, { draft: input.draft, improved: null }, true) };
+    }
+    send.disabled = true; lock(true);
+    status.textContent = 'Enviando ao instrutor…';
+    try {
+      await pending.send();
+      status.textContent = 'Envio confirmado.';
+      await read();
+    } catch (error) {
+      status.textContent = 'Não foi possível confirmar o envio. Tente novamente.';
+    } finally { send.disabled = false; lock(false); }
+  }, true);
+  exercise.append(send, status, feedback);
+  read();
+  return send;
 }
 
 function student(host, row, records, material) {
@@ -432,11 +496,17 @@ function student(host, row, records, material) {
     const exercise = el('div', { class: 'pt-exercise' }, el('h3', { text: steps[step][0] }));
     body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), controls, exercise);
     if (step === 0) exercise.append(el('p', { text: 'Tente lembrar uma expressão da sessão anterior. No primeiro dia, tente dizer uma saudação que já conhece.' }));
+    if (step === 1) exercise.append(el('details', { open: '' }, el('summary', { text: 'Teoria e exemplos' }),
+      el('p', { text: data.theory || 'Treine a expressão como um bloco. Numa situação parecida, preserve o começo da frase e mude a informação que você precisa comunicar.' }),
+      el('p', null, el('strong', { text: 'Exemplo: ' }), el('span', { lang: 'en', text: data.phrases[0][0] }), ' — ', data.phrases[0][1]),
+      el('p', { class: 'mini', text: 'Observe a expressão em inglês e o sentido em português. Depois, troque um detalhe para criar uma frase sua.' })));
     if (step === 1) exercise.append(el('ul', null, data.phrases.map(([en, pt]) => el('li', null,
       el('strong', { text: en, lang: 'en' }), ' — ', pt))),
-      button('Ouvir expressões', () => A().speak(data.phrases.map(([en]) => en).join('. '), 0.85)));
+      listenButton('Ouvir expressões', data.phrases.map(([en]) => en).join('. '), 0.85, notice));
     if (step === 2) exercise.append(el('p', { text: data.listen }),
-      button('Ouvir diálogo', () => A().speak(data.dialogue.join(' '), 0.8)),
+      el('div', { class: 'actions' },
+        listenButton('Ouvir diálogo', data.dialogue.join(' '), 1, notice),
+        listenButton('Ouvir devagar', data.dialogue.join(' '), 0.7, notice)),
       el('details', null, el('summary', { text: 'Ver transcrição e resposta' }),
         data.dialogue.map(line => el('p', { text: line, lang: 'en' })), el('p', { text: data.answer })));
     if (step === 3) {
@@ -450,11 +520,27 @@ function student(host, row, records, material) {
         finally { busy = false; input.disabled = false; saveButton.disabled = false; }
       }, true);
       exercise.append(el('p', { text: data.write }), el('label', { for: 'pt-writing', text: 'Sua resposta' }), input, saveButton);
+      submissionPanel(exercise, 'trilha-escrita-' + row.id + '-' + id, 'Enviar escrita para correção',
+        () => !busy && input.value.trim() ? { draft: input.value.trim() } : null,
+        locked => { busy = locked; input.disabled = locked; saveButton.disabled = locked; });
     }
     if (step === 4) {
       exercise.append(el('p', { text: data.speak }));
-      window.JRN.recorder(exercise, { target: data.phrases[0][0], maxSec: 30,
-        onBusy: value => { recording = value; }, onDone: () => {} });
+      const capture = el('div');
+      exercise.append(capture);
+      let audio;
+      const sendAudio = submissionPanel(exercise, 'trilha-fala-' + row.id + '-' + id, 'Enviar áudio ao instrutor',
+        () => !busy && !recording && audio?.blob ? { audio, draft: audio.text || data.speak } : null,
+        locked => { busy = locked; capture.inert = locked; });
+      sendAudio.hidden = true;
+      window.JRN.recorder(capture, { label: 'Gravar resposta', target: data.phrases[0][0], maxSec: 120,
+        onBusy: value => {
+          recording = value;
+          if (value) { audio = null; sendAudio.hidden = true; }
+        }, onDone: result => {
+          audio = { ...result, acc: null };
+          sendAudio.hidden = !result.blob;
+        } });
       const variety = el('div', { class: 'pt-exercise' });
       function showPractice(practice) {
         if (!practice?.line) return;
