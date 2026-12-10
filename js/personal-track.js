@@ -216,7 +216,7 @@ const intakeFields = [
 const levels = ['unsure','A0','A1','A2','B1','B2','C1','C2'];
 
 async function preparing(host, row, refresh) {
-  const result = await A().from('personal_track_intakes').select('goal,situation,availability,level,study_days,session_minutes,claude_opt_in')
+  const result = await A().from('personal_track_intakes').select('goal,situation,availability,level,study_days,session_minutes,ai_opt_in')
     .eq('enrollment_id', row.id).maybeSingle();
   if (result.error) throw result.error;
   const owner = row.student_id === A().uid();
@@ -244,7 +244,7 @@ async function preparing(host, row, refresh) {
         const payload = Object.fromEntries(fields.map(({ key, input }) => [key, input.value.trim()]));
         const saved = await A().from('personal_track_intakes').insert({
           ...payload, level: level.value, study_days: Number(days.value), session_minutes: Number(minutes.value),
-          claude_opt_in: consent.checked, enrollment_id: row.id,
+          ai_opt_in: consent.checked, enrollment_id: row.id,
         });
         if (saved.error && saved.error.code !== '23505') throw saved.error;
         if (!saved.error && consent.checked) {
@@ -259,27 +259,12 @@ async function preparing(host, row, refresh) {
     fields.map(field => field.group), el('label', { for: level.id, text: 'Qual é seu nível atual?' }), level,
     el('label', { for: days.id, text: 'Dias de estudo por semana' }), days,
     el('label', { for: minutes.id, text: 'Minutos por sessão' }), minutes,
-    el('label', { class: 'pt-consent' }, consent, ' Autorizo o uso do Claude para elaborar meu rascunho. Escrevi somente situações de estudo, sem informações identificáveis.'),
-    el('p', { class: 'mini', text: 'O Claude recebe o objetivo, a situação, o nível e o tempo de estudo. O conteúdo é enviado à Anthropic para gerar o rascunho. Se preferir, envie sem marcar e seu instrutor prepara manualmente.' }),
+    el('label', { class: 'pt-consent' }, consent, ' Autorizo o uso do Gemini para elaborar meu rascunho. Escrevi somente situações de estudo, sem informações identificáveis.'),
+    el('p', { class: 'mini', text: 'O Gemini recebe o objetivo, a situação, o nível e o tempo de estudo. Na faixa gratuita, o Google pode usar o conteúdo para melhorar seus produtos. Se preferir, envie sem marcar e seu instrutor prepara manualmente.' }),
     submit, status));
   } else if (owner) {
     host.append(el('p', { class: 'note', text: 'Entrevista recebida. Seu instrutor vai revisar a trilha antes de publicar. Volte a este mesmo link para acompanhar.' }));
-    if (result.data.claude_opt_in) host.append(draftRequest(row, null));
-    else if (premium()) {
-      const status = el('p', { class: 'mini', 'aria-live': 'polite' });
-      const consent = button('Autorizar a geração com Claude', async () => {
-        consent.disabled = true;
-        try {
-          const saved = await A().from('personal_track_intakes').update({ claude_opt_in: true }).eq('enrollment_id', row.id).select('enrollment_id').single();
-          if (saved.error) throw saved.error;
-          await refresh();
-        } catch {
-          status.textContent = 'Não foi possível salvar a autorização. Tente novamente.';
-          consent.disabled = false;
-        }
-      });
-      host.append(el('p', { class: 'mini', text: 'Ao autorizar, você permite que objetivo, situação, nível e tempo de estudo sejam enviados à Anthropic. Se a situação contém dados pessoais, aguarde seu instrutor.' }), consent, status);
-    }
+    if (result.data.ai_opt_in) host.append(draftRequest(row, null));
   } else if (!result.data) {
     host.append(el('p', { class: 'note', text: 'Aguardando o aluno preencher a entrevista.' }));
   } else {
@@ -289,17 +274,17 @@ async function preparing(host, row, refresh) {
     if (result.data.study_days && result.data.session_minutes) briefing.append(el('p', {
       text: result.data.study_days + ' dias por semana · ' + result.data.session_minutes + ' min por sessão',
     }));
-    const draft = await A().from('personal_track_ai_drafts').select('sessions,provider').eq('enrollment_id', row.id).maybeSingle();
+    const draft = await A().from('personal_track_ai_drafts').select('sessions').eq('enrollment_id', row.id).maybeSingle();
     host.append(briefing);
     if (draft.error) host.append(el('p', { class: 'note warn', text: 'Não consegui verificar o rascunho. Você pode recarregar a ficha ou preencher o plano manualmente.' }));
-    if (draft.data?.provider !== 'claude' && result.data.claude_opt_in) host.append(draftRequest(row, refresh));
-    host.append(planEditor(row, refresh, draft.data?.sessions, result.data.session_minutes, draft.data?.provider));
+    if (!draft.data && result.data.ai_opt_in) host.append(draftRequest(row, refresh));
+    host.append(planEditor(row, refresh, draft.data?.sessions, result.data.session_minutes));
   }
 }
 
 function draftRequest(row, refresh) {
   const status = el('p', { class: 'mini', 'aria-live': 'polite' });
-  const request = button('Preparar rascunho com Claude', async () => {
+  const request = button('Preparar rascunho com Gemini', async () => {
     if (request.disabled) return;
     request.disabled = true;
     status.textContent = 'Preparando o rascunho…';
@@ -316,7 +301,7 @@ function draftRequest(row, refresh) {
   return el('div', { class: 'actions' }, request, status);
 }
 
-function planEditor(row, refresh, draft, preferredMinutes, provider) {
+function planEditor(row, refresh, draft, preferredMinutes) {
   const status = el('p', { class: 'note', 'aria-live': 'polite' });
   const fields = [
     ['title','Título da sessão'], ['minutes','Duração em minutos'], ['goal','Objetivo na conversa'],
@@ -375,7 +360,7 @@ function planEditor(row, refresh, draft, preferredMinutes, provider) {
     } catch (error) { status.textContent = 'A trilha não foi publicada. Confira se esta ficha já tem um plano e tente novamente.'; }
     finally { submit.disabled = false; }
   } }, el('h3', { text: 'Preparar as primeiras sessões' }),
-    el('p', { text: draft ? (provider === 'claude' ? 'Rascunho do Claude. ' : 'Rascunho anterior. ') + 'Revise o nível, o tempo e as situações antes de publicar para o aluno.' : 'Preencha as quatro sessões com atividades que atendam às situações da entrevista.' }),
+    el('p', { text: draft ? 'Rascunho do Gemini. Revise o nível, o tempo e as situações antes de publicar para o aluno.' : 'Preencha as quatro sessões com atividades que atendam às situações da entrevista.' }),
     pages.map(page => page.details), submit, status);
 }
 
