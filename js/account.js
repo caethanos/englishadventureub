@@ -90,7 +90,10 @@
   async function subsBlock(host, rows, onSaved) {
     if (!rows.length) { host.append(el('p', { class: 'mini', text: 'Nenhum envio ainda.' })); return; }
     rows.forEach(s => {
-      const c = el('div', { class: 'card subcard' }), ttl = window.SKUI ? window.SKUI.title(s.item_id) : s.item_id;
+      const c = el('div', { class: 'card subcard' });
+      const ttl = s.item_id.startsWith('trilha-escrita-') ? 'Minha Trilha · Escrita' :
+        s.item_id.startsWith('trilha-fala-') ? 'Minha Trilha · Fala' :
+          window.SKUI ? window.SKUI.title(s.item_id) : s.item_id;
       c.append(el('b', { text: (s.student ? s.student + ' · ' : '') + ttl }), el('span', { class: 'chip2 ' + (s.status === 'reviewed' ? 'done' : 'next'), text: s.status === 'reviewed' ? 'Avaliado' : 'Para avaliar' }), (s.status === 'sent' && /^s-fix-/.test(s.item_id) ? (() => { const h = Math.round(48 - (Date.now() - new Date(s.updated_at).getTime()) / 36e5); return el('span', { class: 'chip2 ' + (h < 0 ? '' : 'next'), text: h < 0 ? ' atrasado ' + (-h) + ' h' : ' vence em ' + h + ' h' }); })() : ''), el('span', { class: 'mini', text: ' ' + fdate(s.updated_at) + (s.stt_score != null ? ' · pronúncia ' + Math.round(s.stt_score * 100) + '%' : '') }));
       if (s.draft) c.append(el('p', { class: 'mini', text: 'Texto do aluno' }), el('p', { class: 'sk-read', text: s.draft }));
       if (s.improved) c.append(el('p', { class: 'mini', text: 'Versão melhorada que ele falou' }), el('p', { class: 'sk-read', text: s.improved }));
