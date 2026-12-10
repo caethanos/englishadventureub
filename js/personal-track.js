@@ -17,6 +17,7 @@ const sessionsFor = row => row.plan_mode === 'individual' ? individualKeys : row
 const topics={time:'Confirmar um horário',shop:'Confirmar o preço',ride:'Confirmar um endereço ou destino',ward:'Pedir uma direção no plantão',house:'Apresentar-me na comunidade',help:'Pedir ajuda ou repetição'};
 const rules={time:/hor[aá]rio|(?:^|\s)[àa]s (?:duas|tr[eê]s|sete|oito|\d+)/i,shop:/pre[cç]o|quanto custa|comprar|valor/i,ride:/corrida|motorista|endere[cç]o|destino/i,ward:/enfermaria|setor|plant[aã]o/i,house:/comunidade|convento|morad|apresent/i,help:/repeti|de novo|devagar/i};
 const A = () => window.EAUB;
+const premium = () => A().acct.premium === 'active';
 const el = (...args) => A().el(...args);
 const key = 'eaub-personal-track-link';
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -44,7 +45,23 @@ async function onEnter() {
     A().showView('personal');
   }
   const check = await enrollments().limit(1);
-  if (owner === A().uid() && !check.error) tab.hidden = !check.data?.length;
+  if (owner === A().uid() && !check.error) tab.hidden = !premium() && !check.data?.length;
+}
+
+function startTrack(refresh, label = 'Iniciar minha trilha') {
+  const status = el('p', { class: 'mini', 'aria-live': 'polite' });
+  const start = button(label, async () => {
+    start.disabled = true;
+    try {
+      const result = await A().rpc('personal_track_start_premium');
+      if (result.error) throw result.error;
+      requested = result.data;
+      await refresh();
+    } catch {
+      status.textContent = 'Não foi possível iniciar sua trilha. Tente novamente ou fale com seu instrutor.';
+    } finally { start.disabled = false; }
+  }, true);
+  return el('div', { class: 'actions' }, start, status);
 }
 
 function share(row) {
@@ -152,26 +169,38 @@ async function render(root) {
             history.replaceState(null, '', clean.href);
             render(root);
           }));
-      } else showList(view, response.data);
+      } else if (!response.data.length && premium()) view.append(startTrack(() => render(root)));
+      else showList(view, response.data);
       return;
     }
-    let material;
+    let material, pendingPlan = false;
     if (row.plan_mode === 'individual') {
       const plan = await A().from('personal_track_individual_plans').select('sessions').eq('enrollment_id', row.id).maybeSingle();
       if (plan.error) throw plan.error;
-      if (!plan.data) {
-        view.replaceChildren();
-        await preparing(view, row, () => render(root));
-        return;
-      }
-      material = Object.fromEntries(individualKeys.map((id, index) => [id, plan.data.sessions[index]]));
+      pendingPlan = !plan.data;
+      if (plan.data) material = Object.fromEntries(individualKeys.map((id, index) => [id, plan.data.sessions[index]]));
     }
     const progress = await A().from('personal_track_progress').select('session_key,writing,completed,practice,updated_at')
       .eq('enrollment_id', row.id);
     if (progress.error) throw progress.error;
     const records = new Map(progress.data.map(item => [item.session_key, item]));
     view.replaceChildren();
-    if (row.student_id === A().uid()) student(view, row, records, material);
+    if (pendingPlan) {
+      await preparing(view, row, () => render(root));
+      const legacy = row.session_keys.some(id => records.has(id));
+      if (legacy) {
+        const history = el('details', { class: 'card' }, el('summary', { text: 'Progresso no roteiro anterior' }));
+        view.append(history);
+        const previous = { ...row, plan_mode: 'catalog' };
+        if (row.student_id === A().uid()) student(history, previous, records);
+        else instructor(history, previous, records);
+      }
+      return;
+    }
+    if (row.student_id === A().uid()) {
+      if (row.plan_mode === 'catalog' && premium()) view.append(startTrack(() => render(root), 'Preparar minha trilha individual'));
+      student(view, row, records, material);
+    }
     else instructor(view, row, records, material);
   } catch (error) {
     view.replaceChildren(el('p', { class: 'note warn', text: 'Não foi possível carregar a trilha.' }),
@@ -226,7 +255,7 @@ async function preparing(host, row, refresh) {
       } catch (error) { status.textContent = 'Não foi possível salvar agora. Suas respostas continuam nesta tela.'; }
       finally { submit.disabled = false; }
     } }, el('h3', { text: 'Monte sua trilha' }),
-    el('p', { text: 'Seu instrutor usará essas respostas para preparar a primeira semana. Evite nomes de terceiros e dados sensíveis.' }),
+    el('p', { text: 'Seu instrutor usará essas respostas para preparar suas primeiras sessões. Evite nomes de terceiros e dados sensíveis.' }),
     fields.map(field => field.group), el('label', { for: level.id, text: 'Qual é seu nível atual?' }), level,
     el('label', { for: days.id, text: 'Dias de estudo por semana' }), days,
     el('label', { for: minutes.id, text: 'Minutos por sessão' }), minutes,
@@ -330,18 +359,18 @@ function planEditor(row, refresh, draft, preferredMinutes) {
       await refresh();
     } catch (error) { status.textContent = 'A trilha não foi publicada. Confira se esta ficha já tem um plano e tente novamente.'; }
     finally { submit.disabled = false; }
-  } }, el('h3', { text: 'Criar primeira semana' }),
+  } }, el('h3', { text: 'Preparar as primeiras sessões' }),
     el('p', { text: draft ? 'Rascunho do Gemini. Revise o nível, o tempo e as situações antes de publicar para o aluno.' : 'Preencha as quatro sessões com atividades que atendam às situações da entrevista.' }),
     pages.map(page => page.details), submit, status);
 }
 
 function summary(host, records, row) {
   const completed = sessionsFor(row).filter(id => records.get(id)?.completed).length;
-  host.append(el('p', { class: 'note', text: completed + ' de 4 sessões da semana concluídas' + (row.plan_mode === 'individual' ? '' : ' · 30 min por sessão') }));
+  host.append(el('p', { class: 'note', text: completed + ' de 4 sessões concluídas' + (row.plan_mode === 'individual' ? '' : ' · 30 min por sessão') }));
 }
 
 function instructor(host, row, records, material) {
-  const lessons = material || catalog;
+  const lessons = material ? { ...catalog, ...material } : catalog;
   host.append(el('h2', { text: row.student_label }), el('p', { text: row.plan_title }), share(row));
   summary(host, records, row);
   const keys = [...new Set([...sessionsFor(row), ...records.keys()])].filter(key => lessons[key]);
@@ -360,7 +389,7 @@ function instructor(host, row, records, material) {
 }
 
 function student(host, row, records, material) {
-  const lessons = material || catalog;
+  const lessons = material ? { ...catalog, ...material } : catalog;
   const first = sessionsFor(row);
   let current = first.find(id => !records.get(id)?.completed) || first[0];
   let step = 0, busy = false, recording = false;
@@ -388,7 +417,7 @@ function student(host, row, records, material) {
     const keys = [...new Set([...first, ...records.keys(), id])].filter(key => lessons[key]);
     navigation.append(el('div', { class: 'actions' }, keys.map((key, i) =>
       el('button', { type: 'button', class: key === id ? 'primary small' : 'ghost small',
-        'aria-pressed': String(key === id), text: i < 4 ? 'Dia ' + (i + 1) : lessons[key].title,
+        'aria-pressed': String(key === id), text: i < 4 ? 'Sessão ' + (i + 1) : lessons[key].title,
         onclick: () => select(key, 0) }))));
     let remaining = data.minutes || 30;
     const times = steps.map(([_name, weight], index) => {

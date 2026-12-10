@@ -65,6 +65,11 @@ Deno.serve(async request => {
     const [assignment] = await allowed.json();
     if (!assignment || ![assignment.student_id, assignment.instructor_id].includes(user.id)) return reply(403, { error: "access" });
 
+    const profile = await fetch(origin + "/rest/v1/profiles?select=id&premium=eq.active&id=eq." +
+      assignment.student_id, { headers: serviceHeaders, signal: AbortSignal.timeout(6000) });
+    if (!profile.ok) return reply(503, { error: "premium_check" });
+    if (!(await profile.json()).length) return reply(403, { error: "premium" });
+
     const input = await readUser("/rest/v1/personal_track_intakes?select=goal,situation,level,study_days,session_minutes,ai_opt_in&enrollment_id=eq." + enrollment);
     if (!input.ok) return reply(503, { error: "intake" });
     const [intake] = await input.json();
