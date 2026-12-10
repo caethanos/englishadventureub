@@ -141,7 +141,13 @@ function teacherList(host) {
       list.replaceChildren(el('p', { text: 'Não foi possível carregar suas fichas.' }), button('Tentar novamente', load));
     }
   };
-  block.append(inviteForm(load), list);
+  block.append(el('details', { class: 'card pt-record' }, el('summary', { text: 'Como começar com um novo aluno' }),
+    el('ol', null, [
+      'Ative o Premium no perfil do aluno. O link da trilha aparece na lista abaixo.',
+      'Envie o link e peça ao aluno que preencha a entrevista.',
+      'Abra a ficha, prepare o rascunho com Gemini após o consentimento ou escreva o plano no editor.',
+      'Revise as atividades e publique. Use a própria ficha para devolver feedback.'
+    ].map(text => el('li', { text })))), inviteForm(load), list);
   return load();
 }
 
@@ -228,6 +234,11 @@ async function preparing(host, row, refresh) {
   if (owner) studentNotifications(host, row);
   else feedbackComposer(host, row);
   if (owner && !result.data) {
+    host.append(el('ol', { class: 'note' }, [
+      'Conte seu objetivo, uma situação real e quanto tempo você tem para estudar.',
+      'Envie a entrevista e aguarde a revisão do instrutor.',
+      'Volte a Minha Trilha para começar assim que o plano for publicado.'
+    ].map(text => el('li', { text }))));
     const status = el('p', { class: 'note', 'aria-live': 'polite' });
     const fields = intakeFields.map(([key, label, max, min]) => {
       const input = el('textarea', { id: 'intake-' + key, rows: 2, required: '', minlength: min, maxlength: max });
@@ -504,11 +515,22 @@ function feedbackComposer(host, row) {
   host.append(detail);
 }
 async function studentNotifications(host, row) {
-  const messages = el('details', { class: 'card pt-record', id: 'pt-notifications', ...(location.hash === '#pt-notifications' ? { open: '' } : {}) }, el('summary', { text: 'Notificações' }));
-  host.append(messages);
+  const open = location.hash === '#pt-notifications';
+  const messages = el('div', { id: 'pt-notification-list', ...(open ? {} : { hidden: '' }) });
+  const toggle = button('Notificações', () => {
+    messages.hidden = !messages.hidden;
+    toggle.setAttribute('aria-expanded', String(!messages.hidden));
+  }, true);
+  toggle.setAttribute('aria-controls', messages.id);
+  toggle.setAttribute('aria-expanded', String(open));
+  host.append(el('section', { class: 'card pt-record', id: 'pt-notifications' }, toggle, messages));
   const response = await A().from('personal_track_notifications').select('id,body,media_kind,media_path,read_at,created_at')
     .eq('enrollment_id', row.id).order('created_at', { ascending: false });
   if (response.error) { messages.append(el('p', { text: 'Não foi possível carregar as notificações.' })); return; }
+  const unread = response.data.filter(item => !item.read_at).length;
+  const updateLabel = count => { toggle.textContent = count ? 'Notificações (' + count + ' novas)' : 'Notificações'; };
+  let remainingUnread = unread;
+  updateLabel(remainingUnread);
   if (!response.data.length) messages.append(el('p', { text: 'Nenhum feedback publicado.' }));
   for (const item of response.data) {
     const card = el('div', { class: 'card' }, el('p', { class: 'mini', text: new Date(item.created_at).toLocaleString('pt-BR') }),
@@ -526,6 +548,7 @@ async function studentNotifications(host, row) {
       const update = await A().from('personal_track_notifications').update({ read_at: new Date().toISOString() }).eq('id', item.id).select('id').single();
       if (update.error) { control.disabled = false; control.textContent = 'Tentar marcar como lido'; return; }
       control.replaceWith(el('span', { class: 'mini', text: 'Lido' }));
+      updateLabel(--remainingUnread);
       feedbackLoginNotice(A().uid());
     }));
     messages.append(card);
@@ -536,7 +559,15 @@ async function feedbackLoginNotice(owner) {
   const result = await A().from('personal_track_notifications').select('enrollment_id').is('read_at', null).limit(1).maybeSingle();
   if (result.error || A().uid() !== owner || !result.data) return;
   const bar = el('aside', { id: 'pt-login-feedback', class: 'note', 'aria-live': 'polite' },
-    el('a', { href: link(result.data.enrollment_id) + '#pt-notifications', text: 'Você tem feedback novo. Abrir notificações.' }));
+    button('Notificações · novo feedback', () => {
+      location.assign(link(result.data.enrollment_id) + '#pt-notifications');
+      if (requested === result.data.enrollment_id && !document.getElementById('v-personal').hidden) {
+        const section = document.getElementById('pt-notifications');
+        const toggle = section?.querySelector('[aria-controls="pt-notification-list"]');
+        if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click();
+        section?.scrollIntoView({ block: 'start' });
+      }
+    }, true));
   document.getElementById('app')?.prepend(bar);
 }
 
@@ -615,7 +646,6 @@ function student(host, row, records, material) {
   studentNotifications(host, row);
   if (location.hash === '#pt-notifications') {
     const messages = host.querySelector('#pt-notifications');
-    messages.open = true;
     messages.scrollIntoView({ block: 'start' });
   }
   async function save(id, change) {
@@ -649,9 +679,12 @@ function student(host, row, records, material) {
     });
     const controls = el('div', { class: 'actions' }, steps.map(([name], index) =>
       el('button', { type: 'button', class: step === index ? 'primary small' : 'ghost small',
-        'aria-pressed': String(step === index), text: name + ' · ' + times[index] + ' min', onclick: () => select(id, index) })));
+        'aria-pressed': String(step === index), text: (index + 1) + '. ' + name + ' · ' + times[index] + ' min', onclick: () => select(id, index) })));
     const exercise = el('div', { class: 'pt-exercise' }, el('h3', { text: steps[step][0] }));
-    body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), controls, exercise);
+    body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), controls, exercise,
+      el('div', { class: 'actions' },
+        step > 0 ? button('Etapa anterior', () => select(id, step - 1)) : null,
+        step < steps.length - 1 ? button('Próxima etapa: ' + steps[step + 1][0], () => select(id, step + 1), true) : null));
     if (step === 0) exercise.append(el('p', { text: 'Tente lembrar uma expressão da sessão anterior. No primeiro dia, tente dizer uma saudação que já conhece.' }));
     if (step === 1) exercise.append(el('details', { open: '' }, el('summary', { text: 'Teoria e exemplos' }),
       el('p', { text: data.theory || 'Treine a expressão como um bloco. Numa situação parecida, preserve o começo da frase e mude a informação que você precisa comunicar.' }),
