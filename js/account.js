@@ -110,6 +110,7 @@
     root.textContent = '';
     root.append(el('h1', { class: 'hello', text: '👩‍🏫 Painel do professor', en: '👩‍🏫 Teacher panel' }));
     if (error) { root.append(el('p', { class: 'note warn', text: 'Sem acesso ao painel. Seu e-mail precisa estar na lista de instrutores.', en: 'No access to the panel. Your email must be on the instructors list.' })); return; }
+    window.PERSONAL_TRACK?.teacherList(root).catch(() => {});
     const rows = data || [], now = Date.now(), wk = rows.filter(r => r.last_attempt && now - new Date(r.last_attempt).getTime() < 7 * 864e5).length, req = rows.filter(r => r.premium === 'requested').length, idle = rows.filter(r => !r.last_attempt || now - new Date(r.last_attempt).getTime() > 14 * 864e5).length;
     const stat = (n, en, p) => el('div', { class: 'tstat' }, el('b', { text: String(n) }), el('span', null, en, pt(p)));
     root.append(el('div', { class: 'tstats' }, stat(rows.length, 'Students', 'Alunos'), stat(wk, 'Active in 7 days', 'Ativos em 7 dias'), stat(idle, 'Inactive 14+ days', 'Parados há 14+ dias'), stat(req, 'Premium requests', 'Pedidos de premium')));

@@ -653,9 +653,10 @@
     if (v === 'place' && mode !== 'user') { window.NFX.loginModal('Challenge'); return; }
     closeDrawer();
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
-    ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place', 'teach'].forEach(x => { $('v-' + x).hidden = (x !== v); });
+    ['home', 'study', 'prog', 'recs', 'skill', 'onb', 'place', 'teach', 'personal'].forEach(x => { $('v-' + x).hidden = (x !== v); });
     if (v !== 'skill') { window.SKUI && window.SKUI.stop(); window.JRN && window.JRN.stop(); } if (v === 'home') renderHome(false);
     if (v === 'onb') { skipOnb(); window.JRN.onboard($('onb-root'), () => { renderSide(); showView('home'); }); }
+    if (v === 'personal') window.PERSONAL_TRACK.render($('personal-root'));
     if (v === 'teach' && ACCT.instructor) window.ACC2.teacher($('teach-root'));
     if (v === 'place') window.JRN.placement($('place-root'));
     if (v === 'prog') window.NFX.radarInto($('radar-slot')); if (v === 'prog') renderProgress(); if (v === 'recs') renderRecs();
@@ -706,6 +707,7 @@
     if (url && /^https:\/\//.test(url)) { av.src = url; av.hidden = false; } else av.hidden = true;
     const cur = P.prefs.cur && BYID[P.prefs.cur] ? P.prefs.cur : ALL[0].id;
     renderControls(); loadSentence(cur, false); renderSide(); showView(P.prefs.onb || onbSeen() ? 'home' : 'onb');
+    window.PERSONAL_TRACK.onEnter().catch(() => {});
   }
   function enterGuest() {
     mode = 'guest'; user = null; Object.assign(ACCT, { premium: 'none', contactDone: false, visits: 0, instructor: false }); loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
@@ -866,6 +868,7 @@
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
+    invoke: (name, body) => sb.functions.invoke(name, { body }),
     allWords: () => { const m = new Set(); ALL.forEach(s => s.w.forEach(w => m.add(w))); return m; }
   };
   document.querySelectorAll('[data-en]').forEach(n => bi(n, n.dataset.en, n.textContent.trim().replace(/^[^\p{L}]+/u, '')));

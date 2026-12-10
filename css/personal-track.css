@@ -1,0 +1,10 @@
+#v-personal{max-width:720px;margin-inline:auto}
+.pt-view{display:grid;gap:12px}
+.pt-view textarea,.pt-view select{width:100%;margin:6px 0 12px;padding:8px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:8px}
+.pt-view summary{min-height:44px;align-content:center;cursor:pointer;font-weight:700}
+.pt-view .card,.pt-record{padding:14px}
+.pt-exercise{margin-top:12px}
+.pt-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pt-share p:empty{display:none}
+.pt-view a,.pt-share a{color:var(--near)}
+.pt-writing{white-space:pre-wrap;overflow-wrap:anywhere}
