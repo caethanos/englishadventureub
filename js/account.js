@@ -110,7 +110,13 @@
     root.textContent = '';
     root.append(el('h1', { class: 'hello', text: '👩‍🏫 Painel do professor', en: '👩‍🏫 Teacher panel' }));
     if (error) { root.append(el('p', { class: 'note warn', text: 'Sem acesso ao painel. Seu e-mail precisa estar na lista de instrutores.', en: 'No access to the panel. Your email must be on the instructors list.' })); return; }
-    window.PERSONAL_TRACK?.teacherList(root).catch(() => {});
+    const tracks = el('div');
+    root.append(tracks);
+    const refreshTracks = () => {
+      tracks.replaceChildren();
+      return window.PERSONAL_TRACK?.teacherList(tracks);
+    };
+    refreshTracks();
     const rows = data || [], now = Date.now(), wk = rows.filter(r => r.last_attempt && now - new Date(r.last_attempt).getTime() < 7 * 864e5).length, req = rows.filter(r => r.premium === 'requested').length, idle = rows.filter(r => !r.last_attempt || now - new Date(r.last_attempt).getTime() > 14 * 864e5).length;
     const stat = (n, en, p) => el('div', { class: 'tstat' }, el('b', { text: String(n) }), el('span', null, en, pt(p)));
     root.append(el('div', { class: 'tstats' }, stat(rows.length, 'Students', 'Alunos'), stat(wk, 'Active in 7 days', 'Ativos em 7 dias'), stat(idle, 'Inactive 14+ days', 'Parados há 14+ dias'), stat(req, 'Premium requests', 'Pedidos de premium')));
@@ -175,11 +181,24 @@
       det.textContent = ''; det.append(el('p', { class: 'mini', text: 'Loading…' }));
       const { data: d, error: e } = await A().rpc('teacher_student_detail', { p_user: r.user_id });
       det.textContent = ''; if (e) { det.append(el('p', { class: 'note warn', text: 'Não foi possível abrir este aluno.' })); return; }
-      const o = d.onboarding || {}, set = async st => { const x = await A().rpc('teacher_set_premium', { p_user: r.user_id, p_status: st }); if (!x.error) { r.premium = st; paint(); open(r); } };
+      const o = d.onboarding || {};
+      const set = async (st, event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        const result = await A().rpc('teacher_set_premium', { p_user: r.user_id, p_status: st });
+        if (result.error) {
+          button.disabled = false;
+          det.append(el('p', { class: 'note warn', role: 'status', text: 'Não foi possível atualizar o Premium. Tente novamente.' }));
+          return;
+        }
+        r.premium = st;
+        paint();
+        await Promise.all([open(r), refreshTracks()]);
+      };
       det.append(el('h2', { class: 'sk-h', text: r.display_name || r.email }),
         el('p', { class: 'mini', text: [r.contact_email || r.email, r.phone, r.profession].filter(Boolean).join(' · ') + (r.marketing ? ' · on email list' : '') }),
         el('p', { class: 'mini', text: 'Level ' + r.level + ' · ' + r.visits + ' visits · joined ' + fdate(r.created_at) + (o.months ? ' · goal ' + o.months + ' months' : '') + (o.minutes ? ' · ' + Math.round(o.minutes / 60) + ' h/week' : '') }),
-        el('div', { class: 'actions' }, r.premium === 'active' ? el('button', { class: 'ghost small', type: 'button', onclick: () => set('none') }, 'Remove premium', pt('Remover premium')) : el('button', { class: 'primary small', type: 'button', onclick: () => set('active') }, 'Activate premium', pt('Ativar premium'))));
+        el('div', { class: 'actions' }, r.premium === 'active' ? el('button', { class: 'ghost small', type: 'button', onclick: event => set('none', event) }, 'Remove premium', pt('Remover premium')) : el('button', { class: 'primary small', type: 'button', onclick: event => set('active', event) }, 'Activate premium', pt('Ativar premium'))));
       if (o.ctx) det.append(el('p', { class: 'mini', text: 'Priorities: ' + Object.keys(o.ctx).filter(k => o.ctx[k] >= 2).join(', ') + '.' }));
       if (d.weak_words.length) det.append(el('p', { class: 'mini', text: 'Words to review: ' + d.weak_words.map(w => w.word + ' (' + w.misses + ')').join(', ') }));
       const sr = await A().rpc('teacher_submissions', { p_user: r.user_id });

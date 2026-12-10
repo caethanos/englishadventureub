@@ -89,19 +89,4 @@ def enter_guest(page, base_url):
     page.wait_for_selector('#btn-guest', state='visible')
     page.click('#btn-guest')
     page.wait_for_function('window.EAUB && EAUB.data() && EAUB.data().tracks')
-    page.click('#tutorial-today')
-    page.wait_for_selector('.td-date')
-
-
-def solve_listening(page):
-    """Responde corretamente ao quiz da Escuta do dia, lendo o gabarito do conteúdo."""
-    ans = page.evaluate("""() => {
-      const k = Object.keys(localStorage).find(x => x.startsWith('eaub_today_'));
-      const id = JSON.parse(localStorage[k]).picks.listen;
-      return EAUB.data().tracks.find(t => t.id === 'k-listen').items.find(i => i.id === id).qs.map(q => q.a);
-    }""")
-    for a in ans:
-        page.locator('.td-act .quiz .opt').nth(a).click()
-        page.wait_for_timeout(120)
-        nxt = page.locator('.td-act .sk-fb button')
-        if nxt.count(): nxt.first.click(); page.wait_for_timeout(120)
+    page.get_by_role('heading', name='Como usar a English Adventure').wait_for()

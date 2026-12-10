@@ -638,35 +638,30 @@
     SPEEDS.forEach(x => s.append(el('button', { type: 'button', 'aria-pressed': String(Math.abs(x.r - P.prefs.speed) < 0.01), text: x.n, onclick: () => { P.prefs.speed = x.r; userActed = true; persistPrefs(); renderControls(); playCurrent(); } })));
     updateVoiceNote();
   }
-  function renderHome(screen = 'tutorial', back = 'tutorial') {
+  function renderHome(screen = 'tutorial') {
     const root = $('home-root');
     window.SKUI?.unembed();
-    if (screen === 'today' && window.TODAY) {
-      window.TODAY.render(root, { library: () => renderHome('library', 'today') });
-    } else if (screen === 'library') {
-      root.classList.remove('today'); root.classList.add('nfx'); window.NFX.home(root);
-      root.prepend(el('button', { class: 'ghost small td-lib-back', type: 'button', text: back === 'today' ? '← Voltar para Hoje' : '← Voltar ao tutorial',
-        onclick: () => renderHome(back) }));
+    if (screen === 'library') {
+      root.classList.add('nfx'); window.NFX.home(root);
+      root.prepend(el('button', { class: 'ghost small td-lib-back', type: 'button', text: '← Voltar ao tutorial',
+        onclick: () => renderHome() }));
     } else {
-      root.classList.remove('today', 'nfx');
+      root.classList.remove('nfx');
       const shortcuts = [
-        ['Hoje','Faça a rotina guiada de 30 minutos e revise frases no Recall.', () => renderHome('today')],
         ['Biblioteca','Encontre exercícios de escuta, leitura, escrita e fala por habilidade e nível.', () => renderHome('library')],
         ['Progresso','Veja o que concluiu e acompanhe sua evolução.', () => showView('prog')],
         ['Gravações','Ouça novamente os áudios que você salvou.', () => showView('recs')],
       ];
       root.replaceChildren(el('section', { class: 'card tutorial-home' },
         el('h1', { text: 'Como usar a English Adventure' }),
-        el('p', { text: 'Comece pela rotina de Hoje ou escolha uma área para praticar.' }),
         el('div', { class: 'tutorial-links' }, shortcuts.map(([title, description, open], index) =>
           el('div', { class: 'tutorial-item' }, el('h2', { text: title }), el('p', { text: description }),
-            el('button', { class: index === 0 ? 'primary' : 'ghost', ...(index === 0 ? { id: 'tutorial-today' } : {}),
-              type: 'button', text: index === 0 ? 'Abrir sessão de Hoje' : 'Abrir ' + title, onclick: open })))),
-        el('p', { class: 'mini', text: 'Use Trilhas para abrir ou recolher o menu lateral. Se recebeu um convite individual, abra o link ou use a aba Minha Trilha.' })));
+            el('button', { class: index === 0 ? 'primary' : 'ghost',
+              type: 'button', text: 'Abrir ' + title, onclick: open })))),
+        el('p', { class: 'mini', text: 'Use Trilhas para abrir ou recolher o menu lateral. A trilha personalizada publicada pelo instrutor fica na aba Minha Trilha.' })));
     }
     window.scrollTo(0, 0);
   }
-  function showToday() { showView('home'); renderHome('today'); }
   function showView(v) {
     if (v === 'onb' && P.prefs.onb) v = 'home'; // o questionário inicial só aparece para quem ainda não respondeu
     if (v === 'place' && mode !== 'user') { window.NFX.loginModal('Challenge'); return; }
@@ -904,7 +899,7 @@
     translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, ptLine, signIn, signInWith, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
-    data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, showToday, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
+    data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
     invoke: (name, body) => sb.functions.invoke(name, { body }),
     allWords: () => { const m = new Set(); ALL.forEach(s => s.w.forEach(w => m.add(w))); return m; }
   };

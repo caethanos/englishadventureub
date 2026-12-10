@@ -68,11 +68,11 @@ function share(row) {
   const output = el('p', { class: 'mini', 'aria-live': 'polite' });
   const url = link(row.id);
   const whatsapp = new URL('https://wa.me/');
-  whatsapp.searchParams.set('text', 'Aqui está o link do seu progresso na English Adventure. Entre com a conta que recebeu o convite: ' + url);
+  whatsapp.searchParams.set('text', 'Aqui está o link do seu progresso na English Adventure. Entre com sua conta Premium: ' + url);
   return el('div', { class: 'pt-share' }, el('a', { href: url, text: 'Link individual do progresso' }),
     ...(row.instructor_id === A().uid() ? [el('a', { href: whatsapp.href, target: '_blank', rel: 'noopener', text: 'Compartilhar no WhatsApp' })] : []),
     button('Copiar link', async () => {
-      try { await navigator.clipboard.writeText(url); output.textContent = 'Link copiado. Envie à aluna pelo canal combinado.'; }
+      try { await navigator.clipboard.writeText(url); output.textContent = 'Link copiado.'; }
       catch (error) { output.textContent = 'Use a opção de copiar endereço do link no navegador.'; }
     }), output);
 }
@@ -148,7 +148,7 @@ async function render(root) {
   const view = el('div', { class: 'pt-view' });
   root.append(view);
   if (!A().uid()) {
-    view.append(el('p', { text: 'Entre com a conta que recebeu o convite.' }), button('Entrar', A().openLogin, true));
+    view.append(el('p', { text: 'Entre com a conta vinculada a este link.' }), button('Entrar', A().openLogin, true));
     return;
   }
   view.append(el('p', { text: 'Carregando…' }));
@@ -169,7 +169,7 @@ async function render(root) {
             history.replaceState(null, '', clean.href);
             render(root);
           }));
-      } else if (!response.data.length && premium()) view.append(startTrack(() => render(root)));
+      } else if (!response.data.length && premium()) view.append(el('p', { text: 'Sua ficha ainda não está disponível. Fale com seu instrutor.' }));
       else showList(view, response.data);
       return;
     }
@@ -221,7 +221,8 @@ async function preparing(host, row, refresh) {
   if (result.error) throw result.error;
   const owner = row.student_id === A().uid();
   host.append(el('h2', { text: row.plan_title }));
-  if (!owner) host.append(el('p', { text: row.student_label }), share(row));
+  if (!owner) host.append(el('p', { text: row.student_label }));
+  host.append(share(row));
   if (owner && !result.data) {
     const status = el('p', { class: 'note', 'aria-live': 'polite' });
     const fields = intakeFields.map(([key, label, max, min]) => {
