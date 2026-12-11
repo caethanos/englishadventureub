@@ -9,7 +9,15 @@ def test_load_and_guest_entry_without_critical_errors(mobile, base_url):
     assert mobile.watch.errors == [], mobile.watch.errors
 
 
+def test_microsoft_button_when_provider_is_enabled(mobile, base_url):
+    mobile.route('**/auth/v1/settings', lambda route: route.fulfill(json={'external': {'azure': True}}))
+    mobile.goto(base_url + '/')
+    mobile.locator('#btn-ms').wait_for(state='visible')
+    assert mobile.locator('#btn-google').is_visible()
+
+
 def test_login_gate_options(mobile, base_url):
+    mobile.route('**/auth/v1/settings', lambda route: route.fulfill(json={'external': {'azure': False}}))
     mobile.goto(base_url + '/')
     mobile.wait_for_selector('#btn-guest', state='visible')
     assert mobile.is_visible('#btn-google')

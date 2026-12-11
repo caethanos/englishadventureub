@@ -679,10 +679,26 @@
   /* ---------- login e carregamento ---------- */
   const displayName = () => (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user && user.email) || 'aluno';
   const authOn = k => { const c = (window.APP_CONFIG && window.APP_CONFIG.AUTH) || {}; return k in c ? !!c[k] : k !== 'azure'; };
+  async function showMicrosoftWhenAvailable() {
+    if (!sb || !authOn('azure')) return;
+    try {
+      const response = await fetch(new URL('/auth/v1/settings', CFG.SUPABASE_URL), {
+        headers: { apikey: CFG.SUPABASE_ANON_KEY },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok || (await response.json()).external?.azure !== true || mode !== 'gate') return;
+      $('btn-ms').hidden = false;
+      $('gate-or').hidden = !authOn('email');
+    } catch {
+      // E-mail e Google continuam disponíveis quando as configurações não respondem.
+    }
+  }
   function showGate(note) {
     mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
-    $('btn-google').hidden = !authOn('google'); $('btn-ms').hidden = !authOn('azure'); $('gate-email-form').hidden = !authOn('email');
-    $('gate-or').hidden = !authOn('email') || !(authOn('google') || authOn('azure'));
+    $('btn-google').hidden = !authOn('google'); $('btn-ms').hidden = true; $('gate-email-form').hidden = !authOn('email');
+    $('gate-or').hidden = !authOn('email') || !authOn('google');
+    showMicrosoftWhenAvailable();
     $('gate-note').textContent = note || (sb ? '' : 'O login ainda não foi configurado neste site. Você pode continuar como visitante.');
   }
   async function signInWith(provider) {
