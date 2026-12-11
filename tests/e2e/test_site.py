@@ -9,23 +9,20 @@ def test_load_and_guest_entry_without_critical_errors(mobile, base_url):
     assert mobile.watch.errors == [], mobile.watch.errors
 
 
-def test_microsoft_button_when_provider_is_enabled(mobile, base_url):
-    mobile.route('**/auth/v1/settings', lambda route: route.fulfill(json={'external': {'azure': True}}))
+def test_login_gate_email_only(mobile, base_url):
+    mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
     mobile.goto(base_url + '/')
-    mobile.locator('#btn-ms').wait_for(state='visible')
-    assert mobile.locator('#btn-google').is_visible()
-
-
-def test_login_gate_options(mobile, base_url):
-    mobile.route('**/auth/v1/settings', lambda route: route.fulfill(json={'external': {'azure': False}}))
-    mobile.goto(base_url + '/')
-    mobile.wait_for_selector('#btn-guest', state='visible')
-    assert mobile.is_visible('#btn-google')
-    assert mobile.is_visible('#gate-email-form')
-    assert mobile.is_hidden('#btn-ms')  # Microsoft só liga após configurar o provedor
+    mobile.locator('#gate-email-form').wait_for(state='visible')
+    for removed in ('#btn-google', '#btn-ms', '#btn-guest'):
+        assert mobile.locator(removed).count() == 0
     mobile.fill('#gate-email', 'nao-e-um-email')
     mobile.click('#btn-email')
     assert 'e-mail válido' in mobile.inner_text('#gate-note')
+    mobile.fill('#gate-email', 'aluno@example.com')
+    mobile.click('#btn-email')
+    mobile.locator('#gate-inbox').wait_for(state='visible')
+    assert 'Spam' in mobile.inner_text('#gate-inbox')
+    assert mobile.locator('#gate-mail-link').is_hidden()
 
 
 @pytest.mark.parametrize('w,h', [(390, 800), (768, 900), (1280, 800)])
@@ -127,8 +124,7 @@ def test_internal_files_are_not_public(browser, path):
 
 
 def test_tutorial_opens_library_without_today_and_drawer_closes(mobile, base_url):
-    mobile.goto(base_url + '/')
-    mobile.locator('#btn-guest').click()
+    enter_guest(mobile, base_url)
     assert mobile.get_by_role('heading', name='Como usar a English Adventure').is_visible()
     assert mobile.locator('#track-drawer').get_attribute('inert') is not None
     mobile.locator('#menu-btn').click()

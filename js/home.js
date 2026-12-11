@@ -21,7 +21,7 @@
     const f = box.querySelector('button'); if (f) f.focus(); return close;
   }
   function loginModal(what) {
-    modal([what, pt('Entre para liberar')], [el('p', { text: 'Entre com sua conta para liberar esta atividade e guardar seu progresso. Você pode usar Google, Microsoft ou o seu e-mail.', en: 'Sign in to unlock this activity and save your progress. Use Google, Microsoft or your email.' })],
+    modal([what, pt('Entre para liberar')], [el('p', { text: 'Entre com sua conta para liberar esta atividade e guardar seu progresso. Use seu e-mail para receber um link de acesso.', en: 'Sign in to unlock this activity and save your progress. Use your email to receive a sign-in link.' })],
       close => [el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().openLogin(); } }, 'Sign in', pt('Entrar'))]);
   }
   function levelModal(level) {
