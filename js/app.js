@@ -678,46 +678,38 @@
 
   /* ---------- login e carregamento ---------- */
   const displayName = () => (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user && user.email) || 'aluno';
-  const authOn = k => { const c = (window.APP_CONFIG && window.APP_CONFIG.AUTH) || {}; return k in c ? !!c[k] : k !== 'azure'; };
-  async function showMicrosoftWhenAvailable() {
-    if (!sb || !authOn('azure')) return;
-    try {
-      const response = await fetch(new URL('/auth/v1/settings', CFG.SUPABASE_URL), {
-        headers: { apikey: CFG.SUPABASE_ANON_KEY },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!response.ok || (await response.json()).external?.azure !== true || mode !== 'gate') return;
-      $('btn-ms').hidden = false;
-      $('gate-or').hidden = !authOn('email');
-    } catch {
-      // E-mail e Google continuam disponíveis quando as configurações não respondem.
-    }
-  }
   function showGate(note) {
     mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
-    $('btn-google').hidden = !authOn('google'); $('btn-ms').hidden = true; $('gate-email-form').hidden = !authOn('email');
-    $('gate-or').hidden = !authOn('email') || !authOn('google');
-    showMicrosoftWhenAvailable();
-    $('gate-note').textContent = note || (sb ? '' : 'O login ainda não foi configurado neste site. Você pode continuar como visitante.');
+    $('gate-inbox').hidden = true;
+    $('gate-note').textContent = note || (sb ? '' : 'O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.');
   }
-  async function signInWith(provider) {
-    if (!sb) { showGate('O login ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
-    const options = { redirectTo: location.origin + location.pathname }; if (provider === 'azure') options.scopes = 'email';
-    const { error } = await sb.auth.signInWithOAuth({ provider, options });
-    if (error) $('gate-note').textContent = 'Não foi possível iniciar o login: ' + error.message;
+  function showInbox(email) {
+    const domain = email.split('@')[1];
+    const providers = {
+      'gmail.com': ['Abrir Gmail', 'https://mail.google.com/'],
+      'outlook.com': ['Abrir Outlook', 'https://outlook.live.com/mail/'],
+      'hotmail.com': ['Abrir Outlook', 'https://outlook.live.com/mail/'],
+      'live.com': ['Abrir Outlook', 'https://outlook.live.com/mail/'],
+      'yahoo.com': ['Abrir Yahoo Mail', 'https://mail.yahoo.com/'],
+      'icloud.com': ['Abrir iCloud Mail', 'https://www.icloud.com/mail/'],
+    };
+    const inbox = $('gate-mail-link');
+    const provider = Object.hasOwn(providers, domain) ? providers[domain] : null;
+    inbox.hidden = !provider;
+    if (provider) [inbox.textContent, inbox.href] = provider;
+    else inbox.removeAttribute('href');
+    $('gate-inbox').hidden = false;
   }
-  const signIn = () => signInWith('google');
-  // Entrar por e-mail: o aluno recebe um link e entra sem senha.
   async function signInEmail(ev) {
     if (ev) ev.preventDefault();
     const note = $('gate-note'), email = $('gate-email').value.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { note.textContent = 'Digite um e-mail válido.'; return; }
-    if (!sb) { showGate('O login ainda não foi configurado neste site. Você pode continuar como visitante.'); return; }
+    if (!sb) { showGate('O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.'); return; }
     const btn = $('btn-email'); btn.disabled = true; note.textContent = 'Enviando…';
+    $('gate-inbox').hidden = true;
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
     btn.disabled = false;
-    if (!error) { note.textContent = 'Enviamos um link para ' + email + '. Abra o e-mail neste aparelho e toque no link para entrar. Se não chegar, confira o spam.'; return; }
+    if (!error) { note.textContent = 'Enviamos um link de acesso para ' + email + '.'; showInbox(email); return; }
     note.textContent = error.status === 429 ? 'Muitos pedidos de link em pouco tempo. Espere alguns minutos e tente de novo.' : /disabled|not allowed/i.test(error.message || '') ? 'O login por e-mail não está ativado neste site.' : 'Não foi possível enviar o link: ' + error.message;
   }
   const openLogin = () => showGate();
@@ -812,8 +804,9 @@
     });
     $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
-    $('btn-google').onclick = () => signInWith('google'); $('btn-ms').onclick = () => signInWith('azure'); $('gate-email-form').onsubmit = signInEmail; $('btn-in').onclick = openLogin; $('btn-out').onclick = signOut;
-    $('btn-guest').onclick = enterGuest;
+    $('gate-email-form').onsubmit = signInEmail; $('btn-in').onclick = openLogin; $('btn-out').onclick = signOut;
+    const guestButton = $('btn-guest');
+    if (guestButton) guestButton.onclick = enterGuest;
     const root = document.documentElement; let zoom = 1.12, th = 'dark';
     try { zoom = Number(localStorage.getItem('eaub-zoom')) || 1.12; th = localStorage.getItem('eaub-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch (e) { /* ok */ }
     const applyLook = () => { root.style.setProperty('--zoom', zoom); root.dataset.theme = th; try { localStorage.setItem('eaub-zoom', zoom); localStorage.setItem('eaub-theme', th); } catch (e) { /* ok */ } };
@@ -912,7 +905,7 @@
     itemOpen,
     skipOnb,
     stopSpeech,
-    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, ptLine, signIn, signInWith, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
+    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, ptLine, signIn: openLogin, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },

@@ -85,6 +85,11 @@ def desktop(browser, base_url):
 
 
 def enter_guest(page, base_url):
+    def guest_fixture(route):
+        response = route.fetch()
+        body = response.text().replace('<p class="gate-note"', '<button id="btn-guest" type="button">Visitante de teste</button><p class="gate-note"', 1)
+        route.fulfill(response=response, body=body)
+    page.route(base_url + '/', guest_fixture)
     page.goto(base_url + '/')
     page.wait_for_selector('#btn-guest', state='visible')
     page.click('#btn-guest')
