@@ -151,6 +151,112 @@ function teacherList(host) {
   return load();
 }
 
+const suitPilotEnrollment = 'c6a99bd4-a7ab-46dd-864f-5c7ada7aaa32';
+const suitAreas = {
+  'Trabalho': ['Começar uma função', 'Atender pessoas', 'Trabalhar em equipe', 'Participar de reuniões'],
+  'Estudos': ['Entender uma aula', 'Fazer um curso', 'Conversar com colegas', 'Apresentar um trabalho'],
+  'Viagem ou mudança': ['Chegar ao destino', 'Encontrar moradia', 'Usar transporte', 'Resolver um imprevisto'],
+  'Vida cotidiana': ['Fazer compras', 'Marcar um horário', 'Pedir informações', 'Usar serviços'],
+  'Família e comunidade': ['Contar minha história', 'Conhecer pessoas', 'Participar de um grupo', 'Receber visitas'],
+  'Lazer e interesses': ['Conversar sobre um hobby', 'Ir a um evento', 'Praticar um esporte', 'Falar sobre cultura'],
+  'Ainda estou descobrindo': ['Me apresentar', 'Fazer perguntas simples', 'Pedir ajuda', 'Contar como é meu dia'],
+};
+
+async function suitInterview(host, row, refresh) {
+  const section = el('details', { class: 'card pt-record', open: '' }, el('summary', { text: 'Suit · entrevista de teste' }));
+  const page = el('div');
+  section.append(page);
+  host.prepend(section);
+  const owner = row.student_id === A().uid();
+  const intake = await A().from('suit_pilot_intakes').select('goal,situation,level,study_days').eq('enrollment_id', row.id).maybeSingle();
+  if (intake.error) { page.append(el('p', { text: 'Não foi possível abrir a entrevista. Tente novamente.' }), button('Recarregar', refresh)); return; }
+  const status = el('p', { class: 'note', 'aria-live': 'polite' });
+  const generate = button('Gerar rascunho Suit com Gemini', async () => {
+    generate.disabled = true;
+    status.textContent = 'O Gemini está preparando suas conversas de 30 minutos…';
+    try {
+      const result = await A().invoke('mentor-suit', { enrollment: row.id });
+      if (result.error || !result.data?.ready) throw result.error || new Error('draft');
+      status.textContent = 'Rascunho pronto para revisão do instrutor.';
+      if (!owner) await refresh();
+    } catch { status.textContent = 'A entrevista está salva. Tente gerar o rascunho novamente em instantes.'; }
+    finally { generate.disabled = false; }
+  }, true);
+  if (intake.data) {
+    page.append(el('p', { text: intake.data.goal }), el('p', { text: intake.data.situation }));
+    if (!owner) {
+      const draft = await A().from('suit_pilot_drafts').select('sessions').eq('enrollment_id', row.id).maybeSingle();
+      if (draft.error) { page.append(el('p', { text: 'Não foi possível consultar o rascunho.' }), button('Recarregar', refresh)); return; }
+      if (draft.data) {
+        page.append(el('h3', { text: 'Rascunho Suit · revisão do instrutor' }));
+        for (const session of draft.data.sessions) page.append(el('details', { class: 'pt-record' },
+          el('summary', { text: session.title + ' · 30 min' }),
+          el('p', { text: session.goal }), el('p', { text: session.theory }),
+          el('ul', null, session.phrases.map(([en, pt]) => el('li', { text: en + ' — ' + pt }))),
+          ...session.dialogue.map(line => el('p', { lang: 'en', text: line })),
+          el('p', { text: 'Escuta — ' + session.listen }), el('p', { text: 'Resposta — ' + session.answer }),
+          el('p', { text: 'Escrita — ' + session.write }), el('p', { text: 'Fala — ' + session.speak }),
+          el('p', { text: 'Simulação — ' + session.twist })));
+        return;
+      }
+    }
+    page.append(el('p', { text: 'Entrevista recebida. A trilha atual continua disponível enquanto o instrutor revisa a Suit.' }), generate, status);
+    return;
+  }
+  if (!owner) { page.append(el('p', { text: 'Aguardando o aluno responder à entrevista Suit.' })); return; }
+
+  const values = {};
+  let step = 0;
+  const screens = [
+    ['area','Onde o inglês faria diferença na sua vida?', () => Object.keys(suitAreas), () => 'Vamos começar por um âmbito e escolher uma situação que faça sentido para você.'],
+    ['routine','O que já faz parte da sua vida ou dos seus planos?', () => suitAreas[values.area], () => 'Vamos aproveitar sua experiência em ' + values.area.toLowerCase() + ' para construir conversas úteis.'],
+    ['goal','Qual conversa quer conseguir ter primeiro?', () => ['Me apresentar','Pedir ajuda','Entender instruções','Explicar algo','Confirmar um horário','Resolver um imprevisto'], () => 'Essa escolha ajuda a definir o que você precisa conseguir fazer ao fim da primeira conversa.'],
+    ['person','Com quem você quer conversar?', () => ['Colega','Cliente','Paciente','Professor','Amigo','Alguém que acabei de conhecer'], () => 'A pessoa que está do outro lado da conversa ajuda a escolher as expressões e o tom.'],
+    ['level','O que você já consegue fazer em inglês?', () => ['Estou começando do zero','Reconheço palavras e frases','Entendo um pouco e travo para responder','Já converso sobre assuntos familiares'], () => 'Seu ponto de partida orienta a velocidade, as frases e o apoio de cada sessão.'],
+    ['deadline','Quando você quer usar esse inglês?', () => ['Já preciso','Nos próximos meses','Tenho uma data marcada','Sem prazo'], () => 'Vamos distribuir o conteúdo para começar pelo que tem mais utilidade agora.'],
+    ['days','Quantos dias por semana cabem na sua rotina?', () => ['2','3','4','5'], () => 'Cada sessão terá 30 minutos e uma conversa completa do início ao fim.'],
+  ];
+  function draw() {
+    const screen = screens[step];
+    page.replaceChildren();
+    if (screen) {
+      const [key, question, options, hint] = screen;
+      const advance = value => {
+        if (values[key] !== value) for (const [later] of screens.slice(step + 1)) delete values[later];
+        values[key] = value;
+        step++;
+        draw();
+      };
+      page.append(el('h3', { text: question }), el('p', { text: hint() }),
+        el('div', { class: 'actions' }, options().map(value => button(key === 'days' ? value + ' dias' : value, () => advance(value), values[key] === value))));
+      if (step > 0) page.append(button('Voltar', () => { step--; draw(); }));
+      return;
+    }
+    const consent = el('input', { type: 'checkbox', id: 'suit-consent' });
+    const goal = values.goal + ' com ' + values.person.toLowerCase();
+    const situation = [values.area, values.routine, 'Prazo: ' + values.deadline].join(' · ');
+    const currentLevel = ['A0','A1','A2','B1'][screens[4][2]().indexOf(values.level)];
+    const submit = button('Está certo, preparar minha trilha', async () => {
+      if (!consent.checked) { status.textContent = 'Marque a autorização para enviar suas escolhas ao Gemini.'; return; }
+      submit.disabled = true;
+      const result = await A().from('suit_pilot_intakes').insert({ enrollment_id: row.id, goal, situation,
+        level: currentLevel, study_days: Number(values.days), session_minutes: 30, ai_opt_in: true });
+      if (result.error && result.error.code !== '23505') {
+        status.textContent = 'Não foi possível salvar. Suas escolhas continuam nesta tela.';
+        submit.disabled = false;
+        return;
+      }
+      page.replaceChildren(el('p', { text: 'Entrevista salva. O instrutor vai revisar o rascunho.' }), generate, status);
+      generate.click();
+    }, true);
+    page.append(el('h3', { text: 'Confira se entendi você' }), el('p', { text: 'Quer praticar ' + goal.toLowerCase() + '. ' + situation }),
+      el('p', { text: values.level + ' · ' + values.days + ' dias por semana · 30 minutos por sessão' }),
+      el('label', { for: 'suit-consent' }, consent, ' Autorizo o envio das minhas escolhas ao Gemini para preparar o rascunho. Na faixa gratuita, o Google pode usar as respostas para melhorar seus produtos.'),
+      button('Mudar uma resposta', () => { step = 0; draw(); }), submit, status);
+  }
+  draw();
+}
+
 async function render(root) {
   root.replaceChildren(el('h1', { class: 'hello', text: 'Minha Trilha' }));
   const view = el('div', { class: 'pt-view' });
@@ -210,6 +316,7 @@ async function render(root) {
       student(view, row, records, material);
     }
     else instructor(view, row, records, material);
+    if (row.id === suitPilotEnrollment) suitInterview(view, row, () => render(root)).catch(() => {});
   } catch (error) {
     view.replaceChildren(el('p', { class: 'note warn', text: 'Não foi possível carregar a trilha.' }),
       button('Tentar novamente', () => render(root)));
