@@ -12,6 +12,7 @@ def test_load_and_guest_entry_without_critical_errors(mobile, base_url):
 def test_login_gate_accepts_other_email(mobile, base_url):
     mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
     mobile.goto(base_url + '/')
+    mobile.get_by_role('button', name='Google', exact=True).click()
     mobile.locator('#gate-email-form').wait_for(state='visible')
     for removed in ('#btn-google', '#btn-ms', '#btn-guest'):
         assert mobile.locator(removed).count() == 0
@@ -34,8 +35,11 @@ def test_login_gate_provider_buttons(mobile, base_url, provider, email, inbox_ur
     mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
     mobile.goto(base_url + '/')
     button = mobile.get_by_role('button', name=provider, exact=True)
-    button.click()
+    button.wait_for(state='visible')
     field = mobile.locator('#gate-email')
+    assert field.is_hidden()
+    assert mobile.locator('#btn-email').is_hidden()
+    button.click()
     assert button.get_attribute('aria-pressed') == 'true'
     assert field.get_attribute('placeholder') == email
     assert field.evaluate('(input) => input === document.activeElement')

@@ -681,6 +681,8 @@
   function showGate(note) {
     mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
     $('gate-inbox').hidden = true;
+    $('gate-email-form').hidden = true;
+    for (const option of $('gate-providers').querySelectorAll('button')) option.setAttribute('aria-pressed', 'false');
     $('gate-note').textContent = note || (sb ? '' : 'O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.');
   }
   function selectEmailProvider(ev) {
@@ -690,6 +692,7 @@
       option.setAttribute('aria-pressed', String(option === button));
     }
     const input = $('gate-email');
+    $('gate-email-form').hidden = false;
     input.placeholder = button.dataset.emailExample;
     input.focus();
   }
