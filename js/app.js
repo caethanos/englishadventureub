@@ -680,52 +680,27 @@
   const displayName = () => (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user && user.email) || 'aluno';
   function showGate(note) {
     mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
-    $('gate-inbox').hidden = true;
-    $('gate-email-form').hidden = true;
-    for (const option of $('gate-providers').querySelectorAll('button')) option.setAttribute('aria-pressed', 'false');
-    $('gate-note').textContent = note || (sb ? '' : 'O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.');
+    $('gate-note').textContent = note || (sb ? '' : 'O acesso está indisponível no momento. Tente novamente mais tarde.');
   }
-  function selectEmailProvider(ev) {
-    const button = ev.target.closest('button[data-email-example]');
-    if (!button) return;
-    for (const option of ev.currentTarget.querySelectorAll('button')) {
-      option.setAttribute('aria-pressed', String(option === button));
+  async function signInProvider(ev) {
+    const button = ev.target.closest('button[data-provider]');
+    if (!button || !sb) return;
+    const buttons = ev.currentTarget.querySelectorAll('button');
+    const note = $('gate-note');
+    const provider = button.dataset.provider;
+    const redirectTo = location.origin + location.pathname + location.search;
+    const options = { redirectTo };
+    if (provider === 'azure') options.scopes = 'email';
+    for (const option of buttons) option.disabled = true;
+    note.textContent = 'Abrindo ' + button.textContent + '…';
+    try {
+      const { error } = await sb.auth.signInWithOAuth({ provider, options });
+      if (error) throw error;
+    } catch {
+      note.textContent = 'Não foi possível abrir o acesso. Tente novamente.';
+    } finally {
+      for (const option of buttons) option.disabled = false;
     }
-    const input = $('gate-email');
-    $('gate-email-form').hidden = false;
-    input.placeholder = button.dataset.emailExample;
-    input.focus();
-  }
-  function showInbox(email) {
-    const domain = email.split('@')[1];
-    const providers = {
-      'gmail.com': ['Abrir Gmail', 'https://mail.google.com/'],
-      'outlook.com': ['Abrir Outlook', 'https://outlook.live.com/mail/'],
-      'hotmail.com': ['Abrir Outlook', 'https://outlook.live.com/mail/'],
-      'live.com': ['Abrir Outlook', 'https://outlook.live.com/mail/'],
-      'yahoo.com': ['Abrir Yahoo Mail', 'https://mail.yahoo.com/'],
-      'icloud.com': ['Abrir iCloud Mail', 'https://www.icloud.com/mail/'],
-      'me.com': ['Abrir iCloud Mail', 'https://www.icloud.com/mail/'],
-      'mac.com': ['Abrir iCloud Mail', 'https://www.icloud.com/mail/'],
-    };
-    const inbox = $('gate-mail-link');
-    const provider = Object.hasOwn(providers, domain) ? providers[domain] : null;
-    inbox.hidden = !provider;
-    if (provider) [inbox.textContent, inbox.href] = provider;
-    else inbox.removeAttribute('href');
-    $('gate-inbox').hidden = false;
-  }
-  async function signInEmail(ev) {
-    if (ev) ev.preventDefault();
-    const note = $('gate-note'), email = $('gate-email').value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { note.textContent = 'Digite um e-mail válido.'; return; }
-    if (!sb) { showGate('O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.'); return; }
-    const btn = $('btn-email'); btn.disabled = true; note.textContent = 'Enviando…';
-    $('gate-inbox').hidden = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-    btn.disabled = false;
-    if (!error) { note.textContent = 'Enviamos um link de acesso para ' + email + '.'; showInbox(email); return; }
-    note.textContent = error.status === 429 ? 'Muitos pedidos de link em pouco tempo. Espere alguns minutos e tente de novo.' : /disabled|not allowed/i.test(error.message || '') ? 'O login por e-mail não está ativado neste site.' : 'Não foi possível enviar o link: ' + error.message;
   }
   const openLogin = () => showGate();
   async function signOut() { if (sb) await sb.auth.signOut(); user = null; showGate(); }
@@ -819,8 +794,8 @@
     });
     $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
-    $('gate-providers').onclick = selectEmailProvider;
-    $('gate-email-form').onsubmit = signInEmail; $('btn-in').onclick = openLogin; $('btn-out').onclick = signOut;
+    $('gate-providers').onclick = signInProvider;
+    $('btn-in').onclick = openLogin; $('btn-out').onclick = signOut;
     const guestButton = $('btn-guest');
     if (guestButton) guestButton.onclick = enterGuest;
     const root = document.documentElement; let zoom = 1.12, th = 'dark';
@@ -921,7 +896,7 @@
     itemOpen,
     skipOnb,
     stopSpeech,
-    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, ptLine, signIn: openLogin, signInEmail, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
+    translate: translateRemote, MAX_TR, acct: ACCT, levelAccess, ptLine, signIn: openLogin, openLogin, rpc: (n, a) => sb.rpc(n, a), from: t => sb.from(t), storage: () => sb.storage, markContact: () => { ACCT.contactDone = true; }, renderSide, LV_ORDER, uid: () => (user ? user.id : null),
     content: () => DATA, overall, saveOnb, setPlaced, speakLang: (t, lang, rate, hooks) => speak(t, { lang }, rate || P.prefs.speed, hooks),
     el, $, norm, align, lev: window.EA.lev, ACC, speak: (t, rate, hooks) => speak(t, accentObj(), rate || P.prefs.speed, hooks), accent: accentObj,
     data: () => SKD, P: () => P, mode: () => mode, SR, skillSave, srsSave, skillRec, showView, renderSide, openSentenceTrack, nextTrackToDo, displayName, nextSentence: () => { const t = firstOpenAny(); if (t) { userActed = true; showView('study'); loadSentence(t.id, true); } return !!t; }, levelDone: () => overall().sd + '/' + overall().st, setAccent: k => { P.prefs.accent = k; persistPrefs(); },
