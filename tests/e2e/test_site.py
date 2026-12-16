@@ -9,7 +9,7 @@ def test_load_and_guest_entry_without_critical_errors(mobile, base_url):
     assert mobile.watch.errors == [], mobile.watch.errors
 
 
-def test_login_gate_email_only(mobile, base_url):
+def test_login_gate_accepts_other_email(mobile, base_url):
     mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
     mobile.goto(base_url + '/')
     mobile.locator('#gate-email-form').wait_for(state='visible')
@@ -23,6 +23,30 @@ def test_login_gate_email_only(mobile, base_url):
     mobile.locator('#gate-inbox').wait_for(state='visible')
     assert 'Spam' in mobile.inner_text('#gate-inbox')
     assert mobile.locator('#gate-mail-link').is_hidden()
+
+
+@pytest.mark.parametrize('provider, email, inbox_url', [
+    ('Google', 'voce@gmail.com', 'https://mail.google.com/'),
+    ('Outlook', 'voce@outlook.com', 'https://outlook.live.com/mail/'),
+    ('iCloud', 'voce@icloud.com', 'https://www.icloud.com/mail/'),
+])
+def test_login_gate_provider_buttons(mobile, base_url, provider, email, inbox_url):
+    mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
+    mobile.goto(base_url + '/')
+    button = mobile.get_by_role('button', name=provider, exact=True)
+    button.click()
+    field = mobile.locator('#gate-email')
+    assert button.get_attribute('aria-pressed') == 'true'
+    assert field.get_attribute('placeholder') == email
+    assert field.evaluate('(input) => input === document.activeElement')
+    assert field.input_value() == ''
+    field.fill(email)
+    with mobile.expect_request('**/auth/v1/otp*') as request:
+        mobile.click('#btn-email')
+    assert request.value.post_data_json['email'] == email
+    inbox_link = mobile.locator('#gate-mail-link')
+    inbox_link.wait_for(state='visible')
+    assert inbox_link.get_attribute('href') == inbox_url
 
 
 @pytest.mark.parametrize('w,h', [(390, 800), (768, 900), (1280, 800)])

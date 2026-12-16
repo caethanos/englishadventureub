@@ -683,6 +683,16 @@
     $('gate-inbox').hidden = true;
     $('gate-note').textContent = note || (sb ? '' : 'O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.');
   }
+  function selectEmailProvider(ev) {
+    const button = ev.target.closest('button[data-email-example]');
+    if (!button) return;
+    for (const option of ev.currentTarget.querySelectorAll('button')) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    const input = $('gate-email');
+    input.placeholder = button.dataset.emailExample;
+    input.focus();
+  }
   function showInbox(email) {
     const domain = email.split('@')[1];
     const providers = {
@@ -692,6 +702,8 @@
       'live.com': ['Abrir Outlook', 'https://outlook.live.com/mail/'],
       'yahoo.com': ['Abrir Yahoo Mail', 'https://mail.yahoo.com/'],
       'icloud.com': ['Abrir iCloud Mail', 'https://www.icloud.com/mail/'],
+      'me.com': ['Abrir iCloud Mail', 'https://www.icloud.com/mail/'],
+      'mac.com': ['Abrir iCloud Mail', 'https://www.icloud.com/mail/'],
     };
     const inbox = $('gate-mail-link');
     const provider = Object.hasOwn(providers, domain) ? providers[domain] : null;
@@ -804,6 +816,7 @@
     });
     $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
+    $('gate-providers').onclick = selectEmailProvider;
     $('gate-email-form').onsubmit = signInEmail; $('btn-in').onclick = openLogin; $('btn-out').onclick = signOut;
     const guestButton = $('btn-guest');
     if (guestButton) guestButton.onclick = enterGuest;
