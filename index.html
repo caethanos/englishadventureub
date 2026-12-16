@@ -30,6 +30,17 @@
       <input id="gate-email" type="email" autocomplete="email" inputmode="email" placeholder="seu@email.com">
       <button class="primary" id="btn-email" type="submit">Receber link de acesso</button>
     </form>
+    <details id="password-login">
+      <summary>Entrar com senha</summary>
+      <form class="gate-email" id="password-login-form">
+        <label for="password-email">E-mail</label>
+        <input id="password-email" type="email" autocomplete="username" required>
+        <label for="login-password">Senha</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Entrar</button>
+        <p class="note">Primeiro acesso ou esqueceu a senha? Entre pelo link de acesso e abra Ajustes → Criar ou alterar senha.</p>
+      </form>
+    </details>
     <p class="gate-note" id="gate-note" role="status"></p>
     <div id="gate-inbox" hidden>
       <p>Abra sua caixa de entrada neste mesmo navegador e toque no link mais recente. Se o e-mail não aparecer, confira Spam ou Lixo eletrônico.</p>
@@ -53,6 +64,7 @@
     </nav>
     <details class="reading-settings">
       <summary>Ajustes</summary>
+      <button class="ghost small" id="open-password-settings" type="button" hidden>Criar ou alterar senha</button>
       <div class="tools" role="group" aria-label="Leitura">
         <button id="fs-minus" type="button" aria-label="Diminuir letras">A−</button>
         <button id="fs-plus" type="button" aria-label="Aumentar letras">A+</button>
@@ -67,6 +79,18 @@
     </div>
   </header>
 
+  <dialog class="password-settings" id="password-settings" aria-labelledby="password-settings-title">
+    <h2 id="password-settings-title">Criar ou alterar senha</h2>
+    <form class="gate-email" id="password-settings-form">
+      <label for="new-password">Nova senha (mínimo de 8 caracteres)</label>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="confirm-password">Confirme a nova senha</label>
+      <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="primary" type="submit">Salvar senha</button>
+      <p class="gate-note" id="password-settings-note" role="status"></p>
+    </form>
+    <form method="dialog"><button class="ghost" type="submit">Fechar</button></form>
+  </dialog>
   <div class="drawer-bg" id="drawer-bg" hidden></div>
   <div class="layout">
     <!-- TRILHAS À ESQUERDA -->
