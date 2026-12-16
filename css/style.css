@@ -17,7 +17,7 @@ button{cursor:pointer}
 .brand span{color:var(--accent)}
 
 /* entrada */
-.gate{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);padding:20px;z-index:10}
+.gate{position:fixed;inset:0;display:grid;place-items:safe center;overflow:auto;background:var(--ink);padding:20px;z-index:10}
 .gate-card{max-width:460px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:34px}
 .gate-card .brand{font-size:2rem;margin-bottom:14px}
 .gate-lead{color:var(--mute);margin:0 0 24px}
@@ -468,6 +468,11 @@ select{max-width:100%}
 .gate-email:not([hidden]){display:grid;gap:10px}
 .gate-email input{width:100%;background:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--text)}
 .gate-email .primary{width:100%}
+#password-login{margin-top:12px}
+#password-login summary{cursor:pointer}
+#password-login form{margin-top:12px}
+.password-settings{width:min(420px, calc(100% - 32px));padding:20px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:12px}
+.password-settings::backdrop{background:rgb(0 0 0 / .55)}
 
 /* Hoje: uma etapa por vez */
 .today{max-width:640px;margin:0 auto;padding-bottom:90px}

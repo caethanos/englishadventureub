@@ -53,6 +53,22 @@ def test_login_gate_provider_buttons(mobile, base_url, provider, email, inbox_ur
     assert inbox_link.get_attribute('href') == inbox_url
 
 
+def test_password_login_posts_credentials_without_requesting_a_link(mobile, base_url):
+    token = '**/auth/v1/token?grant_type=password'
+    mobile.route(token, lambda route: route.fulfill(
+        status=400, json={'code': 'invalid_credentials', 'message': 'Invalid login credentials'}
+    ))
+    mobile.goto(base_url + '/')
+    mobile.get_by_text('Entrar com senha', exact=True).click()
+    mobile.fill('#password-email', 'aluno@example.com')
+    mobile.fill('#login-password', 'example-password')
+    with mobile.expect_request(token) as request:
+        mobile.locator('#password-login-form').get_by_role('button', name='Entrar').click()
+    assert request.value.post_data_json['email'] == 'aluno@example.com'
+    assert request.value.post_data_json['password'] == 'example-password'
+    mobile.get_by_text('Não foi possível entrar.', exact=False).wait_for()
+
+
 @pytest.mark.parametrize('w,h', [(390, 800), (768, 900), (1280, 800)])
 def test_responsive_no_horizontal_overflow(browser, base_url, w, h):
     ctx, page = make_page(browser, base_url, w, h)

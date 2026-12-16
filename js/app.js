@@ -682,6 +682,10 @@
     mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
     $('gate-inbox').hidden = true;
     $('gate-email-form').hidden = true;
+    $('password-login').open = false;
+    $('password-login-form').reset();
+    $('password-settings').close();
+    $('password-settings-form').reset();
     for (const option of $('gate-providers').querySelectorAll('button')) option.setAttribute('aria-pressed', 'false');
     $('gate-note').textContent = note || (sb ? '' : 'O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.');
   }
@@ -727,6 +731,63 @@
     if (!error) { note.textContent = 'Enviamos um link de acesso para ' + email + '.'; showInbox(email); return; }
     note.textContent = error.status === 429 ? 'Muitos pedidos de link em pouco tempo. Espere alguns minutos e tente de novo.' : /disabled|not allowed/i.test(error.message || '') ? 'O login por e-mail não está ativado neste site.' : 'Não foi possível enviar o link: ' + error.message;
   }
+  async function signInPassword(ev) {
+    ev.preventDefault();
+    const note = $('gate-note');
+    const submit = ev.submitter;
+    if (!sb) { showGate(); return; }
+    submit.disabled = true;
+    note.textContent = 'Entrando…';
+    $('gate-inbox').hidden = true;
+    try {
+      const { error } = await sb.auth.signInWithPassword({
+        email: $('password-email').value.trim(),
+        password: $('login-password').value,
+      });
+      if (error) {
+        note.textContent = error.status === 429
+          ? 'Muitas tentativas. Aguarde alguns minutos.'
+          : 'Não foi possível entrar. Confira o e-mail e a senha ou solicite um link de acesso.';
+      } else {
+        $('password-login-form').reset();
+      }
+    } catch {
+      note.textContent = 'Não foi possível conectar. Tente novamente.';
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  async function savePassword(ev) {
+    ev.preventDefault();
+    if (!sb || !user) return;
+    const password = $('new-password').value;
+    const note = $('password-settings-note');
+    if (password !== $('confirm-password').value) {
+      note.textContent = 'As senhas precisam ser iguais.';
+      return;
+    }
+    const submit = ev.submitter;
+    submit.disabled = true;
+    note.textContent = 'Salvando…';
+    try {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) {
+        note.textContent = error.code === 'reauthentication_needed'
+          ? 'Entre novamente pelo link de acesso e volte a esta tela para salvar a senha.'
+          : error.code === 'weak_password'
+            ? 'Escolha uma senha mais forte.'
+            : 'Não foi possível salvar a senha. Tente novamente.';
+      } else {
+        $('password-settings-form').reset();
+        note.textContent = 'Senha salva. Você já pode entrar com seu e-mail e senha.';
+      }
+    } catch {
+      note.textContent = 'Não foi possível conectar. Tente novamente.';
+    } finally {
+      submit.disabled = false;
+    }
+  }
   const openLogin = () => showGate();
   async function signOut() { if (sb) await sb.auth.signOut(); user = null; showGate(); }
 
@@ -756,6 +817,7 @@
   }
   function enterApp() {
     $('gate').hidden = true; $('app').hidden = false;
+    $('open-password-settings').hidden = mode !== 'user';
     $('btn-out').hidden = mode !== 'user'; $('btn-in').hidden = mode === 'user'; $('tab-teach').hidden = !ACCT.instructor;
     const av = $('avatar'), url = user && user.user_metadata && user.user_metadata.avatar_url;
     if (url && /^https:\/\//.test(url)) { av.src = url; av.hidden = false; } else av.hidden = true;
@@ -820,6 +882,13 @@
     $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
     $('gate-providers').onclick = selectEmailProvider;
+    $('password-login-form').onsubmit = signInPassword;
+    $('password-settings-form').onsubmit = savePassword;
+    $('open-password-settings').onclick = () => {
+      $('password-settings-note').textContent = '';
+      $('password-settings').showModal();
+    };
+    $('password-settings').onclose = () => $('password-settings-form').reset();
     $('gate-email-form').onsubmit = signInEmail; $('btn-in').onclick = openLogin; $('btn-out').onclick = signOut;
     const guestButton = $('btn-guest');
     if (guestButton) guestButton.onclick = enterGuest;
