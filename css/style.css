@@ -17,7 +17,7 @@ button{cursor:pointer}
 .brand span{color:var(--accent)}
 
 /* entrada */
-.gate{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);padding:20px;z-index:10}
+.gate{position:fixed;inset:0;display:grid;place-items:safe center;overflow:auto;background:var(--ink);padding:20px;z-index:10}
 .gate-card{max-width:460px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:34px}
 .gate-card .brand{font-size:2rem;margin-bottom:14px}
 .gate-lead{color:var(--mute);margin:0 0 24px}
