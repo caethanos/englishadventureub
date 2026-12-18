@@ -19,7 +19,29 @@
     <div class="brand">English <span>Adventure</span> UB</div>
     <p class="gate-lead" data-en="Learn English sentence by sentence: listen in 5 accents, read the full text, type, record your voice and track your progress.">Aprenda inglês frase por frase: ouça em 5 sotaques, leia o texto completo, digite, grave sua voz e acompanhe a evolução.</p>
     <h1>Entrar com e-mail</h1>
-    <p>Escolha seu e-mail para receber um link de acesso.</p>
+    <details id="password-login">
+      <summary>Entrar com senha</summary>
+      <form class="gate-email" id="password-login-form">
+        <label for="password-email">E-mail</label>
+        <input id="password-email" type="email" autocomplete="username" required>
+        <label for="login-password">Senha</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Entrar</button>
+      </form>
+    </details>
+    <details id="password-signup">
+      <summary>Criar conta com senha</summary>
+      <form class="gate-email" id="password-signup-form">
+        <label for="signup-email">E-mail</label>
+        <input id="signup-email" type="email" autocomplete="username" required>
+        <label for="signup-password">Senha (mínimo de 8 caracteres)</label>
+        <input id="signup-password" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="primary" type="submit">Criar conta</button>
+      </form>
+    </details>
+    <details id="password-recovery">
+      <summary>Já tenho conta e preciso definir ou recuperar a senha</summary>
+      <p>Entre pelo link e crie uma senha em Ajustes → Criar ou alterar senha.</p>
     <div class="gate-providers" id="gate-providers" role="group" aria-label="Provedores de e-mail">
       <button type="button" aria-pressed="false" data-email-example="voce@gmail.com">Google</button>
       <button type="button" aria-pressed="false" data-email-example="voce@outlook.com">Outlook</button>
@@ -30,16 +52,6 @@
       <input id="gate-email" type="email" autocomplete="email" inputmode="email" placeholder="seu@email.com">
       <button class="primary" id="btn-email" type="submit">Receber link de acesso</button>
     </form>
-    <details id="password-login">
-      <summary>Entrar com senha</summary>
-      <form class="gate-email" id="password-login-form">
-        <label for="password-email">E-mail</label>
-        <input id="password-email" type="email" autocomplete="username" required>
-        <label for="login-password">Senha</label>
-        <input id="login-password" type="password" autocomplete="current-password" required>
-        <button class="primary" type="submit">Entrar</button>
-        <p class="note">Primeiro acesso ou esqueceu a senha? Entre pelo link de acesso e abra Ajustes → Criar ou alterar senha.</p>
-      </form>
     </details>
     <p class="gate-note" id="gate-note" role="status"></p>
     <div id="gate-inbox" hidden>
