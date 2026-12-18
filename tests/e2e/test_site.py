@@ -12,6 +12,7 @@ def test_load_and_guest_entry_without_critical_errors(mobile, base_url):
 def test_login_gate_accepts_other_email(mobile, base_url):
     mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
     mobile.goto(base_url + '/')
+    mobile.locator('#password-recovery summary').click()
     mobile.get_by_role('button', name='Google', exact=True).click()
     mobile.locator('#gate-email-form').wait_for(state='visible')
     for removed in ('#btn-google', '#btn-ms', '#btn-guest'):
@@ -34,6 +35,7 @@ def test_login_gate_accepts_other_email(mobile, base_url):
 def test_login_gate_provider_buttons(mobile, base_url, provider, email, inbox_url):
     mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
     mobile.goto(base_url + '/')
+    mobile.locator('#password-recovery summary').click()
     button = mobile.get_by_role('button', name=provider, exact=True)
     button.wait_for(state='visible')
     field = mobile.locator('#gate-email')
@@ -51,6 +53,23 @@ def test_login_gate_provider_buttons(mobile, base_url, provider, email, inbox_ur
     inbox_link = mobile.locator('#gate-mail-link')
     inbox_link.wait_for(state='visible')
     assert inbox_link.get_attribute('href') == inbox_url
+
+
+def test_signup_accepts_password_before_confirming_email(mobile, base_url):
+    signup = '**/auth/v1/signup*'
+    mobile.route(signup, lambda route: route.fulfill(
+        status=200, json={'id': 'signup-test', 'email': 'aluno@example.com'}
+    ))
+    mobile.goto(base_url + '/')
+    mobile.get_by_text('Criar conta com senha', exact=True).click()
+    mobile.fill('#signup-email', 'aluno@example.com')
+    mobile.fill('#signup-password', 'example-password')
+    with mobile.expect_request(lambda req: '/auth/v1/signup' in req.url and req.method == 'POST') as request:
+        mobile.locator('#password-signup-form').get_by_role('button', name='Criar conta').click()
+    payload = request.value.post_data_json
+    assert payload['email'] == 'aluno@example.com'
+    assert payload['password'] == 'example-password'
+    mobile.get_by_text('Confira se recebeu o e-mail de confirmação', exact=False).wait_for()
 
 
 def test_password_login_posts_credentials_without_requesting_a_link(mobile, base_url):

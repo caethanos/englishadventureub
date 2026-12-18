@@ -684,6 +684,9 @@
     $('gate-email-form').hidden = true;
     $('password-login').open = false;
     $('password-login-form').reset();
+    $('password-signup').open = false;
+    $('password-signup-form').reset();
+    $('password-recovery').open = false;
     $('password-settings').close();
     $('password-settings-form').reset();
     for (const option of $('gate-providers').querySelectorAll('button')) option.setAttribute('aria-pressed', 'false');
@@ -726,7 +729,7 @@
     if (!sb) { showGate('O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.'); return; }
     const btn = $('btn-email'); btn.disabled = true; note.textContent = 'Enviando…';
     $('gate-inbox').hidden = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
     btn.disabled = false;
     if (!error) { note.textContent = 'Enviamos um link de acesso para ' + email + '.'; showInbox(email); return; }
     note.textContent = error.status === 429 ? 'Muitos pedidos de link em pouco tempo. Espere alguns minutos e tente de novo.' : /disabled|not allowed/i.test(error.message || '') ? 'O login por e-mail não está ativado neste site.' : 'Não foi possível enviar o link: ' + error.message;
@@ -755,6 +758,42 @@
       note.textContent = 'Não foi possível conectar. Tente novamente.';
     } finally {
       submit.disabled = false;
+    }
+  }
+
+  async function signUpPassword(ev) {
+    ev.preventDefault();
+    if (!sb) { showGate(); return; }
+    const form = ev.currentTarget;
+    const button = ev.submitter;
+    const email = $('signup-email').value.trim();
+    const note = $('gate-note');
+    button.disabled = true;
+    $('gate-inbox').hidden = true;
+    note.textContent = 'Criando conta…';
+    try {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: $('signup-password').value,
+        options: { emailRedirectTo: location.origin + location.pathname + location.search },
+      });
+      if (error) {
+        note.textContent = error.code === 'weak_password'
+          ? 'Escolha uma senha mais forte.'
+          : error.status === 429
+            ? 'Muitas tentativas. Aguarde alguns minutos.'
+            : 'Não foi possível criar a conta. Se você já tem cadastro, entre ou recupere sua senha.';
+        return;
+      }
+      form.reset();
+      if (!data.session) {
+        note.textContent = 'Confira se recebeu o e-mail de confirmação do cadastro. Depois de confirmar, use a senha para entrar. Se já tiver conta, use a opção de entrar ou recuperar a senha.';
+        showInbox(email);
+      }
+    } catch {
+      note.textContent = 'Não foi possível conectar. Tente novamente.';
+    } finally {
+      button.disabled = false;
     }
   }
 
@@ -883,6 +922,7 @@
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
     $('gate-providers').onclick = selectEmailProvider;
     $('password-login-form').onsubmit = signInPassword;
+    $('password-signup-form').onsubmit = signUpPassword;
     $('password-settings-form').onsubmit = savePassword;
     $('open-password-settings').onclick = () => {
       $('password-settings-note').textContent = '';
