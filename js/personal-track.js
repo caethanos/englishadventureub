@@ -746,7 +746,22 @@ function student(host, row, records, material) {
   const lessons = material ? { ...catalog, ...material } : catalog;
   const first = sessionsFor(row);
   let current = first.find(id => !records.get(id)?.completed) || first[0];
-  let step = 0, busy = false, recording = false;
+  const pilot = Boolean(material) && row.id === '4de98f8f-3f09-4be6-9510-f2fcff58aa6d';
+  const key = 'ea-suit-resume:' + A().uid() + ':' + row.id;
+  let resume = {};
+  if (pilot) {
+    try { resume = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* storage unavailable */ }
+  }
+  function remember(change) {
+    if (!pilot) return false;
+    resume = { ...resume, ...change };
+    try { localStorage.setItem(key, JSON.stringify(resume)); return true; } catch { return false; }
+  }
+  if (first.includes(resume.session) && !records.get(resume.session)?.completed) current = resume.session;
+  let step = resume.session === current && [0, 2, 3, 4].includes(resume.step) ? resume.step : 0;
+  let opened = !pilot, busy = false, recording = false;
+  const order = pilot ? [0, 2, 3, 4] : [0, 1, 2, 3, 4];
+  const name = index => pilot && index === 0 ? 'Leitura' : steps[index][0];
   const navigation = el('div'), body = el('div', { class: 'card' });
   const notice = el('p', { class: 'note', 'aria-live': 'polite' });
   host.append(el('h2', { text: row.plan_title }), navigation, body, notice, share(row));
@@ -767,17 +782,27 @@ function student(host, row, records, material) {
     window.JRN?.stopMedia();
     A().stopSpeech();
     notice.textContent = '';
-    current = id; step = index; draw();
+    current = id; step = index; opened = true;
+    remember({ session: id, step });
+    draw();
+    if (pilot) body.querySelector('h3')?.focus();
   }
   function draw() {
     const id = current, data = lessons[id], progress = records.get(id);
     navigation.replaceChildren();
     summary(navigation, records, row);
     const keys = [...new Set([...first, ...records.keys(), id])].filter(key => lessons[key]);
-    navigation.append(el('div', { class: 'actions' }, keys.map((key, i) =>
+    const list = el('div', { class: 'actions' }, keys.map((key, i) =>
       el('button', { type: 'button', class: key === id ? 'primary small' : 'ghost small',
         'aria-pressed': String(key === id), text: i < 4 ? 'Sessão ' + (i + 1) : lessons[key].title,
-        onclick: () => select(key, 0) }))));
+        onclick: () => select(key, 0) })));
+    navigation.append(pilot ? el('details', null, el('summary', { text: 'Ver minha trilha' }), list) : list);
+    if (!opened) {
+      body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }),
+        el('p', { text: (data.minutes || 30) + ' min' }),
+        button(resume.session === id ? 'Continuar de onde parei' : 'Começar sessão', () => select(id, step), true));
+      return;
+    }
     let remaining = data.minutes || 30;
     const times = steps.map(([_name, weight], index) => {
       const minutes = index === steps.length - 1 ? remaining : Math.max(1, Math.round(weight * (data.minutes || 30) / 30));
@@ -787,17 +812,24 @@ function student(host, row, records, material) {
     const controls = el('div', { class: 'actions' }, steps.map(([name], index) =>
       el('button', { type: 'button', class: step === index ? 'primary small' : 'ghost small',
         'aria-pressed': String(step === index), text: (index + 1) + '. ' + name + ' · ' + times[index] + ' min', onclick: () => select(id, index) })));
-    const exercise = el('div', { class: 'pt-exercise' }, el('h3', { text: steps[step][0] }));
-    body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), controls, exercise,
+    const stage = order.indexOf(step);
+    const exercise = el('div', { class: 'pt-exercise' }, el('h3', { tabindex: '-1',
+      text: pilot ? 'Etapa ' + (stage + 1) + ' de 4 · ' + name(step) : name(step) }));
+    body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), pilot ? null : controls, exercise,
       el('div', { class: 'actions' },
-        step > 0 ? button('Etapa anterior', () => select(id, step - 1)) : null,
-        step < steps.length - 1 ? button('Próxima etapa: ' + steps[step + 1][0], () => select(id, step + 1), true) : null));
-    if (step === 0) exercise.append(el('p', { text: 'Tente lembrar uma expressão da sessão anterior. No primeiro dia, tente dizer uma saudação que já conhece.' }));
-    if (step === 1) exercise.append(el('details', { open: '' }, el('summary', { text: 'Teoria e exemplos' }),
+        stage > 0 ? button('Etapa anterior', () => select(id, order[stage - 1])) : null,
+        stage < order.length - 1 ? button('Próxima etapa: ' + name(order[stage + 1]), () => select(id, order[stage + 1]), true) : null));
+    if (pilot && step === 0) {
+      const earlier = lessons[first[first.indexOf(id) - 1]];
+      if (earlier?.phrases?.length) exercise.append(el('p', { text: 'Antes de ler, tente lembrar como dizer: ' + earlier.phrases[0][1] }));
+      exercise.append(el('h4', { text: 'Leia a conversa completa' }), ...data.dialogue.map(line => el('p', { text: line, lang: 'en' })));
+    }
+    if (!pilot && step === 0) exercise.append(el('p', { text: 'Tente lembrar uma expressão da sessão anterior. No primeiro dia, tente dizer uma saudação que já conhece.' }));
+    if (step === 1 || (pilot && step === 0)) exercise.append(el('details', { open: '' }, el('summary', { text: 'Teoria e exemplos' }),
       el('p', { text: data.theory || 'Treine a expressão como um bloco. Numa situação parecida, preserve o começo da frase e mude a informação que você precisa comunicar.' }),
       el('p', null, el('strong', { text: 'Exemplo: ' }), el('span', { lang: 'en', text: data.phrases[0][0] }), ' — ', data.phrases[0][1]),
       el('p', { class: 'mini', text: 'Observe a expressão em inglês e o sentido em português. Depois, troque um detalhe para criar uma frase sua.' })));
-    if (step === 1) exercise.append(el('ul', null, data.phrases.map(([en, pt]) => el('li', null,
+    if (step === 1 || (pilot && step === 0)) exercise.append(el('ul', null, data.phrases.map(([en, pt]) => el('li', null,
       el('strong', { text: en, lang: 'en' }), ' — ', pt))),
       listenButton('Ouvir expressões', data.phrases.map(([en]) => en).join('. '), 0.85, notice));
     if (step === 2) exercise.append(el('p', { text: data.listen }),
@@ -808,7 +840,12 @@ function student(host, row, records, material) {
         data.dialogue.map(line => el('p', { text: line, lang: 'en' })), el('p', { text: data.answer })));
     if (step === 3) {
       const input = el('textarea', { id: 'pt-writing', rows: 4, maxlength: 1000 });
-      input.value = progress?.writing || '';
+      input.value = (pilot ? resume.drafts?.[id] : null) ?? progress?.writing ?? '';
+      const draftStatus = el('p', { class: 'mini', 'aria-live': 'polite' });
+      if (pilot) input.addEventListener('input', () => {
+        const stored = remember({ drafts: { ...resume.drafts, [id]: input.value } });
+        draftStatus.textContent = stored ? 'Rascunho salvo neste aparelho.' : 'O aparelho não guardou o rascunho. Use Salvar escrita.';
+      });
       const saveButton = button('Salvar escrita', async () => {
         if (busy) return;
         busy = true; input.disabled = true; saveButton.disabled = true;
@@ -816,7 +853,7 @@ function student(host, row, records, material) {
         catch (error) { notice.textContent = 'A escrita não foi salva. Tente novamente.'; }
         finally { busy = false; input.disabled = false; saveButton.disabled = false; }
       }, true);
-      exercise.append(el('p', { text: data.write }), el('label', { for: 'pt-writing', text: 'Sua resposta' }), input, saveButton);
+      exercise.append(el('p', { text: data.write }), el('label', { for: 'pt-writing', text: 'Sua resposta' }), input, saveButton, pilot ? draftStatus : null);
       submissionPanel(exercise, 'trilha-escrita-' + row.id + '-' + id, 'Enviar escrita para correção',
         () => !busy && input.value.trim() ? { draft: input.value.trim() } : null,
         locked => { busy = locked; input.disabled = locked; saveButton.disabled = locked; });
@@ -857,10 +894,20 @@ function student(host, row, records, material) {
         } catch (error) { notice.textContent = 'A mentora está temporariamente indisponível. Continue com o exercício preparado acima.'; }
         finally { busy = false; newPractice.disabled = false; }
       });
+      if (pilot) exercise.append(el('p', { class: 'mini', text: 'Confira a confirmação de envio antes de concluir.' }));
       exercise.append(variety, el('div', { class: 'actions' }, material ? null : newPractice, button('Marcar sessão concluída', async () => {
         if (busy || recording) return;
         busy = true;
-        try { await save(id, { completed: true }); draw(); notice.textContent = 'Sessão concluída. Seu instrutor já pode acompanhar.'; }
+        try {
+          await save(id, { completed: true });
+          const next = pilot && first.find(option => !records.get(option)?.completed);
+          if (next) {
+            current = next; step = 0; opened = false;
+            remember({ session: null, step });
+          }
+          draw();
+          notice.textContent = 'Sessão concluída. Seu instrutor já pode acompanhar.';
+        }
         catch (error) { notice.textContent = 'Não foi possível registrar a conclusão. Tente novamente.'; }
         finally { busy = false; }
       }, true)));
