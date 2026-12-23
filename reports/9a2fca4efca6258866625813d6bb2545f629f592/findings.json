@@ -19,6 +19,18 @@
       "detail": "header > .brand > span"
     },
     {
+      "sev": "erro",
+      "area": "áudio",
+      "title": "Botão de áudio não responde",
+      "detail": "k-vocab/s-vocab-01: Locator.click: Timeout 1500ms exceeded.\nCall log:\n  - waiting for locator(\"#sk-r"
+    },
+    {
+      "sev": "confuso",
+      "area": "jornada",
+      "title": "Atividade sem nenhum botão visível: o aluno não sabe o que fazer",
+      "detail": "k-vocab/s-vocab-01"
+    },
+    {
       "sev": "melhoria",
       "area": "áudio",
       "title": "Nenhum áudio gravado publicado: todo o som depende da voz do navegador/aparelho",
@@ -63,9 +75,9 @@
     "perguntas": 316,
     "frases": 552,
     "links_na_tela": 0,
-    "visitante_abertas": 41,
-    "visitante_puladas": 11,
-    "premium_abertas": 66,
+    "visitante_abertas": 217,
+    "visitante_puladas": 93,
+    "premium_abertas": 340,
     "premium_puladas": 0
   }
 }
