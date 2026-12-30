@@ -1,35 +1,51 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trilha da missão · English Adventure UB</title>
 <meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{color-scheme:dark;margin:0;background:#0E1A2B;color:#E9F0F8;font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-header,main,footer{max-width:720px;margin:auto;padding:28px 20px 0}footer{padding-bottom:60px}
-h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}h2{font-size:28px;line-height:1.15;margin:4px 0 6px}h3{font-size:20px;color:#FFB020;margin:34px 0 8px}h4{margin:18px 0 4px}p{margin:0 0 12px}ul,ol{padding-left:22px;margin:0 0 12px}li{margin-bottom:6px}
-.m{color:#A9BBD1}a{color:#7AD7F0}
-.wk{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}.wk span{line-height:1.2;font-size:15px}
-.wk button{padding:0;background:#1C3250;font-size:15px}.wk .ok{background:#FFB020;color:#2A1C00}.wk [aria-current]{outline:3px solid #E9F0F8;outline-offset:-3px}
-button,textarea,input,.b{font:inherit;color:inherit}button,.b{min-height:46px;border:0;border-radius:10px;padding:8px 16px;background:#243D60;font-weight:600;cursor:pointer}.p{background:#FFB020;color:#2A1C00}.b{display:inline-flex;align-items:center;text-decoration:none}:focus-visible{outline:3px solid #FFB020;outline-offset:2px}
-.r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0}label.o{display:flex;gap:10px;align-items:center;min-height:44px}.o input{width:20px;height:20px;margin:0;flex:none;accent-color:#FFB020}
-textarea,input[type=datetime-local]{width:100%;background:#15263D;border:1px solid #48658F;border-radius:10px;padding:12px}
-summary{min-height:44px;align-content:center;cursor:pointer;font-weight:600}.w summary{border-bottom:1px solid #2B4468}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair button{min-height:84px;font-size:26px}.pair .yes{background:#FFB020;color:#2A1C00}.pair .no{background:none;outline:2px solid #FF8E8E}
-.say li{font-size:19px;font-weight:600}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:16px 0}.tabs button{padding:8px 6px;line-height:1.2;font-size:15px}.tabs .ok{background:#FFB020;color:#2A1C00}.tabs [aria-current]{outline:3px solid #E9F0F8;outline-offset:-3px}
-.tip{background:#E9F0F8;color:#0E1A2B;border-radius:14px;padding:14px 18px}.tip p{margin:0}
-.line{border-top:1px solid #2B4468;padding:12px 0 0}.line p{margin:0 0 4px}.line [lang]{font-size:20px;font-weight:600}
-.word{border-top:1px solid #2B4468;padding:14px 0}.word h4{margin:0;font-size:21px}.call{background:#1C3250;border-radius:14px;padding:18px;margin:16px 0}
-</style></head><body>
-<p id="conta" role="status" style="max-width:720px;margin:auto;padding:16px 20px 0"></p>
-<section id="alunos" hidden style="max-width:720px;margin:auto;padding:16px 20px 0"></section>
-<div id="trilha" hidden><header><h1>Inglês para a missão no Quênia</h1><p>Irmã <span id="nome"></span>, são 30 minutos por dia, em 3 blocos curtos. Faça um por vez, com pausa entre eles. Cada semana termina numa conversa com seu instrutor.</p>
-<nav id="map" aria-label="Dias da trilha"></nav><p class="m" id="done" role="status"></p></header>
-<main id="s"></main>
-<footer><details><summary>Dia difícil? Faça só o bloco 2</summary><p>São 12 minutos. Ao terminar, aparece o botão “Dia difícil: encerrar por aqui”, e o dia conta como feito. Se perder um dia, continue de onde parou, sem fazer dois no mesmo dia.</p></details>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="missao.css">
+</head><body>
+<header class="site-head">
+  <a class="brand" href="/" aria-label="English Adventure UB — início">English <span>Adventure</span> UB</a>
+  <a class="back" href="/">Início</a>
+</header>
+<div class="account-gate" id="account-gate">
+  <section class="card entrance" aria-labelledby="account-title">
+    <h1 id="account-title">Minha missão</h1>
+    <p id="gate-message" role="status">Abrindo sua trilha…</p>
+    <div id="gate-action"></div>
+  </section>
+</div>
+<div class="sync-line" id="sync-line" hidden>
+  <p id="conta" role="status"></p><div id="account-action"></div>
+</div>
+<section class="card" id="alunos" hidden></section>
+<div id="trilha" hidden>
+  <header class="mission-intro">
+    <h1>Inglês para a missão no Quênia</h1>
+    <p class="m">Olá, <span id="nome"></span>! São 30 minutos por dia, em 3 blocos curtos. Faça um por vez, no seu ritmo.</p>
+    <section class="card progress-card" aria-label="Seu progresso">
+      <div class="progress-row"><strong id="week-status">Semana 1 de 4</strong><span id="done" class="m" role="status"></span></div>
+      <progress id="progress-meter" max="20" value="0" aria-label="Dias concluídos"></progress>
+      <p id="resume-label" class="resume-label"></p>
+      <button id="resume" class="p" type="button">Continuar aprendendo</button>
+      <details class="map-details" id="map-details">
+        <summary>Ver trilha completa</summary>
+        <nav id="map" aria-label="Dias da trilha"></nav>
+      </details>
+    </section>
+  </header>
+  <main id="s" class="card"></main>
+  <footer><details><summary>Dia difícil? Faça só o bloco 2</summary><p>São 12 minutos. Ao terminar, aparece o botão “Dia difícil: encerrar por aqui”, e o dia conta como feito. Se perder um dia, continue de onde parou, sem fazer dois no mesmo dia.</p></details>
 <details><summary>Quatro palavras em suaíli para acolher</summary><ul><li><strong>Karibu:</strong> bem-vindo(a)</li><li><strong>Asante:</strong> obrigada</li><li><strong>Habari?:</strong> como vai?</li><li><strong>Pole:</strong> sinto muito, para mostrar solidariedade</li></ul><p>No Quênia, o inglês e o suaíli são línguas oficiais. Estas palavras são um extra, sem cobrança.</p></details>
-<details><summary>Para o instrutor: como conduzir a conversa</summary><ol><li>Comece com 1 minuto de conversa livre, sem corrigir.</li><li>Peça que ela conte o texto da semana. Se travar, espere 5 segundos e dê só a primeira palavra.</li><li>Faça as perguntas da semana, trocando a ordem.</li><li>Peça a versão dela, com a vida dela.</li><li>Dite 10 palavras da semana com a boca coberta e anote os acertos.</li><li>Feche com um acerto concreto e, no máximo, dois ajustes: um de som e um de frase.</li></ol><p>Com 8 acertos ou mais no ouvido, siga em frente. Com 6 ou 7, repita com menos pares. Perto de 5, volte a um par só.</p><div id="guide"></div></details></footer></div>
+<details id="teacher-guide" hidden><summary>Para o instrutor: como conduzir a conversa</summary><ol><li>Comece com 1 minuto de conversa livre, sem corrigir.</li><li>Peça que ela conte o texto da semana. Se travar, espere 5 segundos e dê só a primeira palavra.</li><li>Faça as perguntas da semana, trocando a ordem.</li><li>Peça a versão dela, com a vida dela.</li><li>Dite 10 palavras da semana com a boca coberta e anote os acertos.</li><li>Feche com um acerto concreto e, no máximo, dois ajustes: um de som e um de frase.</li></ol><p>Com 8 acertos ou mais no ouvido, siga em frente. Com 6 ou 7, repita com menos pares. Perto de 5, volte a um par só.</p><div id="guide"></div></details></footer>
+</div>
 <script src="missao.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="../js/config.js"></script>
+<script src="sync.js"></script>
 <script src="progresso.js"></script></body></html>
+

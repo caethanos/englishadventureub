@@ -696,7 +696,13 @@
   // Uma tela por vez: entrar, primeiro acesso ou recuperar a senha.
   const GATE = { login: ['Entrar', 'password-email'], signup: ['Primeiro acesso', 'signup-email'], recovery: ['Esqueci a senha', 'gate-email'] };
   function gateView(view) {
-    const typed = ['password-email', 'signup-email', 'gate-email'].map(id => $(id).value.trim()).find(Boolean) || '';
+    const active = Object.keys(GATE).find(name => !$('gate-' + name).hidden);
+    const typed = active ? $(GATE[active][1]).value.trim() : '';
+    for (const button of document.querySelectorAll('[data-reveal-for]')) {
+      const field = $(button.dataset.revealFor);
+      field.value = ''; field.type = 'password';
+      button.textContent = 'Mostrar'; button.setAttribute('aria-label', 'Mostrar senha');
+    }
     for (const name in GATE) $('gate-' + name).hidden = name !== view;
     $('gate-title').textContent = GATE[view][0];
     $('gate-inbox').hidden = true;
@@ -762,7 +768,7 @@
     if (!sb) { showGate('O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.'); return; }
     const btn = $('btn-email'); btn.disabled = true; note.textContent = 'Enviando…';
     $('gate-inbox').hidden = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + location.search, shouldCreateUser: false } });
     btn.disabled = false;
     if (!error) { note.textContent = 'Enviamos um link de acesso para ' + email + '.'; showInbox(email); return; }
     note.textContent = error.status === 429 ? 'Muitos pedidos de link em pouco tempo. Espere alguns minutos e tente de novo.' : /disabled|not allowed/i.test(error.message || '') ? 'O login por e-mail não está ativado neste site.' : 'Não foi possível enviar o link: ' + error.message;
@@ -901,6 +907,7 @@
     mode = 'guest'; user = null; Object.assign(ACCT, { premium: 'none', contactDone: false, visits: 0, instructor: false }); loadGuest(); setSync('local', 'Visitante · só neste aparelho'); enterApp();
   }
   async function enterUser(u) {
+    if (window.takeMissionReturn?.()) { location.replace('/missao/'); return; }
     user = u; mode = 'user'; setSync('local', 'Carregando seus dados…');
     P = blankP();
     try {
@@ -954,6 +961,14 @@
     $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
     $('btn-google').onclick = signInGoogle;
+    document.querySelectorAll('[data-reveal-for]').forEach(button => {
+      button.onclick = () => {
+        const field = $(button.dataset.revealFor), show = field.type === 'password';
+        field.type = show ? 'text' : 'password';
+        button.textContent = show ? 'Ocultar' : 'Mostrar';
+        button.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+      };
+    });
     document.querySelectorAll('[data-gate]').forEach(b => { b.onclick = () => { gateView(b.dataset.gate); $('gate-title').focus(); }; });
     $('password-login-form').onsubmit = signInPassword;
     $('password-signup-form').onsubmit = signUpPassword;

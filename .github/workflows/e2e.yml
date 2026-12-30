@@ -26,6 +26,8 @@ jobs:
           persist-credentials: false
       - name: Porta de qualidade (a mesma da Netlify)
         run: node tools/predeploy-check.mjs
+      - name: Testes unitários
+        run: node --test tests/unit/*.test.cjs
       - name: Credenciais no código e no histórico
         run: python3 tools/scan-secrets.py
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
