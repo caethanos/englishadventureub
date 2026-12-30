@@ -43,6 +43,7 @@
   window.REPORT = { open };
   function mount() {
     if ($('rp-fab')) return;
+    if ($('gate-support')) $('gate-support').onclick = open;
     document.body.append(el('button', { id: 'rp-fab', class: 'rp-fab', type: 'button', onclick: open, 'aria-label': 'Reportar um problema', title: 'Reportar um problema' }, '⚠️ ', el('span', { text: 'Reportar problema' })));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

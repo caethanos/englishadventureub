@@ -1,83 +1,141 @@
-/* Trilha da missão no site: usa o login que o aluno já tem e guarda o progresso na tabela mission_progress. */
+/* Trilha da missão: sessão real, cache por aluno e sincronização otimista. */
 (async () => {
-  const KEY = 'trilha-missao-v1', $ = id => document.getElementById(id), box = $('conta');
-  const say = (text, label, act) => {
-    box.replaceChildren(text);
+  const $ = id => document.getElementById(id), S = window.MissionSync;
+  const root=document.documentElement;
+  let theme, zoom, storage;
+  try { storage=localStorage; theme=storage.getItem('eaub-theme'); zoom=Number(storage.getItem('eaub-zoom')); } catch { /* armazenamento restrito */ }
+  root.dataset.theme=theme==='light'||theme==='dark'?theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  if (zoom>=.95 && zoom<=1.6) root.style.fontSize=(16*zoom)+'px';
+  const say=(text,label,act)=>{
+    const gate=!$('account-gate').hidden, box=$(gate?'gate-message':'conta'), action=$(gate?'gate-action':'account-action');
+    if (box.textContent!==text) box.textContent=text;
+    action.replaceChildren();
     if (!label) return;
-    const b = document.createElement(typeof act === 'string' ? 'a' : 'button');
-    b.textContent = label; b.className = 'b p'; b.style.marginLeft = '10px';
-    if (typeof act === 'string') b.href = act; else b.onclick = act;
-    box.append(b);
+    const b=document.createElement(typeof act==='string'?'a':'button');
+    b.textContent=label; b.className='b '+(gate?'p':''); b.type='button';
+    if (typeof act==='string') b.href=act; else b.onclick=act;
+    action.append(b);
   };
-  const local = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  const keep = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* sem armazenamento */ } };
-  const show = (nome, st) => { $('trilha').hidden = false; missao(nome, st); };
-  const C = window.APP_CONFIG;
-  if (!window.supabase) return say('A página não carregou por completo.', 'Tentar de novo', () => location.reload());
-  const db = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
-  say('Abrindo sua trilha…');
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) return say('Entre com a sua conta para abrir a sua trilha.', 'Entrar', () => {
-    try { localStorage.setItem('voltar-missao', Date.now()); } catch { /* volta manual */ }
-    location.href = '/';
-  });
-  const uid = session.user.id;
-
-  const role = await db.rpc('is_instructor');
-  if (role.data === true) { show('Maria'); say('Você está como instrutor. O que fizer aqui não é gravado.'); return panel(); }
-
-  /* Outro aluno usou este aparelho: guarda o que é dele à parte e não mistura. */
-  let mine = local();
-  if (mine?.uid && mine.uid !== uid) { try { localStorage.setItem(KEY + '-' + mine.uid, JSON.stringify(mine)); } catch { /* sem espaço */ } mine = null; }
-
-  /* Junta o que está no aparelho com o que está no banco: nenhum dia feito nem texto se perde. */
-  const join = (novo, velho) => {
-    const all = (a = [], b = []) => [...new Set([...a, ...b])], r = { ...velho, ...novo, done: all(velho.done, novo.done), short: all(velho.short, novo.short) };
-    for (const k of ['text', 'when', 'worst', 'ear', 'blocks']) r[k] = { ...velho[k], ...novo[k] };
-    for (const k in velho.text) if (!r.text[k]) r.text[k] = velho.text[k];
-    for (const k in velho.ear) if (velho.ear[k].length > (novo.ear?.[k]?.length || 0)) r.ear[k] = velho.ear[k];
-    for (const k in velho.blocks) r.blocks[k] = all(velho.blocks[k], novo.blocks?.[k]);
-    return r;
-  };
-  const read = () => db.from('mission_progress').select('state').eq('student_id', uid).maybeSingle();
-  const [row, card] = await Promise.all([read(), db.from('personal_track_enrollments').select('student_label').eq('student_id', uid).eq('active', true).limit(1)]);
-  const nome = (card.data?.[0]?.student_label || mine?.nome || 'Maria').replace(/^(irmã|irma|ir\.|sister)\s+/i, '').split(' ')[0];
-
-  let ready = !row.error, busy = false, dirty = false, timer, now = null;
-  const saved = row.data?.state;
-  const st = saved ? (mine?.at > saved.at ? join(mine, saved) : saved) : mine || {};
-  st.uid = uid; st.nome = nome;
-  keep(st);
-
-  async function send() {
-    clearTimeout(timer);
-    if (busy || !dirty) return;
-    busy = true;
-    if (!ready) {
-      /* Nunca grava por cima sem antes saber o que já está no banco. */
-      const r = await read();
-      if (r.error) { busy = false; return fail(); }
-      if (r.data) { const s = r.data.state; keep(s.at > now.at ? join(s, now) : join(now, s)); return location.reload(); }
-      ready = true;
+  const enter=()=>{$('account-gate').hidden=true;$('sync-line').hidden=false};
+  const show=(nome,state,onSave)=>{$('trilha').hidden=false;missao(nome,state,onSave)};
+  const retry=()=>location.reload();
+  const C=window.APP_CONFIG;
+  if (!window.supabase || !C || !S) return say('A página não carregou por completo.','Tentar de novo',retry);
+  const db=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  let session;
+  try {
+    const result=await db.auth.getSession();
+    if (result.error) throw result.error;
+    session=result.data.session;
+  } catch { return say('Não foi possível verificar sua conta.','Tentar de novo',retry); }
+  if (!session) return say('Entre com sua conta para continuar de onde parou.','Entrar','/?voltar=missao');
+  const uid=session.user.id;
+  let stopped=false,timer;
+  db.auth.onAuthStateChange?.((event,next)=>{
+    if (event==='SIGNED_OUT' || (next?.user?.id && next.user.id!==uid)) {
+      stopped=true; clearTimeout(timer); $('trilha').hidden=true; $('alunos').hidden=true;
+      location.reload();
     }
-    dirty = false;
-    const r = await db.from('mission_progress').upsert({ student_id: uid, state: now }, { onConflict: 'student_id' });
-    busy = false;
-    if (r.error) { dirty = true; return fail(); }
-    if (dirty) return send();
-    say('Progresso salvo. Seu instrutor vê os dias feitos, os acertos e o que você escreve.');
-  }
-  const fail = () => say('Ainda não foi salvo na sua conta. Está guardado neste aparelho.', 'Salvar agora', send);
-  window.aoSalvar = s => { now = structuredClone(s); dirty = true; clearTimeout(timer); timer = setTimeout(send, 1200); };
-  addEventListener('online', send);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) send(); });
+  });
 
-  show(nome, st);
-  if (row.error) { now = structuredClone(st); dirty = !!st.at; fail(); }
-  else {
-    say('Seu instrutor vê os dias feitos, os acertos e o que você escreve.');
-    if (st.at && (!saved || st.at > saved.at)) { now = structuredClone(st); dirty = true; send(); }
+  const cache=S.load(storage,uid);
+  let role;
+  try { role=await db.rpc('is_instructor'); } catch { role={error:true}; }
+  if (stopped) return;
+  if (role.data===true && !role.error) {
+    enter(); say('Modo instrutor · a demonstração não salva respostas.');
+    $('teacher-guide').hidden=false;
+    await panel();
+    const preview=document.createElement('button'); preview.className='b'; preview.type='button';
+    preview.textContent='Visualizar a trilha como aluno';
+    preview.onclick=()=>{show('Maria',S.blank());preview.hidden=true;$('trilha').scrollIntoView()};
+    $('alunos').append(preview);
+    return;
   }
+  // Em caso de indisponibilidade, só abrir offline uma conta que já tem cache próprio.
+  if (role.error && !cache) return say('Não foi possível abrir sua trilha agora.','Tentar de novo',retry);
+
+  const read=()=>db.from('mission_progress').select('state,updated_at').eq('student_id',uid).maybeSingle();
+  const attempt=async fn=>{try{return await fn()}catch(error){return{error}}};
+  const [row,card]=await Promise.all([attempt(read),attempt(()=>db.from('personal_track_enrollments').select('student_label').eq('student_id',uid).eq('active',true).limit(1))]);
+  if (stopped) return;
+  const name=String(card.data?.[0]?.student_label || session.user.user_metadata?.full_name || session.user.user_metadata?.name || cache?.name || cache?.legacy?.nome || '').replace(/^(irmã|irma|ir\.|sister)\s+/i,'').trim().split(' ')[0];
+  const remote=row.data?.state || {};
+  let base=S.clean(cache?.base), current=S.clean(cache?.state || cache?.legacy), flight=cache?.flight || null;
+  let legacy=cache?.legacy || null, legacyKey=cache?.legacyKey || null;
+  const acknowledged=(state,id)=>Array.isArray(state?._syncOps)&&state._syncOps.includes(id);
+  if (!row.error) {
+    if (flight && acknowledged(remote,flight.id)) { base=S.clean(flight.view || flight.sent); legacy=null; }
+    if (legacy) {
+      current=S.merge(legacy,current,S.legacyMerge(legacy,remote));
+      base=S.clean(remote); legacy=null;
+    } else {
+      current=S.merge(base,current,remote); base=S.clean(remote);
+    }
+    flight=null;
+  }
+  let busy=false, localOK=false;
+  const persist=()=>{localOK=S.keep(storage,uid,{base,state:current,flight,legacy,legacyKey,name});return localOK};
+  const dirty=()=>!!legacy || !!flight || !S.eq(base,current);
+  const fail=()=>dirty()?say(localOK?'Guardado neste aparelho · aguardando sincronização.':'Ainda não salvo. Mantenha esta página aberta.','Salvar agora',send):say('Não foi possível consultar o progresso da conta.','Tentar de novo',retry);
+  const saved=()=>say('Progresso salvo na conta.');
+  const opId=()=>crypto.randomUUID();
+
+  // Ler antes de escrever e só atualizar a versão lida. Se outro aparelho
+  // editou a linha nesse intervalo, reler e combinar as mudanças novamente.
+  async function send(){
+    clearTimeout(timer);
+    if (busy||stopped||!dirty()) return;
+    busy=true;
+    say('Salvando progresso…');
+    try {
+      for(let n=0;n<3&&!stopped;n++){
+        const r=await read();
+        if(r.error) throw r.error;
+        if(stopped) return;
+        const other=r.data?.state||{};
+        if(!flight){
+          const view=S.copy(current);
+          flight=legacy
+            ?{id:opId(),sent:S.merge(legacy,view,S.legacyMerge(legacy,other)),base:S.clean(other),view}
+            :{id:opId(),sent:view,base:S.copy(base)};
+        }
+        persist();
+        if(acknowledged(other,flight.id)){
+          base=S.clean(flight.view || flight.sent);flight=null;legacy=null;persist();
+          if(!dirty()){saved();return;}
+          continue;
+        }
+        const state=S.merge(flight.base,flight.sent,other);
+        state.at=Date.now();
+        state._syncOps=[...(Array.isArray(other._syncOps)?other._syncOps:[]).slice(-39),flight.id];
+        const q=db.from('mission_progress');
+        const result=r.data
+          ?await q.update({state}).eq('student_id',uid).eq('updated_at',r.data.updated_at).select('updated_at').maybeSingle()
+          :await q.insert({student_id:uid,state}).select('updated_at').maybeSingle();
+        if(result.error && result.error.code!=='23505') throw result.error;
+        if(!result.data) continue; // concorrência: não sobrescrever
+        base=S.clean(flight.view || flight.sent);flight=null;legacy=null;persist();
+        if(!dirty()){saved();return;}
+      }
+      if(!stopped){persist();fail();}
+    } catch { if(!stopped){persist();fail();} }
+    finally { busy=false; }
+  }
+  function change(state){
+    if(stopped)return;
+    current=S.clean(state);persist();
+    if(!busy)say(localOK?'Guardado neste aparelho · sincronizando…':'Salvando progresso…');
+    clearTimeout(timer);timer=setTimeout(send,700);
+  }
+  addEventListener('online',send);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});
+  persist();enter();show(name||'estudante',current,change);
+  if(row.error)fail();
+  else if(dirty())send();
+  else saved();
+  const note=document.createElement('p');note.className='m';note.textContent='Seu instrutor pode acompanhar os dias feitos, os acertos e suas respostas.';
+  $('trilha').querySelector('footer').prepend(note);
 
   async function panel() {
     const out = $('alunos'), add = (p, tag, text) => { const e = document.createElement(tag); e.textContent = text; p.append(e); return e; };

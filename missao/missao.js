@@ -1,6 +1,6 @@
-window.missao=(nome,inicial)=>{
+window.missao=(nome,inicial,onSave=()=>{})=>{
 const CAL='https://cal.com/lockinaprendaingles/small-talking';
-const com=o=>JSON.parse(JSON.stringify(o).replaceAll('@@',nome));
+const com=o=>typeof o==='string'?o.replaceAll('@@',()=>nome):Array.isArray(o)?o.map(com):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,com(v)])):o;
 document.getElementById('nome').textContent=nome;
 const W=com([
 {t:'Quem eu sou',sound:'R e H',pairs:[['red','head'],['rat','hat'],['right','height']],
@@ -48,10 +48,10 @@ const PT=com([
 ['Com licença, preciso de ajuda.','Este é o endereço.','É longe?','Você pode parar aqui, por favor?','Quanto custa?','Obrigada. Deus abençoe você.'],
 ['Levantamos cedo e rezamos.','Depois, comemos juntas.','De manhã, visito pessoas.','Encontro crianças e suas famílias.','No domingo passado, visitei uma mulher doente.','Rezamos juntas, e ela ficou feliz.'],
 ['Olá, eu sou a Irmã @@ e sou do Brasil.','Moro com as irmãs, perto da igreja.','Levantamos cedo, rezamos e comemos juntas.','De manhã, visito pessoas.','Meu inglês é novo. Por favor, fale devagar.','Estou feliz por estar aqui no Quênia.']]);
-const KEY='trilha-missao-v1',$=i=>document.getElementById(i),flat=k=>k.flat(9).filter(x=>x!=null);
+const $=i=>document.getElementById(i),flat=k=>k.flat(9).filter(x=>x!=null);
 const E=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='text'?e.textContent=a[x]:x.startsWith('on')?e[x]=a[x]:a[x]!==false&&e.setAttribute(x,a[x]);e.append(...flat(k));return e};
-let st={done:[],text:{},ear:{},when:{},blocks:{},short:[],worst:{}};try{st={...st,...(inicial||JSON.parse(localStorage.getItem(KEY)))}}catch{}
-const save=()=>{st.at=Date.now();window.aoSalvar?.(st);try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+let st=window.MissionSync.clean(inicial);
+const save=()=>onSave(st);
 const next=()=>{for(let i=0;i<20;i++)if(!st.done.includes(i))return i;return 19};
 let cur=next(),blk=0;
 const firstOpen=i=>{const b=st.blocks[i]||[];const k=[0,1,2].find(x=>!b.includes(x));return k==null||st.done.includes(i)?0:k};
@@ -66,8 +66,15 @@ let turn=0;
 function say(lines,rate,out){if(!window.speechSynthesis){out.textContent='Este navegador não tem voz. Abra no Chrome ou no Safari.';return}speechSynthesis.cancel();const v=voices(),pick=v.length?v[turn++%v.length]:null;for(const l of lines){const u=new SpeechSynthesisUtterance(clean(l));u.lang=pick?.lang||'en-US';if(pick)u.voice=pick;u.rate=rate;u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))out.textContent='O áudio não tocou. Verifique o volume ou tente outro navegador.'};speechSynthesis.speak(u)}}
 const name=i=>i%5===3?'Revisão':i%5===4?'Conversa':W[i/5|0].days[i%5].n;
 function map(){
- $('map').replaceChildren(...W.map((w,a)=>E('div',{class:'wk'},E('span',{text:w.t}),[0,1,2,3,4].map(d=>{const i=a*5+d,ok=st.done.includes(i);return E('button',{type:'button',class:ok?'ok':'','aria-current':i===cur?'step':false,'aria-label':'Semana '+(a+1)+', dia '+(d+1)+', '+name(i)+(ok?', feito':''),text:d===4?'Fala':d+1,onclick:()=>go(i)})}))));
- $('done').textContent=st.done.length+' de 20 dias feitos. ';
+ $('map').replaceChildren(...W.map((w,a)=>E('div',{class:'wk'},E('span',{text:w.t}),[0,1,2,3,4].map(d=>{const i=a*5+d,ok=st.done.includes(i);return E('button',{type:'button',class:ok?'ok':'','aria-current':i===cur?'step':false,'aria-label':'Semana '+(a+1)+', dia '+(d+1)+', '+name(i)+(ok?', feito':''),text:(ok?'✓ ':'')+(d===4?'Fala':d+1),onclick:()=>{$('map-details').open=false;go(i)}})}))));
+ const count=st.done.length, target=next(), wi=target/5|0;
+ $('done').textContent=count+' de 20 dias concluídos';
+ $('week-status').textContent=count===20?'Trilha concluída':'Semana '+(wi+1)+' de 4';
+ $('progress-meter').value=count;
+ $('resume-label').textContent=count===20?'Parabéns! Você concluiu a missão.':W[wi].t+' · '+name(target);
+ $('resume').textContent=count===20?'Revisar último dia':'Continuar aprendendo';
+ $('resume').onclick=()=>{$('map-details').open=false;go(target)};
+
 }
 function go(i){window.speechSynthesis?.cancel();cur=i;blk=firstOpen(i);draw();$('s').querySelector('h2').focus({preventScroll:true});$('s').scrollIntoView()}
 /* Treino do ouvido: 10 palavras; menos pares quando a última rodada foi difícil. */
@@ -132,8 +139,8 @@ function draw(){
   E('div',{class:'r'},B(ok?'Desmarcar este dia':'Conversa feita',()=>{if(ok)st.done=st.done.filter(x=>x!==cur);else st.done.push(cur);save();go(ok||cur===19?cur:next())},'p')));
   $('s').replaceChildren(...flat(out));map();return;
  }
- const names=d===3?[['Lembrar',8],['Contar',10],['Sua versão',12]]:[['Ouvir e entender',10],['Da palavra à fala',12],['Lembrar e soltar a voz',8]],did=st.blocks[cur]||[];
- out.push(E('div',{class:'tabs'},names.map(([n,m],k)=>E('button',{type:'button',class:did.includes(k)||ok?'ok':'','aria-current':k===blk?'step':false,text:n+' · '+m+' min',onclick:()=>{window.speechSynthesis?.cancel();blk=k;draw()}}))));
+ const names=d===3?[['Lembrar',8],['Contar',10],['Sua versão',12]]:[['Ouvir',10],['Praticar',12],['Falar',8]],did=st.blocks[cur]||[];
+ out.push(E('div',{class:'tabs'},names.map(([n,m],k)=>E('button',{type:'button',class:did.includes(k)||ok?'ok':'','aria-current':k===blk?'step':false,'aria-label':n+' · '+m+' min'+(did.includes(k)||ok?', concluído':''),onclick:()=>{window.speechSynthesis?.cancel();blk=k;draw();$('s').querySelector('h2').focus({preventScroll:true})}},E('span',{text:(did.includes(k)||ok?'✓ ':k+1+'. ')+n}),E('small',{text:m+' min'})))));
  if(blk===0&&d<3){
   if(cur===0)out.push(E('p',{},E('strong',{text:'Antes de tudo: '}),'grave no celular 30 segundos falando de você em inglês. Pode ser pouco e com pausas. Guarde para ouvir na última semana.'));
   const lines=w.text.slice(...day.l),read=E('div',{hidden:''},E('h4',{text:'Leia e ouça cada frase'}),lines.map((_,k)=>line(wi,day.l[0]+k,msg))),q=quiz(day.q,cur);q.on(()=>{read.hidden=false});
@@ -159,6 +166,6 @@ function draw(){
  },'p'),!ok&&did.includes(1)?B('Dia difícil: encerrar por aqui',()=>{st.done.push(cur);st.short.push(cur);save();go(next())}):null,ok||did.length>1?null:E('p',{class:'m',text:'Faça uma pausa antes do próximo bloco, se quiser.'})));
  $('s').replaceChildren(...flat(out));map();
 }
-$('guide').append(...W.flatMap((w,i)=>[E('h4',{text:'Semana '+(i+1)+': '+w.t+' · '+w.sound}),E('p',{lang:'en',text:w.text.join(' ')}),E('ul',{},w.ask.map(q=>E('li',{lang:'en',text:q})))]));
+$('guide').replaceChildren(...W.flatMap((w,i)=>[E('h4',{text:'Semana '+(i+1)+': '+w.t+' · '+w.sound}),E('p',{lang:'en',text:w.text.join(' ')}),E('ul',{},w.ask.map(q=>E('li',{lang:'en',text:q})))]));
 draw();
 };

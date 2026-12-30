@@ -201,6 +201,23 @@ def test_tutorial_opens_library_without_today_and_drawer_closes(mobile, base_url
     assert mobile.get_by_role('button', name='Voltar ao tutorial').is_visible()
 
 
+def test_login_visibility_and_email_follow_the_current_view(mobile, base_url):
+    mobile.goto(base_url + '/')
+    mobile.fill('#password-email', 'antigo@example.com')
+    mobile.fill('#login-password', 'example-password')
+    mobile.get_by_role('button', name='Mostrar senha').click()
+    assert mobile.locator('#login-password').get_attribute('type') == 'text'
+    mobile.get_by_role('button', name='Ocultar senha').click()
+    assert mobile.locator('#login-password').get_attribute('type') == 'password'
+    mobile.get_by_role('button', name='Esqueci a senha').click()
+    assert mobile.locator('#gate-email').input_value() == 'antigo@example.com'
+    mobile.fill('#gate-email', 'novo@example.com')
+    mobile.get_by_role('button', name='Voltar para Entrar').click()
+    assert mobile.locator('#password-email').input_value() == 'novo@example.com'
+    assert mobile.locator('#login-password').input_value() == ''
+    assert mobile.get_by_role('button', name='Preciso de ajuda').is_visible()
+
+
 def test_exam_does_not_show_null(mobile, base_url):
     enter_guest(mobile, base_url)
     mobile.evaluate("SKUI.open(EAUB.data().tracks.find(t => t.kind === 'exam').id)")
