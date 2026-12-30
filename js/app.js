@@ -678,30 +678,48 @@
 
   /* ---------- login e carregamento ---------- */
   const displayName = () => (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user && user.email) || 'aluno';
+  // Uma tela por vez: entrar, primeiro acesso ou recuperar a senha.
+  const GATE = { login: ['Entrar', 'password-email'], signup: ['Primeiro acesso', 'signup-email'], recovery: ['Esqueci a senha', 'gate-email'] };
+  function gateView(view) {
+    const typed = ['password-email', 'signup-email', 'gate-email'].map(id => $(id).value.trim()).find(Boolean) || '';
+    for (const name in GATE) $('gate-' + name).hidden = name !== view;
+    $('gate-title').textContent = GATE[view][0];
+    $('gate-inbox').hidden = true;
+    $('gate-note').textContent = '';
+    $(GATE[view][1]).value = typed;
+  }
   function showGate(note) {
     mode = 'gate'; $('app').hidden = true; $('gate').hidden = false;
-    $('gate-inbox').hidden = true;
-    $('gate-email-form').hidden = true;
-    $('password-login').open = false;
-    $('password-login-form').reset();
-    $('password-signup').open = false;
-    $('password-signup-form').reset();
-    $('password-recovery').open = false;
+    for (const id of ['password-login-form', 'password-signup-form', 'gate-email-form', 'password-settings-form']) $(id).reset();
     $('password-settings').close();
-    $('password-settings-form').reset();
-    for (const option of $('gate-providers').querySelectorAll('button')) option.setAttribute('aria-pressed', 'false');
-    $('gate-note').textContent = note || (sb ? '' : 'O acesso por e-mail está indisponível no momento. Tente novamente mais tarde.');
+    gateView('login');
+    const google = !!(CFG.AUTH && CFG.AUTH.google);
+    $('btn-google').hidden = $('gate-or').hidden = !google;
+    $('gate-note').textContent = note || (sb ? '' : 'O acesso está indisponível no momento. Tente novamente mais tarde.');
   }
-  function selectEmailProvider(ev) {
-    const button = ev.target.closest('button[data-email-example]');
-    if (!button) return;
-    for (const option of ev.currentTarget.querySelectorAll('button')) {
-      option.setAttribute('aria-pressed', String(option === button));
+  async function signInGoogle() {
+    if (!sb) { showGate(); return; }
+    const button = $('btn-google'), note = $('gate-note');
+    button.disabled = true; note.textContent = 'Abrindo o Google…';
+    try {
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: {
+        redirectTo: location.origin + location.pathname + location.search, queryParams: { prompt: 'select_account' },
+      } });
+      if (error) note.textContent = 'Não foi possível abrir o Google. Tente novamente.';
+    } catch {
+      note.textContent = 'Não foi possível conectar. Tente novamente.';
+    } finally {
+      button.disabled = false;
     }
-    const input = $('gate-email');
-    $('gate-email-form').hidden = false;
-    input.placeholder = button.dataset.emailExample;
-    input.focus();
+  }
+  // Link vencido ou login cancelado: o Supabase devolve o motivo no endereço.
+  function returnError() {
+    const q = new URLSearchParams(location.hash.slice(1)), s = new URLSearchParams(location.search);
+    if (!q.has('error') && !s.has('error')) return '';
+    const code = q.get('error_code') || s.get('error_code');
+    for (const k of ['error', 'error_code', 'error_description', 'sb']) s.delete(k);
+    history.replaceState(null, '', location.pathname + (s.size ? '?' + s : ''));
+    return code === 'otp_expired' ? 'Este link venceu ou já foi usado. Peça um novo em “Esqueci a senha”.' : 'O login não foi concluído. Tente novamente.';
   }
   function showInbox(email) {
     const domain = email.split('@')[1];
@@ -750,7 +768,7 @@
       if (error) {
         note.textContent = error.status === 429
           ? 'Muitas tentativas. Aguarde alguns minutos.'
-          : 'Não foi possível entrar. Confira o e-mail e a senha ou solicite um link de acesso.';
+          : 'Não foi possível entrar. Confira o e-mail e a senha. Se você usa Gmail, tente “Entrar com Google”.';
       } else {
         $('password-login-form').reset();
       }
@@ -920,7 +938,8 @@
     });
     $('rec').onclick = toggleRec; $('rec-save').onclick = saveRec; $('rec-drop').onclick = clearPreview;
     if (SR) { $('dict').hidden = false; $('dict').onclick = toggleStt; }
-    $('gate-providers').onclick = selectEmailProvider;
+    $('btn-google').onclick = signInGoogle;
+    document.querySelectorAll('[data-gate]').forEach(b => { b.onclick = () => { gateView(b.dataset.gate); $('gate-title').focus(); }; });
     $('password-login-form').onsubmit = signInPassword;
     $('password-signup-form').onsubmit = signUpPassword;
     $('password-settings-form').onsubmit = savePassword;
@@ -949,6 +968,7 @@
   }
 
   async function boot() {
+    const failed = returnError();
     try {
       const r = await fetch('content/tracks.json'); DATA = await r.json(); indexContent();
       try { SKD = await (await fetch('content/skills.json')).json(); } catch (e) { SKD = { tracks: [] }; }
@@ -963,7 +983,7 @@
         if (ev === 'SIGNED_OUT') { user = null; showGate(); }
       }, 0);
     });
-    if (data.session) enterUser(data.session.user); else showGate();
+    if (data.session) enterUser(data.session.user); else showGate(failed);
   }
 
   /* ---------- ponte para as trilhas de habilidade (js/skills.js) ---------- */
