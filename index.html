@@ -17,10 +17,13 @@
 <div class="gate" id="gate" hidden>
   <div class="gate-card">
     <div class="brand">English <span>Adventure</span> UB</div>
-    <p class="gate-lead" data-en="Learn English sentence by sentence: listen in 5 accents, read the full text, type, record your voice and track your progress.">Aprenda inglês frase por frase: ouça em 5 sotaques, leia o texto completo, digite, grave sua voz e acompanhe a evolução.</p>
-    <h1>Entrar com e-mail</h1>
-    <details id="password-login">
-      <summary>Entrar com senha</summary>
+    <h1 id="gate-title" tabindex="-1">Entrar</h1>
+    <div id="gate-login">
+      <button class="google" id="btn-google" type="button">
+        <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.7 7l7.3 5.7c4.3-4 7.1-9.9 7.1-17.2z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.7L32.2 36.6c-2.1 1.4-4.8 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-10.2l-7.9 6.1C6.500 42.600 14.600 48 24 48z"/></svg>
+        Entrar com Google
+      </button>
+      <div class="gate-or" id="gate-or"><span>ou com e-mail e senha</span></div>
       <form class="gate-email" id="password-login-form">
         <label for="password-email">E-mail</label>
         <input id="password-email" type="email" autocomplete="username" required>
@@ -28,31 +31,31 @@
         <input id="login-password" type="password" autocomplete="current-password" required>
         <button class="primary" type="submit">Entrar</button>
       </form>
-    </details>
-    <details id="password-signup">
-      <summary>Criar conta com senha</summary>
+      <div class="gate-links">
+        <button class="linklike" type="button" data-gate="signup">Primeiro acesso</button>
+        <button class="linklike" type="button" data-gate="recovery">Esqueci a senha</button>
+      </div>
+    </div>
+    <div id="gate-signup" hidden>
+      <p>Tem Gmail? Volte e use “Entrar com Google”: não precisa criar senha.</p>
       <form class="gate-email" id="password-signup-form">
         <label for="signup-email">E-mail</label>
         <input id="signup-email" type="email" autocomplete="username" required>
-        <label for="signup-password">Senha (mínimo de 8 caracteres)</label>
+        <label for="signup-password">Crie uma senha (mínimo de 8 caracteres)</label>
         <input id="signup-password" type="password" autocomplete="new-password" minlength="8" required>
         <button class="primary" type="submit">Criar conta</button>
       </form>
-    </details>
-    <details id="password-recovery">
-      <summary>Já tenho conta e preciso definir ou recuperar a senha</summary>
-      <p>Entre pelo link e crie uma senha em Ajustes → Criar ou alterar senha.</p>
-    <div class="gate-providers" id="gate-providers" role="group" aria-label="Provedores de e-mail">
-      <button type="button" aria-pressed="false" data-email-example="voce@gmail.com">Google</button>
-      <button type="button" aria-pressed="false" data-email-example="voce@outlook.com">Outlook</button>
-      <button type="button" aria-pressed="false" data-email-example="voce@icloud.com">iCloud</button>
+      <div class="gate-links"><button class="linklike" type="button" data-gate="login">Voltar para Entrar</button></div>
     </div>
-    <form class="gate-email" id="gate-email-form" novalidate hidden>
-      <label class="sr" for="gate-email">Seu e-mail</label>
-      <input id="gate-email" type="email" autocomplete="email" inputmode="email" placeholder="seu@email.com">
-      <button class="primary" id="btn-email" type="submit">Receber link de acesso</button>
-    </form>
-    </details>
+    <div id="gate-recovery" hidden>
+      <p>Enviaremos um link para o seu e-mail. Ao tocar nele, você entra e pode criar uma senha nova.</p>
+      <form class="gate-email" id="gate-email-form" novalidate>
+        <label for="gate-email">Seu e-mail</label>
+        <input id="gate-email" type="email" autocomplete="email" inputmode="email" placeholder="seu@email.com">
+        <button class="primary" id="btn-email" type="submit">Receber link de acesso</button>
+      </form>
+      <div class="gate-links"><button class="linklike" type="button" data-gate="login">Voltar para Entrar</button></div>
+    </div>
     <p class="gate-note" id="gate-note" role="status"></p>
     <div id="gate-inbox" hidden>
       <p>Abra sua caixa de entrada neste mesmo navegador e toque no link mais recente. Se o e-mail não aparecer, confira Spam ou Lixo eletrônico.</p>
@@ -230,7 +233,7 @@
 </div>
 <div class="sr" id="live" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/obs.js"></script>
 <script src="js/engine.js"></script>
