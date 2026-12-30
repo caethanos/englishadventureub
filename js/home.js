@@ -21,14 +21,15 @@
     const f = box.querySelector('button'); if (f) f.focus(); return close;
   }
   function loginModal(what) {
-    modal([what, pt('Entre para liberar')], [el('p', { text: 'Entre com sua conta para liberar esta atividade e guardar seu progresso. Use seu e-mail para receber um link de acesso.', en: 'Sign in to unlock this activity and save your progress. Use your email to receive a sign-in link.' })],
+    modal([what, pt('Entre para liberar')], [el('p', { text: 'Entre com sua conta para liberar esta atividade e guardar seu progresso. Use o Google ou seu e-mail e senha.', en: 'Sign in to unlock this activity and save your progress. Use Google or your email and password.' })],
       close => [el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().openLogin(); } }, 'Sign in', pt('Entrar'))]);
   }
   function levelModal(level) {
     modal(['Level ' + level, pt('Nível ' + level)], [el('p', { text: 'Está achando fácil? Aceite o desafio de nível ou libere tudo com o acesso premium.', en: 'Want to skip ahead? Take the placement test or unlock everything with premium access.' })],
       close => [el('button', { class: 'primary', type: 'button', onclick: () => { close(); A().showView('place'); } }, 'Take the challenge', pt('Aceitar o desafio')),
         A().acct.premium === 'requested' ? el('p', { class: 'note', text: 'Pedido de premium enviado. Seu instrutor vai entrar em contato.', en: 'Premium request sent. Your instructor will contact you.' })
-          : el('button', { class: 'ghost', type: 'button', onclick: async e => { e.target.disabled = true; const { error } = await A().rpc('request_premium'); if (!error) A().acct.premium = 'requested'; close(); A().showView('home'); } }, '⭐ Activate premium access', pt('Ativar acesso premium'))]);
+          : el('button', { class: 'ghost', type: 'button', onclick: async e => { const btn = e.currentTarget; btn.disabled = true; const { error } = await A().rpc('request_premium'); if (error) { btn.closest('.modal').append(el('p', { class: 'note warn', role: 'status', text: 'Não foi possível enviar o pedido agora. Tente de novo.' })); btn.disabled = false; return; }
+            A().acct.premium = 'requested'; A().renderSide(); close(); levelModal(level); } }, '⭐ Activate premium access', pt('Ativar acesso premium'))]);
   }
 
   /* ---------- cartão ---------- */
