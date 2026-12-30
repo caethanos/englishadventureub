@@ -234,6 +234,10 @@
         text: String(x.i + 1), onclick: () => { userActed = true; loadSentence(x.id, true); persistPrefs(); }
       }));
     });
+    window.EAGalaxy?.after(s, item.track.sentences.map(x => isDone(x.id)), {
+      current: item.track.sentences.findIndex(x => x.id === item.id),
+      sequence: item.track.id, label: 'Constelação da trilha', unit: 'frases concluídas'
+    });
   }
   function applyHide() {
     const hide = hideNow();
@@ -666,7 +670,8 @@
       ];
       const mission = el('div', { class: 'mission-slot' });
       window.PERSONAL_TRACK.missionCard(mission);
-      root.replaceChildren(mission, el('section', { class: 'card tutorial-home' },
+      const universe = window.NFX.universe?.();
+      root.replaceChildren(mission, ...(universe ? [universe] : []), el('section', { class: 'card tutorial-home' },
         el('h1', { text: 'Como usar a English Adventure' }),
         el('div', { class: 'tutorial-links' }, shortcuts.map(([title, description, open], index) =>
           el('div', { class: 'tutorial-item' }, el('h2', { text: title }), el('p', { text: description }),
@@ -1020,6 +1025,7 @@
   async function skillSave(itemId, trackId, score, pass, data) {
     const old = P.skill[itemId] || { att: 0, best: 0, done: false };
     P.skill[itemId] = { done: old.done || pass, best: Math.max(old.best, score), last: score, att: old.att + 1 };
+    try { window.SKUI?.refreshGalaxy?.(itemId); } catch (e) { /* somente apresentação */ }
     if (mode === 'user') {
       const { error } = await sb.rpc('save_skill_result', { p_item: itemId, p_track: trackId, p_score: Math.round(score * 1000) / 1000, p_pass: !!pass, p_data: data || {} });
       if (error) setSync('err', 'Não consegui salvar a atividade no banco'); else setSync('db', 'Conectado: ' + displayName());

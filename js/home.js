@@ -87,7 +87,16 @@
     return el('div', { class: 'card radarcard' + (compact ? ' compact' : '') }, el('h2', { class: 'sk-h' }, 'My progress', pt('Meu progresso')), radar(compact ? 230 : 300),
       el('ul', { class: 'rd-leg' }, D.map(d => el('li', null, el('b', { text: Math.round(d[2] * 100) + '%' }), ' ' + d[0], pt(d[1])))));
   }
-  function radarInto(slot) { if (!slot) return; slot.textContent = ''; slot.append(radarCard()); }
+  function universe() {
+    try { return window.EAGalaxy?.overview(radarData().map(d => ({ label:d[1], progress:d[2] }))) || null; }
+    catch (error) { return null; }
+  }
+  function radarInto(slot) {
+    if (!slot) return;
+    const galaxy = universe();
+    slot.replaceChildren(...(galaxy ? [galaxy, el('details', { class:'library-level universe-chart-details' },
+      el('summary', { text:'Ver radar de habilidades' }), radarCard())] : [radarCard()]));
+  }
 
   /* ---------- o que fazer agora ---------- */
   function todo() {
@@ -121,6 +130,7 @@
         el('p', { class: 'hero-s', text: 'Escolha uma trilha ou faça o teste de nivelamento.' }));
     }
     root.append(hero);
+    const galaxy = universe(); if (galaxy) root.append(galaxy);
     const extra = el('div', { class: 'nfx-extra' }); window.JRN.homeExtra(extra);
 
     /* mapa: todas as trilhas numa tela */
@@ -147,5 +157,5 @@
       el('summary', { text: 'Plano de estudos e orientações' }), extra), el('details', { class: 'library-level library-progress' },
       el('summary', { text: 'Ver meu progresso' }), radarCard()));
   }
-  window.NFX = { home, radarInto, modal, loginModal, levelModal };
+  window.NFX = { home, radarInto, universe, modal, loginModal, levelModal };
 })();

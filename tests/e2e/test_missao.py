@@ -65,6 +65,9 @@ def test_mission_resume_and_collapsed_map(browser, base_url, width):
     page.get_by_role('button',name='Continuar aprendendo').wait_for()
     assert page.locator('#map-details').get_attribute('open') is None
     assert page.locator('#progress-meter').evaluate('(p)=>p.value')==1
+    assert page.locator('#s .galaxy-count').inner_text()=='1 de 20 dias concluídos'
+    assert page.locator('#s .galaxy-star.done').count()==1
+    assert page.locator('#s .galaxy-star.is-current').count()==1
     assert page.get_by_role('heading',name='Dizer onde moro').is_visible()
     assert page.get_by_role('button',name='Praticar · 12 min').get_attribute('aria-current')=='step'
     page.get_by_text('Ver trilha completa',exact=True).click()
