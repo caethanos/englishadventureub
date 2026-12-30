@@ -199,3 +199,18 @@ def test_tutorial_opens_library_without_today_and_drawer_closes(mobile, base_url
     assert mobile.get_by_role('heading', name='Hoje', exact=True).count() == 0
     mobile.get_by_role('button', name='Abrir Biblioteca').click()
     assert mobile.get_by_role('button', name='Voltar ao tutorial').is_visible()
+
+
+def test_exam_does_not_show_null(mobile, base_url):
+    enter_guest(mobile, base_url)
+    mobile.evaluate("SKUI.open(EAUB.data().tracks.find(t => t.kind === 'exam').id)")
+    mobile.get_by_role('button', name='Começar o simulado').wait_for()
+    assert 'null' not in mobile.inner_text('#sk-root')
+
+
+def test_review_opens_and_returns_home(mobile, base_url):
+    enter_guest(mobile, base_url)
+    mobile.get_by_role('button', name='Abrir Revisão').click()
+    mobile.get_by_role('heading', name='Revisar palavras').wait_for()
+    mobile.get_by_role('button', name='Voltar ao início').click()
+    mobile.get_by_role('heading', name='Como usar a English Adventure').wait_for()

@@ -33,7 +33,16 @@ const button = (label, onclick, primary = false) => el('button', {
 const enrollments = () => A().from('personal_track_enrollments')
   .select('id,student_id,instructor_id,student_label,plan_title,session_keys,plan_mode').order('created_at', { ascending: true });
 
+/* A trilha da missão tem página própria: quem a recebeu precisa achá-la na tela inicial e em Minha Trilha. */
+let mission = false;
+function missionCard(host) {
+  host.replaceChildren(...(mission ? [el('section', { class: 'card mission-card' },
+    el('h2', { text: 'Sua trilha da missão' }), el('p', { text: '30 minutos por dia, em 3 blocos curtos.' }),
+    el('a', { class: 'bigbtn', href: '/missao/', text: 'Abrir minha trilha' }))] : []));
+}
+
 async function onEnter() {
+  mission = false;
   const tab = document.getElementById('tab-personal');
   const owner = A().uid();
   tab.hidden = true;
@@ -46,8 +55,11 @@ async function onEnter() {
     requested = pending;
     A().showView('personal');
   }
-  const check = await enrollments().limit(1);
-  if (owner === A().uid() && !check.error) tab.hidden = !premium() && !check.data?.length;
+  const check = await enrollments();
+  if (owner !== A().uid() || check.error) return;
+  tab.hidden = !premium() && !check.data?.length;
+  mission = !!check.data?.some(row => row.id === missionEnrollment && row.student_id === owner);
+  document.querySelectorAll('.mission-slot').forEach(missionCard);
 }
 
 function startTrack(refresh, label = 'Iniciar minha trilha') {
@@ -129,7 +141,8 @@ function inviteForm(onInvite) {
 
 function teacherList(host) {
   const list = el('div');
-  const block = el('section', { class: 'subs pt-invite' }, el('h2', { text: 'Trilhas personalizadas' }));
+  const block = el('section', { class: 'subs pt-invite' }, el('h2', { text: 'Trilhas personalizadas' }),
+    el('p', null, el('a', { href: '/missao/', text: 'Trilha da missão: ver o progresso' })));
   host.append(block);
   const load = async () => {
     try {
@@ -151,6 +164,7 @@ function teacherList(host) {
   return load();
 }
 
+const missionEnrollment = '4de98f8f-3f09-4be6-9510-f2fcff58aa6d';
 const suitPilotEnrollment = 'c6a99bd4-a7ab-46dd-864f-5c7ada7aaa32';
 const suitAreas = {
   'Trabalho': ['Começar uma função', 'Atender pessoas', 'Trabalhar em equipe', 'Participar de reuniões'],
@@ -259,8 +273,9 @@ async function suitInterview(host, row, refresh) {
 
 async function render(root) {
   root.replaceChildren(el('h1', { class: 'hello', text: 'Minha Trilha' }));
-  const view = el('div', { class: 'pt-view' });
-  root.append(view);
+  const view = el('div', { class: 'pt-view' }), slot = el('div', { class: 'mission-slot' });
+  missionCard(slot);
+  root.append(slot, view);
   if (!A().uid()) {
     view.append(el('p', { text: 'Entre com a conta vinculada a este link.' }), button('Entrar', A().openLogin, true));
     return;
@@ -746,7 +761,7 @@ function student(host, row, records, material) {
   const lessons = material ? { ...catalog, ...material } : catalog;
   const first = sessionsFor(row);
   let current = first.find(id => !records.get(id)?.completed) || first[0];
-  const pilot = Boolean(material) && row.id === '4de98f8f-3f09-4be6-9510-f2fcff58aa6d';
+  const pilot = Boolean(material) && row.id === missionEnrollment;
   const key = 'ea-suit-resume:' + A().uid() + ':' + row.id;
   let resume = {};
   if (pilot) {
@@ -815,7 +830,7 @@ function student(host, row, records, material) {
     const stage = order.indexOf(step);
     const exercise = el('div', { class: 'pt-exercise' }, el('h3', { tabindex: '-1',
       text: pilot ? 'Etapa ' + (stage + 1) + ' de 4 · ' + name(step) : name(step) }));
-    body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), pilot ? null : controls, exercise,
+    body.replaceChildren(el('h2', { text: data.title }), el('p', { text: data.goal }), pilot ? '' : controls, exercise,
       el('div', { class: 'actions' },
         stage > 0 ? button('Etapa anterior', () => select(id, order[stage - 1])) : null,
         stage < order.length - 1 ? button('Próxima etapa: ' + name(order[stage + 1]), () => select(id, order[stage + 1]), true) : null));
@@ -853,7 +868,7 @@ function student(host, row, records, material) {
         catch (error) { notice.textContent = 'A escrita não foi salva. Tente novamente.'; }
         finally { busy = false; input.disabled = false; saveButton.disabled = false; }
       }, true);
-      exercise.append(el('p', { text: data.write }), el('label', { for: 'pt-writing', text: 'Sua resposta' }), input, saveButton, pilot ? draftStatus : null);
+      exercise.append(el('p', { text: data.write }), el('label', { for: 'pt-writing', text: 'Sua resposta' }), input, saveButton, pilot ? draftStatus : '');
       submissionPanel(exercise, 'trilha-escrita-' + row.id + '-' + id, 'Enviar escrita para correção',
         () => !busy && input.value.trim() ? { draft: input.value.trim() } : null,
         locked => { busy = locked; input.disabled = locked; saveButton.disabled = locked; });
@@ -933,5 +948,5 @@ function student(host, row, records, material) {
       notice.textContent = 'Treino sugerido: ' + lessons[goal].title + '.';
     }, true)));
 }
-window.PERSONAL_TRACK = { onEnter, render, teacherList };
+window.PERSONAL_TRACK = { onEnter, render, teacherList, missionCard };
 })();

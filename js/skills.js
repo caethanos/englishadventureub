@@ -285,7 +285,7 @@
   function exam(area, it) {
     const total = it.secs.reduce((n, s) => n + s.items.length, 0), best = prog(it.id);
     area.append(el('p', { text: it.secs.length + ' seções, ' + total + ' questões, ' + it.minutes + ' minutos. A nota final precisa de ' + pct(PASS.exam) + ' para concluir.', en: it.secs.length + ' sections, ' + total + ' questions, ' + it.minutes + ' minutes. You need ' + pct(PASS.exam) + ' overall to finish.' }),
-      best.att ? el('p', { class: 'mini', text: 'Sua melhor nota: ' + pct(best.best) + ' em ' + best.att + ' tentativa(s).' }) : null, accBar());
+      best.att ? el('p', { class: 'mini', text: 'Sua melhor nota: ' + pct(best.best) + ' em ' + best.att + ' tentativa(s).' }) : '', accBar());
     const stage = el('div', { class: 'ex' }); area.append(stage);
     area.querySelector('.seg').after(el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', text: 'Começar o simulado', onclick: begin })));
     function begin() {

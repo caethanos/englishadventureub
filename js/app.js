@@ -482,7 +482,12 @@
       el('button', { class: 'primary small', type: 'button', onclick: () => showView('place') }, 'Take the challenge', el('small', { class: 'pt', text: 'Aceitar o desafio' })),
       el('p', { class: 'mini', text: 'Ou libere toda a plataforma agora com o acesso premium.', en: 'Or unlock the whole platform with premium access.' }),
       st === 'requested' ? el('p', { class: 'note', role: 'status', text: 'Pedido enviado. Seu instrutor vai entrar em contato para liberar.', en: 'Request sent. Your instructor will contact you to unlock it.' })
-        : el('button', { class: 'ghost small', type: 'button', onclick: async e => { e.target.disabled = true; const { error } = await sb.rpc('request_premium'); if (!error) { ACCT.premium = 'requested'; } renderSide(); if (error) say('Não foi possível enviar o pedido agora.'); } }, '⭐ Activate premium access', el('small', { class: 'pt', text: 'Ativar acesso premium' })));
+        : el('button', { class: 'ghost small', type: 'button', onclick: async e => { e.target.disabled = true; const { error } = await sb.rpc('request_premium'); if (!error) { ACCT.premium = 'requested'; } renderSide();
+          const open = [...document.querySelectorAll('#track-drawer details.locked')].find(d => d.dataset.level === level);
+          if (!open) return;
+          open.open = true;
+          if (error) open.querySelector('.lockcta').append(el('p', { class: 'note warn', role: 'status', text: 'Não foi possível enviar o pedido agora. Tente de novo.' }));
+          else open.querySelector('.note')?.scrollIntoView({ block: 'nearest' }); } }, '⭐ Activate premium access', el('small', { class: 'pt', text: 'Ativar acesso premium' })));
   }
   function renderSide() {
     const g = $('general'); g.textContent = '';
@@ -504,7 +509,7 @@
     LV.slice(e0).concat(LV.slice(0, e0)).forEach(level => {
       const acc = levelAccess(level);
       if (acc === 'hidden') { hiddenAny = true; return; }
-      const ls = levelStat(level), det = el('details', { class: 'lvl-dd' + (acc === 'locked' ? ' locked' : '') });
+      const ls = levelStat(level), det = el('details', { class: 'lvl-dd' + (acc === 'locked' ? ' locked' : ''), 'data-level': level });
       if (level === openKey && acc === 'open') det.open = true;
       det.append(el('summary', null, el('span', { class: 'lvl-name', text: LEVEL_NAMES[level] || level }), acc === 'locked' ? el('span', { class: 'chip2 prem', text: 'Premium' }) : el('span', { class: 'mini', text: ls.done + '/' + ls.total })));
       if (acc === 'locked') { det.append(lockedCta(level)); L.append(det); return; }
@@ -645,20 +650,30 @@
       root.classList.add('nfx'); window.NFX.home(root);
       root.prepend(el('button', { class: 'ghost small td-lib-back', type: 'button', text: '← Voltar ao tutorial',
         onclick: () => renderHome() }));
+    } else if (screen === 'review') {
+      root.classList.remove('nfx');
+      const page = el('div');
+      root.replaceChildren(el('button', { class: 'ghost small td-lib-back', type: 'button', text: '← Voltar ao início',
+        onclick: () => renderHome() }), page);
+      window.REVIEW.render(page);
     } else {
       root.classList.remove('nfx');
       const shortcuts = [
         ['Biblioteca','Encontre exercícios de escuta, leitura, escrita e fala por habilidade e nível.', () => renderHome('library')],
+        ['Revisão','Reveja as palavras que você errou, no dia certo.', () => renderHome('review')],
         ['Progresso','Veja o que concluiu e acompanhe sua evolução.', () => showView('prog')],
         ['Gravações','Ouça novamente os áudios que você salvou.', () => showView('recs')],
       ];
-      root.replaceChildren(el('section', { class: 'card tutorial-home' },
+      const mission = el('div', { class: 'mission-slot' });
+      window.PERSONAL_TRACK.missionCard(mission);
+      root.replaceChildren(mission, el('section', { class: 'card tutorial-home' },
         el('h1', { text: 'Como usar a English Adventure' }),
         el('div', { class: 'tutorial-links' }, shortcuts.map(([title, description, open], index) =>
           el('div', { class: 'tutorial-item' }, el('h2', { text: title }), el('p', { text: description }),
             el('button', { class: index === 0 ? 'primary' : 'ghost',
               type: 'button', text: 'Abrir ' + title, onclick: open })))),
         el('p', { class: 'mini', text: 'Use Trilhas para abrir ou recolher o menu lateral. A trilha personalizada publicada pelo instrutor fica na aba Minha Trilha.' })));
+      window.REVIEW.count(root.querySelectorAll('.tutorial-item p')[1]);
     }
     window.scrollTo(0, 0);
   }
