@@ -1,9 +1,9 @@
 {
-  "commit": "03cc4b238ee419bddbd5d82cc37ba94a6f987b97",
+  "commit": "9413944c1b60d045e1e6fcf8d4e7da8e4716e177",
   "branch": "main",
-  "generated_at_utc": "2026-12-30T08:45:45+00:00",
+  "generated_at_utc": "2026-12-30T08:52:24+00:00",
   "totals": {
-    "passed": 30,
+    "passed": 37,
     "failed": 0,
     "skipped": 7
   },
@@ -12,19 +12,19 @@
     {
       "name": "test_a11y::test_axe_main_views[home]",
       "status": "passed",
-      "seconds": 1.88,
+      "seconds": 2.77,
       "message": ""
     },
     {
       "name": "test_a11y::test_axe_main_views[study]",
       "status": "passed",
-      "seconds": 1.13,
+      "seconds": 1.06,
       "message": ""
     },
     {
       "name": "test_a11y::test_axe_main_views[prog]",
       "status": "passed",
-      "seconds": 1.09,
+      "seconds": 1.04,
       "message": ""
     },
     {
@@ -36,115 +36,151 @@
     {
       "name": "test_authenticated::test_level_challenge_speaking_part_works",
       "status": "passed",
-      "seconds": 10.42,
+      "seconds": 9.68,
       "message": ""
     },
     {
       "name": "test_explorer::test_static_content_audit",
       "status": "passed",
-      "seconds": 0.01,
+      "seconds": 0.0,
       "message": ""
     },
     {
       "name": "test_explorer::test_guest_sweep",
       "status": "passed",
-      "seconds": 34.45,
+      "seconds": 34.47,
       "message": ""
     },
     {
       "name": "test_explorer::test_premium_sweep",
       "status": "passed",
-      "seconds": 47.76,
+      "seconds": 47.74,
       "message": ""
     },
     {
-      "name": "test_site::test_load_and_guest_entry_without_critical_errors",
+      "name": "test_missao::test_public_mission_matches_theme_and_returns_after_login",
       "status": "passed",
-      "seconds": 0.34,
+      "seconds": 0.2,
       "message": ""
     },
     {
-      "name": "test_site::test_login_gate_shows_one_simple_screen",
+      "name": "test_missao::test_mission_resume_and_collapsed_map[320]",
       "status": "passed",
-      "seconds": 0.26,
+      "seconds": 0.28,
       "message": ""
     },
     {
-      "name": "test_site::test_google_button_opens_google_login",
+      "name": "test_missao::test_mission_resume_and_collapsed_map[390]",
+      "status": "passed",
+      "seconds": 0.32,
+      "message": ""
+    },
+    {
+      "name": "test_missao::test_mission_resume_and_collapsed_map[1280]",
       "status": "passed",
       "seconds": 0.3,
       "message": ""
     },
     {
-      "name": "test_site::test_expired_link_explains_what_to_do",
+      "name": "test_missao::test_mission_conflict_preserves_other_device_and_ack_recovers",
       "status": "passed",
-      "seconds": 0.25,
+      "seconds": 1.06,
       "message": ""
     },
     {
-      "name": "test_site::test_recovery_sends_link[aluno@example.com-None]",
+      "name": "test_missao::test_instructor_preview_does_not_read_or_write_student_cache",
       "status": "passed",
-      "seconds": 0.44,
+      "seconds": 0.3,
       "message": ""
     },
     {
-      "name": "test_site::test_recovery_sends_link[voce@gmail.com-https://mail.google.com/]",
-      "status": "passed",
-      "seconds": 0.38,
-      "message": ""
-    },
-    {
-      "name": "test_site::test_recovery_sends_link[voce@outlook.com-https://outlook.live.com/mail/]",
-      "status": "passed",
-      "seconds": 0.4,
-      "message": ""
-    },
-    {
-      "name": "test_site::test_recovery_sends_link[voce@icloud.com-https://www.icloud.com/mail/]",
-      "status": "passed",
-      "seconds": 0.38,
-      "message": ""
-    },
-    {
-      "name": "test_site::test_signup_accepts_password_before_confirming_email",
-      "status": "passed",
-      "seconds": 0.39,
-      "message": ""
-    },
-    {
-      "name": "test_site::test_password_login_posts_credentials_without_requesting_a_link",
+      "name": "test_site::test_load_and_guest_entry_without_critical_errors",
       "status": "passed",
       "seconds": 0.31,
       "message": ""
     },
     {
-      "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
+      "name": "test_site::test_login_gate_shows_one_simple_screen",
+      "status": "passed",
+      "seconds": 0.23,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_google_button_opens_google_login",
+      "status": "passed",
+      "seconds": 0.26,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_expired_link_explains_what_to_do",
+      "status": "passed",
+      "seconds": 0.22,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recovery_sends_link[aluno@example.com-None]",
       "status": "passed",
       "seconds": 0.39,
       "message": ""
     },
     {
-      "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
+      "name": "test_site::test_recovery_sends_link[voce@gmail.com-https://mail.google.com/]",
+      "status": "passed",
+      "seconds": 0.37,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_recovery_sends_link[voce@outlook.com-https://outlook.live.com/mail/]",
       "status": "passed",
       "seconds": 0.38,
       "message": ""
     },
     {
+      "name": "test_site::test_recovery_sends_link[voce@icloud.com-https://www.icloud.com/mail/]",
+      "status": "passed",
+      "seconds": 0.39,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_signup_accepts_password_before_confirming_email",
+      "status": "passed",
+      "seconds": 0.34,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_password_login_posts_credentials_without_requesting_a_link",
+      "status": "passed",
+      "seconds": 0.3,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[390-800]",
+      "status": "passed",
+      "seconds": 0.36,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_responsive_no_horizontal_overflow[768-900]",
+      "status": "passed",
+      "seconds": 0.37,
+      "message": ""
+    },
+    {
       "name": "test_site::test_responsive_no_horizontal_overflow[1280-800]",
       "status": "passed",
-      "seconds": 0.4,
+      "seconds": 0.37,
       "message": ""
     },
     {
       "name": "test_site::test_recovers_after_network_loss",
       "status": "passed",
-      "seconds": 0.53,
+      "seconds": 0.5,
       "message": ""
     },
     {
       "name": "test_site::test_content_failure_does_not_blank_the_app",
       "status": "passed",
-      "seconds": 1.71,
+      "seconds": 1.69,
       "message": ""
     },
     {
@@ -162,7 +198,7 @@
     {
       "name": "test_site::test_recorder_scores_speech_with_fake_microphone",
       "status": "passed",
-      "seconds": 1.69,
+      "seconds": 1.64,
       "message": ""
     },
     {
@@ -216,24 +252,30 @@
     {
       "name": "test_site::test_tutorial_opens_library_without_today_and_drawer_closes",
       "status": "passed",
-      "seconds": 0.74,
+      "seconds": 0.67,
+      "message": ""
+    },
+    {
+      "name": "test_site::test_login_visibility_and_email_follow_the_current_view",
+      "status": "passed",
+      "seconds": 0.36,
       "message": ""
     },
     {
       "name": "test_site::test_exam_does_not_show_null",
       "status": "passed",
-      "seconds": 0.37,
+      "seconds": 0.35,
       "message": ""
     },
     {
       "name": "test_site::test_review_opens_and_returns_home",
       "status": "passed",
-      "seconds": 0.79,
+      "seconds": 0.72,
       "message": ""
     }
   ],
   "findings_summary": {
-    "erro": 4,
+    "erro": 2,
     "confuso": 1,
     "melhoria": 1,
     "info": 5
