@@ -1,0 +1,48 @@
+"""A identidade visual lê os resultados existentes, sem introduzir novas regras."""
+import pytest
+from conftest import make_page, enter_guest
+
+
+@pytest.mark.parametrize('width,theme', [(320, 'light'), (1280, 'dark')])
+def test_sentence_constellation_follows_real_result(browser, base_url, width, theme):
+    ctx, page = make_page(browser, base_url, width, 850, reduced_motion='reduce')
+    page.add_init_script(f"localStorage.setItem('eaub-theme','{theme}')")
+    enter_guest(page, base_url)
+    target = page.evaluate("""() => {
+      const track=EAUB.content().tracks.find(t=>t.level==='A1' && t.sentences.length>1);
+      EAUB.openSentenceTrack(track.id); return {en:track.sentences[0].en,total:track.sentences.length};
+    }""")
+    constellation = page.locator('#v-study .activity-galaxy')
+    assert constellation.is_visible()
+    assert constellation.locator('.galaxy-count').inner_text() == f"0 de {target['total']} frases concluídas"
+    assert constellation.locator('.is-current').count() == 1
+    page.locator('#inp').fill('zzzz test')
+    page.locator('#check').click()
+    assert page.locator('#result.fail').is_visible()
+    assert constellation.locator('.galaxy-star.done').count() == 0
+    page.locator('#inp').fill(target['en'])
+    page.locator('#check').click()
+    assert page.locator('#result.pass').is_visible()
+    assert constellation.locator('.galaxy-count').inner_text() == f"1 de {target['total']} frases concluídas"
+    assert page.locator('#v-study .step.done').count() == 1
+    assert page.evaluate('document.documentElement.scrollWidth - innerWidth') <= 1
+    assert page.watch.errors == [], page.watch.errors
+    ctx.close()
+
+
+def test_skill_constellation_preserves_completion_after_failed_attempt(mobile, base_url):
+    enter_guest(mobile, base_url)
+    target = mobile.evaluate("""() => {
+      const track=EAUB.data().tracks.find(t=>t.kind==='listen' && t.items.some(EAUB.itemOpen));
+      const item=track.items.find(EAUB.itemOpen);SKUI.open(track.id,item.id);
+      return {id:item.id,track:track.id,total:track.items.filter(EAUB.itemOpen).length};
+    }""")
+    c = mobile.locator('#sk-root .activity-galaxy')
+    assert c.is_visible()
+    assert c.locator('.galaxy-count').inner_text() == f"0 de {target['total']} atividades concluídas"
+    mobile.evaluate("async t => EAUB.skillSave(t.id,t.track,1,true,{})", target)
+    assert c.locator('.galaxy-count').inner_text() == f"1 de {target['total']} atividades concluídas"
+    mobile.evaluate("async t => EAUB.skillSave(t.id,t.track,0,false,{})", target)
+    assert c.locator('.galaxy-count').inner_text() == f"1 de {target['total']} atividades concluídas"
+    assert mobile.locator('#sk-root .activity-galaxy').count() == 1
+    assert mobile.watch.errors == [], mobile.watch.errors

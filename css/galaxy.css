@@ -1,0 +1,90 @@
+/* Universo vivo — camada limitada às atividades, não à navegação ou aos instrumentos de estudo. */
+:root {
+  --galaxy-bg:#0b1428;
+  --galaxy-nebula:#172b48;
+  --galaxy-text:#e5f0ff;
+  --galaxy-muted:#b1c3db;
+  --galaxy-outline:#344e70;
+  --galaxy-dim:#60728d;
+  --galaxy-connection:#445b7a;
+  --galaxy-active:#a7e7ff;
+  --galaxy-lit:#76e0bc;
+}
+:root[data-theme=light] {
+  --galaxy-bg:#f0f5fb;
+  --galaxy-nebula:#e6eefb;
+  --galaxy-text:#142b47;
+  --galaxy-muted:#435a75;
+  --galaxy-outline:#c1d0e2;
+  --galaxy-dim:#637e9e;
+  --galaxy-connection:#9eafc5;
+  --galaxy-active:#075e82;
+  --galaxy-lit:#12794a;
+}
+.activity-galaxy {
+  display:grid;
+  grid-template-columns:minmax(9rem, 1fr) minmax(0, 1.7fr);
+  align-items:center;
+  gap:8px 14px;
+  margin:14px 0;
+  min-width:0;
+  min-height:76px;
+  padding:9px 14px;
+  border:1px solid var(--galaxy-outline);
+  border-radius:14px;
+  background:radial-gradient(ellipse at 76% 55%,var(--galaxy-nebula),transparent 70%),var(--galaxy-bg);
+  color:var(--galaxy-text);
+}
+.galaxy-summary {min-width:0;display:grid;gap:2px;line-height:1.35}
+.galaxy-label {font-size:.82rem;font-weight:700;color:var(--galaxy-text);overflow-wrap:anywhere}
+.galaxy-count {font-size:.78rem;color:var(--galaxy-muted);font-variant-numeric:tabular-nums}
+.galaxy-map {display:block;width:100%;max-height:72px;min-width:0;overflow:visible}
+.galaxy-dust {fill:var(--galaxy-dim);opacity:.45}
+.galaxy-link {fill:none;stroke:var(--galaxy-connection);stroke-width:1;stroke-dasharray:2 4}
+.galaxy-link.is-lit {stroke:var(--galaxy-lit);stroke-width:1.8;stroke-dasharray:none}
+.galaxy-point {fill:var(--galaxy-bg);stroke:var(--galaxy-dim);stroke-width:1.25}
+.galaxy-star.done .galaxy-point {fill:var(--galaxy-lit);stroke:var(--galaxy-lit)}
+.galaxy-star.partial .galaxy-point {fill:var(--galaxy-outline);stroke:var(--galaxy-lit);stroke-width:1.5}
+.galaxy-ring {fill:none;stroke:var(--galaxy-active);stroke-width:1.35}
+.galaxy-star.is-current.pending .galaxy-point {stroke:var(--galaxy-active);stroke-width:1.6}
+.galaxy-star.done {filter:drop-shadow(0 0 2px var(--galaxy-lit))}
+.galaxy-reveal .galaxy-map {animation:galaxy-connect .75s ease-out both}
+@keyframes galaxy-connect {from{opacity:.55}to{opacity:1}}
+/* A área de resposta é calma; somente contorno, mapa e retorno mudam de atmosfera. */
+#v-study > .card,#sk-root,#v-place > .card,#s,#v-personal .pt-exercise,.review {
+  border-color:var(--galaxy-outline);
+}
+#v-study .steps .step.cur,#sk-root .steps .step.cur {
+  border-color:var(--galaxy-active);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--galaxy-active) 22%,transparent);
+}
+#v-study .steps .step.done,#sk-root .steps .step.done {
+  background:var(--galaxy-lit);border-color:var(--galaxy-lit);color:#092b21;
+}
+:root[data-theme=light] #v-study .steps .step.done,:root[data-theme=light] #sk-root .steps .step.done {color:#fff}
+#v-study .steps .step.done.cur,#sk-root .steps .step.done.cur {outline:2px solid var(--galaxy-active);outline-offset:2px}
+#v-study .steps .step:focus-visible,#sk-root .steps .step:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+#v-study .stage .play {
+  border:2px solid var(--accent);
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--galaxy-active) 22%,transparent),0 0 0 9px color-mix(in srgb,var(--galaxy-active) 8%,transparent);
+  margin:4px;
+}
+#v-study .result.pass,.sk-area .praise {
+  background:var(--galaxy-bg);color:var(--galaxy-text);
+  border:1px solid var(--galaxy-outline);border-left:4px solid var(--galaxy-lit);
+}
+#s .tabs button.ok {border-color:var(--galaxy-lit)}
+@media(max-width:520px) {
+  .activity-galaxy {grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 12px;min-height:0}
+  .galaxy-summary {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+  .galaxy-map {max-height:45px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .galaxy-reveal .galaxy-map {animation:none}
+}
+@media(forced-colors:active) {
+  .galaxy-point,.galaxy-link,.galaxy-ring {stroke:CanvasText}
+  .galaxy-star.done .galaxy-point {fill:CanvasText;stroke:CanvasText}
+  .galaxy-star.partial .galaxy-point {fill:GrayText;stroke:CanvasText}
+  .galaxy-ring {stroke:Highlight}
+}

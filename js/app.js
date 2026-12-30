@@ -234,6 +234,10 @@
         text: String(x.i + 1), onclick: () => { userActed = true; loadSentence(x.id, true); persistPrefs(); }
       }));
     });
+    window.EAGalaxy?.after(s, item.track.sentences.map(x => isDone(x.id)), {
+      current: item.track.sentences.findIndex(x => x.id === item.id),
+      sequence: item.track.id, label: 'Constelação da trilha', unit: 'frases concluídas'
+    });
   }
   function applyHide() {
     const hide = hideNow();
@@ -1020,6 +1024,7 @@
   async function skillSave(itemId, trackId, score, pass, data) {
     const old = P.skill[itemId] || { att: 0, best: 0, done: false };
     P.skill[itemId] = { done: old.done || pass, best: Math.max(old.best, score), last: score, att: old.att + 1 };
+    try { window.SKUI?.refreshGalaxy?.(itemId); } catch (e) { /* somente apresentação */ }
     if (mode === 'user') {
       const { error } = await sb.rpc('save_skill_result', { p_item: itemId, p_track: trackId, p_score: Math.round(score * 1000) / 1000, p_pass: !!pass, p_data: data || {} });
       if (error) setSync('err', 'Não consegui salvar a atividade no banco'); else setSync('db', 'Conectado: ' + displayName());

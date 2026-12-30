@@ -82,9 +82,24 @@
     else root.append(el('div', { class: 'mini', text: prog(it.id).done ? 'Baralho concluído' : 'Baralho em andamento', en: prog(it.id).done ? 'Deck complete' : 'Deck in progress' }));
     if (t.items.length <= 40) steps.querySelectorAll('.step').forEach((b, i) => { if (!A().itemOpen(t.items[i])) b.disabled = true; });
     root.append(steps);
+    refreshGalaxy(it.id);
     const area = el('div', { class: 'sk-area' }); root.append(area);
     const h = it.title || it.sit; if (h) area.append(el('h2', { class: 'sk-h', text: h }));
     Object.assign({ vocab, listen, write, speak, cert, neuro, gringo, exam, hang }, window.JRN ? window.JRN.kinds : {})[t.kind](area, it, t);
+  }
+  function refreshGalaxy(itemId) {
+    if (!window.EAGalaxy || !cur || cur.item.id !== itemId) return;
+    const t = cur.track, it = cur.item;
+    const anchor = EMB ? EMB.area.querySelector('.galaxy-anchor') : $('sk-root').querySelector('.sk-shortcuts');
+    if (!anchor) return;
+    if (!EMB) anchor.querySelectorAll('.step').forEach((b, i) => {
+      const x = t.items[i]; if (!x) return;
+      b.classList.toggle('done', prog(x.id).done);
+    });
+    const available = t.items.filter(A().itemOpen);
+    window.EAGalaxy?.after(anchor, available.map(x => prog(x.id).done), {
+      current: available.indexOf(it), sequence: t.id, label: 'Constelação da habilidade', unit: 'atividades concluídas'
+    });
   }
   const goNext = () => { if (EMB) { EMB.next(); return; } const t = cur.track, i = t.items.indexOf(cur.item); const ok = t.items.filter(A().itemOpen), nx = t.items.slice(i + 1).find(x => A().itemOpen(x) && !prog(x.id).done) || ok.find(x => !prog(x.id).done) || ok[(ok.indexOf(cur.item) + 1) % ok.length]; open(t.id, nx.id); };
   const nextBtn = () => EMB ? el('span', { hidden: '' }) : el('button', { class: 'primary', type: 'button', text: 'Próxima atividade', onclick: goNext });
@@ -374,7 +389,9 @@
   const KINDS = () => Object.assign({ vocab, listen, write, speak, cert, neuro, gringo, exam, hang }, window.JRN ? window.JRN.kinds : {});
   function embedRender() {
     stop(); const E = EMB, a = E.area; a.textContent = ''; a.classList.add('sk-area');
-    const it = cur.item, h = it.title || it.sit; if (h) a.append(el('h2', { class: 'sk-h', text: h }));
+    const it = cur.item, h = it.title || it.sit;
+    a.append(h ? el('h2', { class: 'sk-h galaxy-anchor', text: h }) : el('span', { class: 'galaxy-anchor', hidden: true }));
+    refreshGalaxy(it.id);
     KINDS()[cur.track.kind](a, it, cur.track);
   }
   function embed(area, trackId, itemId, onDone, next) {
@@ -384,5 +401,5 @@
   }
   function unembed() { if (EMB) { EMB = null; stop(); } }
   window.SKH = { say, accBar, quiz, finish, nextBtn, render, goNext, embedded: () => !!EMB, ptLine: (t, l) => A().ptLine(t, l), el };
-  window.SKUI = { side, open, aiTrack, stop, title, home, ICON, KIND: KIND_LABEL, embed, unembed, stage: rhythmStage, evolution };
+  window.SKUI = { side, open, aiTrack, stop, title, home, ICON, KIND: KIND_LABEL, embed, unembed, refreshGalaxy, stage: rhythmStage, evolution };
 })();

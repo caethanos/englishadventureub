@@ -143,6 +143,11 @@ function word([en,pt,steps,own],id,msg){
  const hide=B('Agora sem olhar',()=>{row.hidden=!row.hidden;hide.textContent=row.hidden?'Mostrar de novo':'Agora sem olhar'});
  return E('div',{class:'word'},E('h4',{lang:W[cur/5|0].t==='Minha missão'?'pt':'en',text:en}),E('p',{class:'m',text:pt}),row,hide,E('p'),area(id,'Crie a sua: '+own,2));
 }
+function missionGalaxy() {
+ window.EAGalaxy?.after($('s').querySelector('h2'), Array.from({length:20},(_,i)=>st.done.includes(i)), {
+  current:cur,sequence:'missao',label:'Constelação da missão',unit:'dias concluídos'
+ });
+}
 function draw(){
  const wi=cur/5|0,d=cur%5,w=W[wi],msg=E('p',{role:'status'}),day=w.days[d],out=[],ok=st.done.includes(cur);
  const listen=l=>E('div',{class:'r'},B('Ouvir o texto',()=>say(l,.9,msg)),B('Ouvir devagar',()=>say(l,.65,msg)));
@@ -155,7 +160,7 @@ function draw(){
   wi===3?E('p',{text:'Grave de novo 30 segundos falando de você. Ouça ao lado do primeiro áudio e perceba o que mudou.'}):null,
   E('h3',{text:'Depois da conversa'}),area('note'+wi,'O que saiu bem? O que você quer treinar mais?',3),msg,
   E('div',{class:'r'},B(ok?'Desmarcar este dia':'Conversa feita',()=>{if(ok)st.done=st.done.filter(x=>x!==cur);else st.done.push(cur);save();go(ok||cur===19?cur:next())},'p')));
-  $('s').replaceChildren(...flat(out));map();return;
+  $('s').replaceChildren(...flat(out));missionGalaxy();map();return;
  }
  const names=d===3?[['Lembrar',8],['Contar',10],['Sua versão',12]]:[['Ouvir',10],['Praticar',12],['Falar',8]],did=st.blocks[cur]||[];
  out.push(E('div',{class:'tabs'},names.map(([n,m],k)=>E('button',{type:'button',class:did.includes(k)||ok?'ok':'','aria-current':k===blk?'step':false,'aria-label':n+' · '+m+' min'+(did.includes(k)||ok?', concluído':''),onclick:()=>{calar();blk=k;draw();$('s').querySelector('h2').focus({preventScroll:true})}},E('span',{text:(did.includes(k)||ok?'✓ ':k+1+'. ')+n}),E('small',{text:m+' min'})))));
@@ -182,8 +187,9 @@ function draw(){
   if(b.length===3){st.done.push(cur);save();go(next());return}
   save();go(cur);
  },'p'),!ok&&did.includes(1)?B('Dia difícil: encerrar por aqui',()=>{st.done.push(cur);st.short.push(cur);save();go(next())}):null,ok||did.length>1?null:E('p',{class:'m',text:'Faça uma pausa antes do próximo bloco, se quiser.'})));
- $('s').replaceChildren(...flat(out));map();
+ $('s').replaceChildren(...flat(out));missionGalaxy();map();
 }
 $('guide').replaceChildren(...W.flatMap((w,i)=>[E('h4',{text:'Semana '+(i+1)+': '+w.t+' · '+w.sound}),E('p',{lang:'en',text:w.text.join(' ')}),E('ul',{},w.ask.map(q=>E('li',{lang:'en',text:q})))]));
 draw();
 };
+

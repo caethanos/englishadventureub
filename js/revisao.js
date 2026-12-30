@@ -25,6 +25,13 @@
     }
     const list = cards.slice(0, LIMIT), total = list.length, again = [];
     let i = 0, right = 0;
+    const remembered = new Set();
+    function galaxy() {
+      window.EAGalaxy?.after(box.firstElementChild, list.slice(0, total).map(c => remembered.has(c.id)), {
+        current: i < list.length ? list.slice(0, total).findIndex(c => c.id === list[i].id) : -1,
+        label: 'Constelação da revisão', unit: 'palavras lembradas'
+      });
+    }
 
     function next() {
       i++;
@@ -37,6 +44,7 @@
         el('p', { class: 'review-pt', text: c.back }),
         el('p', { text: 'Como se diz em inglês? Tente falar em voz alta antes de ver.' }),
         el('div', { class: 'actions' }, head));
+      galaxy();
       head.focus({ preventScroll: true });
     }
     function answer(c, extra) {
@@ -48,7 +56,7 @@
         try {
           const { error } = await A().rpc('recall_review', { p_id: c.id, p_ok: ok });
           if (error) throw error;
-          if (ok) right++; else again.push(c);
+          if (ok) { right++; remembered.add(c.id); } else again.push(c);
           next();
         } catch {
           msg.textContent = 'Não consegui salvar. Confira a internet e toque de novo.';
@@ -62,6 +70,7 @@
         c.example ? el('p', { lang: 'en', text: c.example }) : null,
         el('div', { class: 'actions' }, btn('Ouvir a palavra', hear), c.example ? btn('Ouvir a frase', () => A().speak(c.example, 0.8)) : null),
         el('p', { text: 'Repita em voz alta. Você tinha lembrado?' }), actions, msg);
+      galaxy();
       first.focus({ preventScroll: true });
       hear();
     }
@@ -71,6 +80,7 @@
         el('p', { text: 'Você lembrou ' + right + ' de ' + total + (total === 1 ? ' palavra.' : ' palavras.') }),
         el('p', { class: 'mini', text: 'As que você lembrou voltam daqui a alguns dias. As outras voltam amanhã.' }),
         left > 0 ? el('div', { class: 'actions' }, btn(left === 1 ? 'Rever mais 1' : 'Rever mais ' + Math.min(left, LIMIT), () => render(root), true)) : null);
+      galaxy();
     }
     ask();
   }
