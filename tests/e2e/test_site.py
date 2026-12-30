@@ -9,50 +9,53 @@ def test_load_and_guest_entry_without_critical_errors(mobile, base_url):
     assert mobile.watch.errors == [], mobile.watch.errors
 
 
-def test_login_gate_accepts_other_email(mobile, base_url):
+def test_login_gate_shows_one_simple_screen(mobile, base_url):
+    mobile.goto(base_url + '/')
+    mobile.locator('#btn-google').wait_for(state='visible')
+    assert mobile.locator('#password-login-form').is_visible()
+    assert mobile.locator('#gate-signup').is_hidden()
+    assert mobile.locator('#gate-recovery').is_hidden()
+    for removed in ('#btn-ms', '#btn-guest'):
+        assert mobile.locator(removed).count() == 0
+
+
+def test_google_button_opens_google_login(mobile, base_url):
+    mobile.route('**/auth/v1/authorize*', lambda route: route.fulfill(body='ok'))
+    mobile.goto(base_url + '/')
+    with mobile.expect_request('**/auth/v1/authorize*') as request:
+        mobile.click('#btn-google')
+    assert 'provider=google' in request.value.url
+
+
+def test_expired_link_explains_what_to_do(mobile, base_url):
+    mobile.goto(base_url + '/#error=access_denied&error_code=otp_expired&error_description=expired')
+    mobile.get_by_text('Este link venceu ou já foi usado', exact=False).wait_for()
+
+
+@pytest.mark.parametrize('email, inbox_url', [
+    ('aluno@example.com', None),
+    ('voce@gmail.com', 'https://mail.google.com/'),
+    ('voce@outlook.com', 'https://outlook.live.com/mail/'),
+    ('voce@icloud.com', 'https://www.icloud.com/mail/'),
+])
+def test_recovery_sends_link(mobile, base_url, email, inbox_url):
     mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
     mobile.goto(base_url + '/')
-    mobile.locator('#password-recovery summary').click()
-    mobile.get_by_role('button', name='Google', exact=True).click()
-    mobile.locator('#gate-email-form').wait_for(state='visible')
-    for removed in ('#btn-google', '#btn-ms', '#btn-guest'):
-        assert mobile.locator(removed).count() == 0
+    mobile.get_by_role('button', name='Esqueci a senha').click()
     mobile.fill('#gate-email', 'nao-e-um-email')
     mobile.click('#btn-email')
     assert 'e-mail válido' in mobile.inner_text('#gate-note')
-    mobile.fill('#gate-email', 'aluno@example.com')
-    mobile.click('#btn-email')
-    mobile.locator('#gate-inbox').wait_for(state='visible')
-    assert 'Spam' in mobile.inner_text('#gate-inbox')
-    assert mobile.locator('#gate-mail-link').is_hidden()
-
-
-@pytest.mark.parametrize('provider, email, inbox_url', [
-    ('Google', 'voce@gmail.com', 'https://mail.google.com/'),
-    ('Outlook', 'voce@outlook.com', 'https://outlook.live.com/mail/'),
-    ('iCloud', 'voce@icloud.com', 'https://www.icloud.com/mail/'),
-])
-def test_login_gate_provider_buttons(mobile, base_url, provider, email, inbox_url):
-    mobile.route('**/auth/v1/otp*', lambda route: route.fulfill(json={}))
-    mobile.goto(base_url + '/')
-    mobile.locator('#password-recovery summary').click()
-    button = mobile.get_by_role('button', name=provider, exact=True)
-    button.wait_for(state='visible')
-    field = mobile.locator('#gate-email')
-    assert field.is_hidden()
-    assert mobile.locator('#btn-email').is_hidden()
-    button.click()
-    assert button.get_attribute('aria-pressed') == 'true'
-    assert field.get_attribute('placeholder') == email
-    assert field.evaluate('(input) => input === document.activeElement')
-    assert field.input_value() == ''
-    field.fill(email)
+    mobile.fill('#gate-email', email)
     with mobile.expect_request('**/auth/v1/otp*') as request:
         mobile.click('#btn-email')
     assert request.value.post_data_json['email'] == email
+    mobile.locator('#gate-inbox').wait_for(state='visible')
+    assert 'Spam' in mobile.inner_text('#gate-inbox')
     inbox_link = mobile.locator('#gate-mail-link')
-    inbox_link.wait_for(state='visible')
-    assert inbox_link.get_attribute('href') == inbox_url
+    if inbox_url:
+        assert inbox_link.get_attribute('href') == inbox_url
+    else:
+        assert inbox_link.is_hidden()
 
 
 def test_signup_accepts_password_before_confirming_email(mobile, base_url):
@@ -61,7 +64,7 @@ def test_signup_accepts_password_before_confirming_email(mobile, base_url):
         status=200, json={'id': 'signup-test', 'email': 'aluno@example.com'}
     ))
     mobile.goto(base_url + '/')
-    mobile.get_by_text('Criar conta com senha', exact=True).click()
+    mobile.get_by_role('button', name='Primeiro acesso').click()
     mobile.fill('#signup-email', 'aluno@example.com')
     mobile.fill('#signup-password', 'example-password')
     with mobile.expect_request(lambda req: '/auth/v1/signup' in req.url and req.method == 'POST') as request:
@@ -78,7 +81,6 @@ def test_password_login_posts_credentials_without_requesting_a_link(mobile, base
         status=400, json={'code': 'invalid_credentials', 'message': 'Invalid login credentials'}
     ))
     mobile.goto(base_url + '/')
-    mobile.get_by_text('Entrar com senha', exact=True).click()
     mobile.fill('#password-email', 'aluno@example.com')
     mobile.fill('#login-password', 'example-password')
     with mobile.expect_request(token) as request:
