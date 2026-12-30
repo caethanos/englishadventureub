@@ -63,7 +63,25 @@ const GOOD=/Samantha|Daniel|Karen|Moira|Tessa|Allison|Ava|Tom\b|Susan|Aaron|Nick
 const voices=()=>{const s=new Set;return(window.speechSynthesis?.getVoices()||[]).filter(x=>/^en[-_](KE|US|GB|AU|IE|ZA)/i.test(x.lang)&&GOOD.test(x.name)&&!s.has(x.name)&&s.add(x.name)).slice(0,4)};
 window.speechSynthesis?.getVoices();
 let turn=0;
-function say(lines,rate,out){if(!window.speechSynthesis){out.textContent='Este navegador não tem voz. Abra no Chrome ou no Safari.';return}speechSynthesis.cancel();const v=voices(),pick=v.length?v[turn++%v.length]:null;for(const l of lines){const u=new SpeechSynthesisUtterance(clean(l));u.lang=pick?.lang||'en-US';if(pick)u.voice=pick;u.rate=rate;u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))out.textContent='O áudio não tocou. Verifique o volume ou tente outro navegador.'};speechSynthesis.speak(u)}}
+/* Voz do instrutor: se houver áudio gravado para a frase, ele toca; senão, fala a voz do aparelho. */
+let voz={clips:{},pares:[]},tocando=null,vez=0;
+fetch('/audio/voz/manifest.json').then(r=>r.ok?r.json():null).then(m=>{if(m?.clips)voz={clips:m.clips,pares:m.pares||[]}}).catch(()=>{});
+const vkey=t=>{let h=0x811c9dc5;for(const c of t.toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+function calar(){vez++;if(tocando){tocando.pause();tocando=null}window.speechSynthesis?.cancel()}
+/* No treino do ouvido só valem gravações reais, e só quando todas as palavras têm uma: vozes misturadas entregariam a resposta. */
+const reais=ws=>ws.every(x=>voz.pares.includes(vkey(x)));
+function say(lines,rate,out,treino){
+ calar();const my=vez,fala=[...lines];
+ (function prox(){
+  if(my!==vez||!fala.length)return;
+  const l=fala[0],k=vkey(clean(l)),arq=(!treino||reais(treino))&&voz.clips[k];
+  if(!arq){let n=1;while(n<fala.length&&(treino||!voz.clips[vkey(clean(fala[n]))]))n++;aparelho(fala.splice(0,n),rate,out,prox);return}
+  fala.shift();const a=tocando=new Audio('/audio/voz/'+arq);a.playbackRate=Math.max(.6,rate);
+  let fim=false;const falhou=()=>{if(fim||my!==vez)return;fim=true;delete voz.clips[k];fala.unshift(l);prox()};
+  a.onended=()=>{if(fim||my!==vez)return;fim=true;setTimeout(prox,350)};a.onerror=falhou;a.play().catch(falhou);
+ })();
+}
+function aparelho(lines,rate,out,depois){if(!window.speechSynthesis){out.textContent='Este navegador não tem voz. Abra no Chrome ou no Safari.';return}const v=voices(),pick=v.length?v[turn++%v.length]:null;let falou=0;for(const l of lines){const u=new SpeechSynthesisUtterance(clean(l));u.lang=pick?.lang||'en-US';if(pick)u.voice=pick;u.rate=rate;u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))out.textContent='O áudio não tocou. Verifique o volume ou tente outro navegador.'};if(++falou===lines.length)u.onend=()=>depois?.();speechSynthesis.speak(u)}}
 const name=i=>i%5===3?'Revisão':i%5===4?'Conversa':W[i/5|0].days[i%5].n;
 function map(){
  $('map').replaceChildren(...W.map((w,a)=>E('div',{class:'wk'},E('span',{text:w.t}),[0,1,2,3,4].map(d=>{const i=a*5+d,ok=st.done.includes(i);return E('button',{type:'button',class:ok?'ok':'','aria-current':i===cur?'step':false,'aria-label':'Semana '+(a+1)+', dia '+(d+1)+', '+name(i)+(ok?', feito':''),text:(ok?'✓ ':'')+(d===4?'Fala':d+1),onclick:()=>{$('map-details').open=false;go(i)}})}))));
@@ -76,7 +94,7 @@ function map(){
  $('resume').onclick=()=>{$('map-details').open=false;go(target)};
 
 }
-function go(i){window.speechSynthesis?.cancel();cur=i;blk=firstOpen(i);draw();$('s').querySelector('h2').focus({preventScroll:true});$('s').scrollIntoView()}
+function go(i){calar();cur=i;blk=firstOpen(i);draw();$('s').querySelector('h2').focus({preventScroll:true});$('s').scrollIntoView()}
 /* Treino do ouvido: 10 palavras; menos pares quando a última rodada foi difícil. */
 function ear(w,wi){
  const box=E('div'),log=st.ear[wi]||(st.ear[wi]=[]);
@@ -88,13 +106,13 @@ function ear(w,wi){
   const sides=[0,0,0,0,0,1,1,1,1,1];for(let i=9;i>0;i--){const j=Math.random()*(i+1)|0;[sides[i],sides[j]]=[sides[j],sides[i]]}
   (function step(){
    const pr=pairs[n%pairs.length],right=pr[sides[n]],out=E('p',{role:'status'});let open=true;
-   const opts=pr.map(x=>B(x,()=>{if(!open){say([x],.8,out);return}open=false;const ok=x===right;if(ok)hit++;else miss[pr.join(' / ')]=(miss[pr.join(' / ')]||0)+1;
+   const opts=pr.map(x=>B(x,()=>{if(!open){say([x],.8,out,w.pairs.flat());return}open=false;const ok=x===right;if(ok)hit++;else miss[pr.join(' / ')]=(miss[pr.join(' / ')]||0)+1;
      opts[pr.indexOf(right)].classList.add('yes');if(!ok)opts[pr.indexOf(x)].classList.add('no');
      out.textContent=(ok?'Isso! Era ':'Era ')+right+'. Toque nas duas para comparar.';n++;
      box.append(B(n<10?'Próxima palavra':'Ver resultado',()=>n<10?step():end(),'p'));}));
    opts.forEach(o=>o.lang='en');
-   box.replaceChildren(E('p',{class:'m',text:'Palavra '+(n+1)+' de 10'}),E('div',{class:'r'},B('Ouvir de novo',()=>say([right],.8,out))),E('div',{class:'pair'},opts),out);
-   say([right],.8,out);
+   box.replaceChildren(E('p',{class:'m',text:'Palavra '+(n+1)+' de 10'}),E('div',{class:'r'},B('Ouvir de novo',()=>say([right],.8,out,w.pairs.flat()))),E('div',{class:'pair'},opts),out);
+   say([right],.8,out,w.pairs.flat());
   })();
   function end(){log.push(hit);const worst=Object.entries(miss).sort((a,b)=>b[1]-a[1])[0]?.[0];st.worst[wi]=worst||'';save();
    box.replaceChildren(...flat([E('p',{role:'status'},E('strong',{text:hit+' de 10. '}),hit>=8?'Seu ouvido já separa bem esses sons.':hit>=6?'Está chegando. A próxima rodada terá menos pares.':'Esse som ainda é novo para o seu ouvido. A próxima rodada terá um par só.'),worst?E('p',{text:'Par mais difícil: '+worst+'. Conte ao seu instrutor.'}):null,B('Nova rodada',run)]));}
@@ -140,7 +158,7 @@ function draw(){
   $('s').replaceChildren(...flat(out));map();return;
  }
  const names=d===3?[['Lembrar',8],['Contar',10],['Sua versão',12]]:[['Ouvir',10],['Praticar',12],['Falar',8]],did=st.blocks[cur]||[];
- out.push(E('div',{class:'tabs'},names.map(([n,m],k)=>E('button',{type:'button',class:did.includes(k)||ok?'ok':'','aria-current':k===blk?'step':false,'aria-label':n+' · '+m+' min'+(did.includes(k)||ok?', concluído':''),onclick:()=>{window.speechSynthesis?.cancel();blk=k;draw();$('s').querySelector('h2').focus({preventScroll:true})}},E('span',{text:(did.includes(k)||ok?'✓ ':k+1+'. ')+n}),E('small',{text:m+' min'})))));
+ out.push(E('div',{class:'tabs'},names.map(([n,m],k)=>E('button',{type:'button',class:did.includes(k)||ok?'ok':'','aria-current':k===blk?'step':false,'aria-label':n+' · '+m+' min'+(did.includes(k)||ok?', concluído':''),onclick:()=>{calar();blk=k;draw();$('s').querySelector('h2').focus({preventScroll:true})}},E('span',{text:(did.includes(k)||ok?'✓ ':k+1+'. ')+n}),E('small',{text:m+' min'})))));
  if(blk===0&&d<3){
   if(cur===0)out.push(E('p',{},E('strong',{text:'Antes de tudo: '}),'grave no celular 30 segundos falando de você em inglês. Pode ser pouco e com pausas. Guarde para ouvir na última semana.'));
   const lines=w.text.slice(...day.l),read=E('div',{hidden:''},E('h4',{text:'Leia e ouça cada frase'}),lines.map((_,k)=>line(wi,day.l[0]+k,msg))),q=quiz(day.q,cur);q.on(()=>{read.hidden=false});
