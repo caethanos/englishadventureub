@@ -36,3 +36,15 @@ test('reprovar tentativa posterior não modifica resultados já concluídos forn
   model(prior, 0);
   assert.deepEqual(prior, snapshot);
 });
+
+test('o universo geral usa seis regiões fixas e a proporção real de cada habilidade', () => {
+  const { overviewModel } = require('../../js/galaxy.js');
+  const skills = ['Vocabulário','Escuta','Digitação','Escrita','Fala','Ligações'];
+  const initial = overviewModel(skills.map(label => ({label, progress:0})));
+  const updated = overviewModel(skills.map((label,i) => ({label,progress:[0,.25,.5,.75,1,0][i]})));
+  assert.deepEqual(initial.map(({x,y})=>[x,y]),updated.map(({x,y})=>[x,y]));
+  assert.deepEqual(updated.map(r=>r.percent),[0,25,50,75,100,0]);
+  assert.equal(updated[4].satellites.filter(s=>s.lit).length,7);
+  assert.equal(updated[0].satellites.filter(s=>s.lit).length,0);
+  assert.deepEqual(overviewModel([{label:'inválido',progress:NaN},{label:'alto',progress:2}]).map(r=>r.percent),[0,100]);
+});

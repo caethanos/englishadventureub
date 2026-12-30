@@ -1,4 +1,4 @@
-/* Universo vivo — camada limitada às atividades, não à navegação ou aos instrumentos de estudo. */
+/* Universo Vivo — identidade compartilhada, com instrumentos de estudo em superfícies calmas. */
 :root {
   --galaxy-bg:#0b1428;
   --galaxy-nebula:#172b48;
@@ -89,3 +89,349 @@
   .galaxy-star.partial .galaxy-point {fill:GrayText;stroke:CanvasText}
   .galaxy-ring {stroke:Highlight}
 }
+
+/* ── Identidade global: espaço profundo, nébulas e constelações ───────────────── */
+:root {
+  --ink:#090e20;
+  --panel:#111c32;
+  --panel2:#1a2943;
+  --line:#354a69;
+  --text:#edf3ff;
+  --mute:#afc0d8;
+  --accent:#8eddf4;
+  --accent-ink:#092539;
+  --near:#9bdcf9;
+  --ok:#76e0bc;
+  --bad:#ff989d;
+  --field:#0c172b;
+  --space-haze:rgba(82,61,161,.15);
+  --space-haze2:rgba(27,91,135,.16);
+  --space-dust:rgba(180,204,255,.26);
+  --surface-edge:#394e71;
+  --surface-shadow:0 12px 32px rgba(0,0,0,.16);
+  --space-focus:#a3e7fc;
+}
+:root[data-theme=light] {
+  --ink:#f1f4fa;
+  --panel:#fff;
+  --panel2:#e8edf8;
+  --line:#aabbd2;
+  --text:#172642;
+  --mute:#485d7a;
+  --accent:#155b83;
+  --accent-ink:#fff;
+  --near:#136785;
+  --ok:#12794a;
+  --bad:#b3261e;
+  --field:#f4f6fc;
+  --space-haze:rgba(119,105,203,.11);
+  --space-haze2:rgba(74,161,193,.10);
+  --space-dust:rgba(86,117,169,.19);
+  --surface-edge:#c6d3e6;
+  --surface-shadow:0 10px 28px rgba(43,67,114,.08);
+  --space-focus:#155b83;
+}
+body {
+  background-color:var(--ink);
+  background-image:
+    radial-gradient(ellipse at 12% 9%,var(--space-haze),transparent 42%),
+    radial-gradient(ellipse at 88% 24%,var(--space-haze2),transparent 38%),
+    radial-gradient(circle at 15px 21px,var(--space-dust) 0 .6px,transparent 1px),
+    radial-gradient(circle at 51px 73px,var(--space-dust) 0 .5px,transparent .9px);
+  background-size:auto,auto,97px 109px,131px 139px;
+}
+:root[data-theme=light] body {background-color:var(--ink)}
+
+/* Portal: a galáxia é decorativa; apenas o formulário recebe interação. */
+.gate {
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 22% 26%,#293467 0,transparent 44%),
+    radial-gradient(ellipse at 78% 72%,#253c67 0,transparent 43%),
+    #080c1d;
+}
+.galaxy-portal {
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:-1;display:block;
+}
+.gate .gate-card {
+  position:relative;
+  border-color:var(--surface-edge);
+  border-radius:24px;
+  box-shadow:0 24px 85px #02071a88,0 0 0 1px #a0bcff14;
+  background:var(--panel);
+}
+.gate-card .brand {font-size:clamp(1rem,4.6vw,1.35rem);font-weight:800}
+.gate-card .gate-email input,.password-settings input {background:var(--field);border-color:var(--line)}
+.gate-card .gate-support {color:var(--near)}
+.gate-card .google {border:1px solid #aecee8}
+.gate-card .google:focus-visible {outline-color:var(--space-focus)}
+
+/* Marca orbital: um sinal visual consistente na entrada, topo e missão. */
+.brand {letter-spacing:-.035em}
+.brand::before {
+  content:"";display:inline-block;vertical-align:-.27em;
+  width:1.4em;height:1.4em;margin-inline-end:.42em;
+  border:1px solid var(--accent);
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 62% 29%,var(--accent) 0 8%,transparent 10%),
+    radial-gradient(ellipse at center,transparent 30%,var(--accent) 33% 36%,transparent 40%);
+  transform:rotate(-25deg);
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+.brand span {color:var(--accent)}
+header.top {
+  padding:10px 14px 8px;
+  border:1px solid var(--surface-edge);
+  border-radius:17px;
+  background:var(--panel);
+  box-shadow:var(--surface-shadow);
+}
+header.top>.tabs {
+  padding-top:3px;
+  gap:4px;
+}
+header.top>.tabs button {
+  border-bottom-color:transparent;
+  border-radius:9px;
+  color:var(--mute);
+}
+header.top>.tabs button[aria-selected=true] {
+  background:var(--panel2);
+  color:var(--accent);
+  border-bottom-color:var(--accent);
+  border-radius:9px;
+}
+header.top>.tabs button:hover {color:var(--text)}
+header.top>.brand {font-size:clamp(1rem,2.5vw,1.4rem)}
+.reading-settings>summary {color:var(--mute)}
+.sync {background:var(--field)}
+aside.side {
+  background:linear-gradient(150deg,var(--space-haze),transparent 40%),var(--ink);
+  border-color:var(--surface-edge);
+}
+.track,.general,.lvl-dd {
+  border-color:var(--surface-edge);
+  border-radius:12px;
+}
+.track.cur {
+  background:var(--panel2);
+  border-left-color:var(--accent);
+}
+.track.done {border-left-color:var(--ok)}
+.chip2.prem {color:var(--accent-ink)}
+.card,.panel,.general,.tstat,.trow,.password-settings,.modal {
+  border-color:var(--surface-edge);
+  border-radius:16px;
+  box-shadow:var(--surface-shadow);
+}
+.card,.panel,.tstat,.trow {background-color:var(--panel)}
+.modal-bg,.drawer-bg {background:rgb(4 9 27 / .68)}
+.tutorial-home {width:min(100%,1000px);margin-inline:auto}
+.tutorial-links {gap:12px}
+.tutorial-item {
+  background:linear-gradient(150deg,var(--space-haze),transparent 65%),var(--panel2);
+  border-color:var(--surface-edge);
+  border-radius:14px;
+  padding:14px;
+}
+.tutorial-item h2 {color:var(--text)}
+.tutorial-item p {color:var(--mute)}
+.tutorial-item .primary,.tutorial-item .ghost {width:100%}
+.primary,.bigbtn,#s .p,#resume,.site-head+.account-gate .p {
+  background:var(--accent);
+  color:var(--accent-ink);
+  border-radius:10px;
+}
+.primary:hover,.bigbtn:hover,#s .p:hover,#resume:hover {filter:brightness(1.06)}
+.ghost,.menu-btn,.tools button,.opt,.act-sel,.lvl-dd>summary {
+  border-color:var(--surface-edge);
+}
+.ghost:hover,.menu-btn:hover,.tools button:hover,.opt:hover:not([disabled]) {border-color:var(--accent)}
+.step.cur {box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)}
+.rd-area {fill:color-mix(in srgb,var(--accent) 26%,transparent)}
+textarea,.sk-inp,.textblock,.hiddennote,.sk-tx,.sk-model,.sk-read,.expl,.cloze {background:var(--field)}
+a {color:var(--near)}
+.bigbtn {border-radius:14px}
+.library {gap:12px}
+.library-heading {font-size:1.12rem;letter-spacing:-.016em}
+.library .tiles {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,195px),1fr));
+  gap:9px;
+}
+.library .tile {
+  min-height:70px;
+  padding:10px 12px 15px;
+  border-radius:13px;
+  background:linear-gradient(140deg,var(--space-haze2),transparent 72%),var(--panel);
+  border-color:var(--surface-edge);
+}
+.library .tile.star {border-color:var(--accent)}
+.library .tile.done {opacity:1;border-color:var(--ok)}
+.library .tile.locked {background:var(--panel);color:var(--mute)}
+.library .tile .t-t {font-size:.86rem;line-height:1.3}
+.library .tile .t-s {display:block;color:var(--mute);font-size:.72rem;line-height:1.3}
+.library .tile .t-ic {font-size:1.25rem}
+.library .t-bar {height:3px}
+.library .t-bar i {background:var(--accent)}
+.library .tile.done .t-bar i {background:var(--ok)}
+.library-level {
+  border:1px solid var(--surface-edge);
+  border-radius:12px;
+  background:var(--panel);
+  overflow:clip;
+}
+.library-level>summary {border-bottom:0;padding:10px 14px}
+.library-level[open]>summary {border-bottom:1px solid var(--surface-edge)}
+.library-level[open]>.tiles {padding:10px}
+.library-level .nfx-extra,.library-level> .radarcard {padding:10px}
+.nfx .hero {
+  background:linear-gradient(115deg,var(--space-haze),var(--space-haze2)),var(--panel);
+  border-color:var(--surface-edge);
+  border-radius:15px;
+  padding:16px;
+  box-shadow:var(--surface-shadow);
+}
+.nfx .hero .ghost {color:var(--text);background:var(--panel2);border-color:var(--line)}
+
+/* ── Meu universo: mapa das seis métricas já existentes ─────────────────────────
+   O mapa é sempre um céu escuro, inclusive quando o restante usa tema claro.
+   O brilho representa os resultados reais; poeira estelar é somente atmosfera. */
+.universe-card {
+  width:min(100%,1000px);
+  margin:0 auto 16px;
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(235px, .9fr) minmax(0,1.35fr);
+  align-items:center;
+  gap:12px;
+  overflow:hidden;
+  isolation:isolate;
+  padding:clamp(18px,3vw,28px);
+  border-radius:22px;
+  border:1px solid #394d77;
+  background:
+    radial-gradient(ellipse at 76% 45%,#253769 0,transparent 48%),
+    radial-gradient(ellipse at 14% 15%,#2a2651 0,transparent 61%),
+    #080e22;
+  color:#edf4ff;
+  box-shadow:0 14px 38px #101b3933;
+}
+.universe-card .universe-intro {min-width:0}
+.universe-card .universe-title {
+  margin:0 0 7px;
+  color:#f3f7ff;
+  font:800 clamp(1.7rem,4vw,2.4rem)/1.13 var(--head);
+  letter-spacing:-.035em;
+}
+.universe-card .universe-subtitle {
+  margin:0 0 18px;
+  color:#b9cce9;
+  font-size:.88rem;
+  line-height:1.45;
+  max-width:32ch;
+}
+.universe-legend {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+.universe-legend li {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  padding:8px 8px;
+  background:#111e35;
+  border:1px solid #314663;
+  border-radius:9px;
+  font-size:.76rem;
+}
+.universe-legend .universe-key {
+  width:9px;height:9px;flex:none;border-radius:50%;
+  background:var(--node,#a5dbff);
+  box-shadow:0 0 8px color-mix(in srgb,var(--node,#a5dbff) 45%,transparent);
+}
+.universe-legend .universe-key.is-pending {background:transparent;border:1px solid var(--node,#a5dbff);box-shadow:none}
+.universe-legend .universe-skill {min-width:0;overflow-wrap:anywhere;color:#d1def3}
+.universe-legend .universe-value {font-weight:700;color:#f0f6ff;font-variant-numeric:tabular-nums;margin-inline-start:auto;white-space:nowrap}
+.universe-viz {min-width:0;display:block;width:100%;height:auto;max-height:280px;overflow:visible}
+.universe-dust {fill:#adc4f2}
+.universe-arc {fill:none;stroke:#8aa0d1;stroke-width:.7;stroke-dasharray:2 8;opacity:.22}
+.universe-edge {fill:none;stroke:#647cad;stroke-width:1;stroke-dasharray:3 6;opacity:.45}
+.universe-edge.is-lit {stroke:var(--node,#b2e5ff);stroke-width:1.55;stroke-dasharray:none;opacity:.8}
+.universe-star {fill:#1a2947;stroke:#758aad;stroke-width:1}
+.universe-star.is-lit {fill:var(--node,#b2e5ff);stroke:var(--node,#b2e5ff);filter:drop-shadow(0 0 4px var(--node,#b2e5ff))}
+.universe-anchor {fill:#122241;stroke:var(--node,#b2e5ff);stroke-width:1.4}
+.universe-anchor.is-lit {fill:var(--node,#b2e5ff);filter:drop-shadow(0 0 7px var(--node,#b2e5ff))}
+.universe-anchor-ring {fill:none;stroke:var(--node,#b2e5ff);stroke-width:1;opacity:.65}
+.universe-svg-label {fill:#e8f0ff;font:600 11.5px var(--body);text-anchor:middle;paint-order:stroke;stroke:#080e22;stroke-width:3px;stroke-linejoin:round}
+.universe-center {fill:#f0f7ff;stroke:#b2e5ff;stroke-width:1.5;filter:drop-shadow(0 0 9px #77bfff)}
+.universe-center-label {fill:#d4edff;font:700 13px var(--head);text-anchor:middle;paint-order:stroke;stroke:#080e22;stroke-width:3px}
+.universe-chart-details {margin-bottom:16px}
+.universe-chart-details .radarcard {border:0;box-shadow:none}
+
+/* Missão e áreas internas seguem a mesma paleta sem interferir nos comandos. */
+.site-head {background:var(--panel);border:1px solid var(--surface-edge);border-radius:14px;padding:14px;margin-top:12px}
+.mission-intro h1 {color:var(--text)}
+.mission-intro .progress-card {background:linear-gradient(135deg,var(--space-haze),transparent 65%),var(--panel)}
+.mission-intro .progress-card progress {background:var(--panel2)}
+#s {background-color:var(--panel)}
+#s .tabs button,#map .wk button {border-color:var(--surface-edge)}
+#s .tabs [aria-current],#map .wk [aria-current] {border-color:var(--accent)}
+#s .tabs button.ok,#map .wk button.ok {border-color:var(--ok);color:var(--ok)}
+#v-prog .panel,#v-recs .panel {border-color:var(--surface-edge)}
+#v-personal .pt-view .card,#v-teach .trow {border-color:var(--surface-edge)}
+
+@media(max-width:760px) {
+  header.top {padding:8px;border-radius:12px}
+  header.top>.brand {font-size:clamp(.94rem,4vw,1.1rem)}
+  header.top .brand::before {width:1.05em;height:1.05em;margin-inline-end:.28em;vertical-align:-.14em}
+  header.top>.tabs {
+    background:var(--panel);
+    border-top:1px solid var(--surface-edge);
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+    gap:2px;
+    border-radius:12px 12px 0 0;
+    box-shadow:0 -8px 25px #02081722;
+  }
+  header.top>.tabs button {border-radius:9px;border-top:2px solid transparent}
+  header.top>.tabs button[aria-selected=true] {border-radius:9px;border-bottom-color:transparent;border-top-color:var(--accent)}
+  .universe-card {grid-template-columns:minmax(0,1fr);gap:4px;padding:18px 15px;border-radius:17px}
+  .universe-card .universe-intro {display:contents}
+  .universe-card .universe-title {margin-bottom:4px}
+  .universe-card .universe-subtitle {margin-bottom:2px;max-width:none}
+  .universe-viz {grid-row:3;max-height:240px}
+  .universe-legend {grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .library .tiles {grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:7px}
+  .library .tile {min-height:66px;padding:8px 9px 12px}
+  .site-head {padding:12px}
+}
+@media(max-width:400px) {
+  header.top .brand::before {display:none}
+  .universe-svg-label {display:none}
+  .universe-legend li {gap:5px;padding:8px 6px}
+}
+@media(forced-colors:active) {
+  body,.gate,.universe-card {background:Canvas;color:CanvasText}
+  .galaxy-portal {display:none}
+  .universe-card .universe-title,.universe-card .universe-subtitle,
+  .universe-legend .universe-skill,.universe-legend .universe-value {color:CanvasText}
+  .universe-legend li {background:Canvas;border-color:CanvasText}
+  .universe-edge,.universe-star,.universe-anchor,.universe-anchor-ring {stroke:CanvasText}
+  .universe-star.is-lit,.universe-anchor.is-lit {fill:Highlight;stroke:Highlight}
+  .universe-svg-label,.universe-center-label {fill:CanvasText;stroke:Canvas}
+}
+
+/* Bordas de controles distinguíveis nos dois temas; sem alterar o significado das cores. */
+:root {--control-edge:#6d87ad}
+:root[data-theme=light] {--control-edge:#778da9}
+.ghost,.menu-btn,.tools button,.opt,.act-sel,.gate-card .gate-email input,
+.password-settings input,textarea,.sk-inp,.pt-view input,.pt-view select {
+  border-color:var(--control-edge);
+}
+:root[data-theme=light] .chip2.done {color:#fff}

@@ -670,7 +670,8 @@
       ];
       const mission = el('div', { class: 'mission-slot' });
       window.PERSONAL_TRACK.missionCard(mission);
-      root.replaceChildren(mission, el('section', { class: 'card tutorial-home' },
+      const universe = window.NFX.universe?.();
+      root.replaceChildren(mission, ...(universe ? [universe] : []), el('section', { class: 'card tutorial-home' },
         el('h1', { text: 'Como usar a English Adventure' }),
         el('div', { class: 'tutorial-links' }, shortcuts.map(([title, description, open], index) =>
           el('div', { class: 'tutorial-item' }, el('h2', { text: title }), el('p', { text: description }),
