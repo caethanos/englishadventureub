@@ -62,7 +62,7 @@
   background:var(--galaxy-lit);border-color:var(--galaxy-lit);color:#092b21;
 }
 :root[data-theme=light] #v-study .steps .step.done,:root[data-theme=light] #sk-root .steps .step.done {color:#fff}
-#v-study .steps .step.done.cur,#sk-root .steps .step.done.cur {outline:2px solid var(--galaxy-active);outline-offset:2px}
+#v-study .steps .step.done.cur,#sk-root .steps .step.done.cur {box-shadow:0 0 0 3px var(--galaxy-active)}
 #v-study .steps .step:focus-visible,#sk-root .steps .step:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 #v-study .stage .play {
   border:2px solid var(--accent);
@@ -73,6 +73,7 @@
   background:var(--galaxy-bg);color:var(--galaxy-text);
   border:1px solid var(--galaxy-outline);border-left:4px solid var(--galaxy-lit);
 }
+:root[data-theme=light] .sk-area .praise {color:var(--galaxy-text)}
 #s .tabs button.ok {border-color:var(--galaxy-lit)}
 @media(max-width:520px) {
   .activity-galaxy {grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 12px;min-height:0}
