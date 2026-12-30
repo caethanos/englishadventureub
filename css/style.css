@@ -631,3 +631,5 @@ header.top>.tabs button[aria-selected=true]{background:var(--panel);border-radiu
   .tab-icon{font-size:1rem;line-height:1}
   .reading-settings>summary{padding-inline:4px}
 }
+.review{max-width:560px}.review-pt,.review-en{font:800 1.9rem var(--head);line-height:1.2;margin:10px 0;overflow-wrap:anywhere}.review-en{color:var(--accent)}
+.mission-card{margin-bottom:16px}.mission-card .bigbtn{justify-content:center;text-decoration:none;font-weight:800}.mission-card h2{margin:0 0 6px}
