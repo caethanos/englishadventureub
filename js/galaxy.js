@@ -38,7 +38,7 @@
     const data = model(entries, options.current);
     host.hidden = data.total === 0;
     if (!data.total) return;
-    const label = options.label || 'Constelação de aprendizagem';
+    const label = options.label || 'Progresso de aprendizagem';
     const countText = data.done + ' de ' + data.total + ' ' + (options.unit || 'concluídas');
     const map = svg('svg', { viewBox: '0 0 320 54', class: 'galaxy-map', 'aria-hidden': 'true', focusable: 'false' });
     const stars = data.stars;
@@ -66,7 +66,7 @@
     const sameSequence = host.dataset.sequence === String(options.sequence || '');
     host.dataset.completed = String(data.done);
     host.dataset.sequence = String(options.sequence || '');
-    host.setAttribute('aria-label', label + '. ' + countText + (data.total > MAX_STARS ? '. As estrelas agrupam itens.' : '. Cada estrela representa um item da sequência.'));
+    host.setAttribute('aria-label', label + '. ' + countText + (data.total > MAX_STARS ? '. Os pontos agrupam itens.' : '. Cada ponto representa um item da sequência.'));
     host.replaceChildren(summary, map);
     host.classList.toggle('galaxy-reveal', sameSequence && old != null && data.done > Number(old));
   }
@@ -106,10 +106,10 @@
     try {
       const regions = overviewModel(metrics);
       const shell = node('section','universe-card');
-      shell.setAttribute('aria-label','Meu universo de aprendizagem');
+      shell.setAttribute('aria-label','Progresso nas habilidades');
       const intro = node('div','universe-intro');
-      intro.append(node('h2','universe-title','Meu universo'),
-        node('p','universe-subtitle','Cada aprendizado revela uma nova conexão.'));
+      intro.append(node('h2','universe-title','My progress'),
+        node('p','universe-subtitle','Meu progresso'));
       const legend = node('ul','universe-legend');
       regions.forEach(region => {
         const li = document.createElement('li');
@@ -145,7 +145,7 @@
       map.append(svg('circle',{cx,cy,r:23,class:'universe-arc'}),svg('circle',{cx,cy,r:13,class:'universe-anchor-ring',style:'--node:#b2e5ff'}),
         svg('circle',{cx,cy,r:6.5,class:'universe-center'}));
       const center = svg('text',{x:cx,y:cy+34,class:'universe-center-label'});
-      center.textContent='Você';map.append(center);
+      center.textContent='You';map.append(center);
       shell.append(intro,map);
       return shell;
     } catch (error) { return null; }

@@ -276,7 +276,7 @@
         const [name, fn] = secs[n]; let left = 10 * 60;
         const clock = el('div', { class: 'clock', role: 'timer' }), box = el('div'); stage.append(el('h2', { class: 'sk-h', text: (n + 1) + ' de 4 · ' + name, en: (n + 1) + ' of 4 · ' + ({ Leitura: 'Reading', Escuta: 'Listening', Escrita: 'Writing', Fala: 'Speaking' }[name]) }), clock, box);
         window.EAGalaxy?.after(stage.firstElementChild, secs.map((_, i) => i < n), {
-          current: n, sequence: L, label: 'Constelação do desafio', unit: 'partes entregues'
+          current: n, sequence: L, label: 'Progresso do desafio', unit: 'partes entregues'
         });
         let closed = false; const close = sc => { if (closed) return; closed = true; stopAll(); res[name] = sc; n++; next(); };
         const tick = () => { clock.textContent = 'Time / Tempo: ' + pad(Math.floor(left / 60)) + ':' + pad(left % 60); if (left-- <= 0) close(fn.partial ? fn.partial() : 0); };
@@ -286,7 +286,7 @@
         const pass = Object.values(res).every(v => v >= 0.7); stage.textContent = '';
         stage.append(el('h2', { class: 'sk-h', text: pass ? '🎉 Você passou! Novo nível: ' + L : 'Ainda não foi desta vez' }), ...Object.keys(res).map(k => el('p', { class: res[k] >= 0.7 ? 'okc' : 'badc', text: k + ': ' + pct(res[k]) + (res[k] >= 0.7 ? ' ✔' : ' (precisa de 70%)') })));
         window.EAGalaxy?.after(stage.firstElementChild, secs.map(() => true), {
-          sequence: L, label: 'Constelação do desafio', unit: 'partes entregues'
+          sequence: L, label: 'Progresso do desafio', unit: 'partes entregues'
         });
         if (pass) { A().setPlaced(L); stage.append(el('p', { text: 'Seu plano agora começa no nível ' + L + '. As trilhas dos níveis anteriores continuam disponíveis para revisão.' })); }
         else stage.append(el('p', { text: 'Continue estudando as trilhas e tente de novo quando quiser. Seu nível não muda.' }));

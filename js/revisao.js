@@ -29,7 +29,7 @@
     function galaxy() {
       window.EAGalaxy?.after(box.firstElementChild, list.slice(0, total).map(c => remembered.has(c.id)), {
         current: i < list.length ? list.slice(0, total).findIndex(c => c.id === list[i].id) : -1,
-        label: 'Constelação da revisão', unit: 'palavras lembradas'
+        label: 'Progresso da revisão', unit: 'palavras lembradas'
       });
     }
 
