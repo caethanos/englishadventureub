@@ -145,7 +145,7 @@ function word([en,pt,steps,own],id,msg){
 }
 function missionGalaxy() {
  window.EAGalaxy?.after($('s').querySelector('h2'), Array.from({length:20},(_,i)=>st.done.includes(i)), {
-  current:cur,sequence:'missao',label:'Constelação da missão',unit:'dias concluídos'
+  current:cur,sequence:'missao',label:'Progresso da missão',unit:'dias concluídos'
  });
 }
 function draw(){

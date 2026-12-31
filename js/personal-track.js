@@ -835,7 +835,7 @@ function student(host, row, records, material) {
         stage > 0 ? button('Etapa anterior', () => select(id, order[stage - 1])) : null,
         stage < order.length - 1 ? button('Próxima etapa: ' + name(order[stage + 1]), () => select(id, order[stage + 1]), true) : null));
     window.EAGalaxy?.after(body.firstElementChild, keys.map(key => !!records.get(key)?.completed), {
-      current: keys.indexOf(id), sequence: row.id, label: 'Constelação da sua trilha', unit: 'sessões concluídas'
+      current: keys.indexOf(id), sequence: row.id, label: 'Progresso da sua trilha', unit: 'sessões concluídas'
     });
     if (pilot && step === 0) {
       const earlier = lessons[first[first.indexOf(id) - 1]];

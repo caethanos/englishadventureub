@@ -14,6 +14,7 @@ def test_sentence_constellation_follows_real_result(browser, base_url, width, th
     }""")
     constellation = page.locator('#v-study .activity-galaxy')
     assert constellation.is_visible()
+    assert constellation.locator('.galaxy-label').inner_text()=='Progresso da trilha'
     assert constellation.locator('.galaxy-count').inner_text() == f"0 de {target['total']} frases concluídas"
     assert constellation.locator('.is-current').count() == 1
     page.locator('#inp').fill('zzzz test')
@@ -56,6 +57,8 @@ def test_entire_site_uses_the_galaxy_identity(browser,base_url,width,theme,accen
     enter_guest(page,base_url)
     home=page.locator('#home-root .universe-card')
     assert home.is_visible()
+    assert home.locator('.universe-title').inner_text()=='My progress'
+    assert home.locator('.universe-subtitle').inner_text()=='Meu progresso'
     assert home.locator('.universe-legend li').count()==6
     assert home.locator('.universe-viz').is_visible()
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")==accent

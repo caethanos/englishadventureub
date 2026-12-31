@@ -236,7 +236,7 @@
     });
     window.EAGalaxy?.after(s, item.track.sentences.map(x => isDone(x.id)), {
       current: item.track.sentences.findIndex(x => x.id === item.id),
-      sequence: item.track.id, label: 'Constelação da trilha', unit: 'frases concluídas'
+      sequence: item.track.id, label: 'Progresso da trilha', unit: 'frases concluídas'
     });
   }
   function applyHide() {

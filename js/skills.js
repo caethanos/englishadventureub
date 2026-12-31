@@ -98,7 +98,7 @@
     });
     const available = t.items.filter(A().itemOpen);
     window.EAGalaxy?.after(anchor, available.map(x => prog(x.id).done), {
-      current: available.indexOf(it), sequence: t.id, label: 'Constelação da habilidade', unit: 'atividades concluídas'
+      current: available.indexOf(it), sequence: t.id, label: 'Progresso da habilidade', unit: 'atividades concluídas'
     });
   }
   const goNext = () => { if (EMB) { EMB.next(); return; } const t = cur.track, i = t.items.indexOf(cur.item); const ok = t.items.filter(A().itemOpen), nx = t.items.slice(i + 1).find(x => A().itemOpen(x) && !prog(x.id).done) || ok.find(x => !prog(x.id).done) || ok[(ok.indexOf(cur.item) + 1) % ok.length]; open(t.id, nx.id); };
